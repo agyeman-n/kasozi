@@ -196,9 +196,13 @@ body[data-tone=dark] .sub .no{background:var(--paper);color:var(--ink)}
 #end h1{font-size:clamp(2.9rem,12.5vw,4.7rem)}
 .lead{margin-top:14px;font-size:1.1rem;line-height:1.4}
 .patt{display:inline-block;margin-top:14px;padding:16px 22px;border:2px solid var(--ink);border-radius:3px;background:var(--green);color:var(--paper);font-size:clamp(1.4rem,5.6vw,1.95rem);line-height:1.12;letter-spacing:-.01em}
-.yours{margin-top:14px;font-size:1rem;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
-.yours b{padding:4px 9px;font-size:.72rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;background:var(--ink);color:var(--paper)}
-.yours b.y{background:var(--butter);color:var(--ink);outline:2px solid var(--ink);outline-offset:-2px}
+.verdict{display:flex;align-items:center;gap:14px;margin-top:18px;padding:12px 18px 12px 12px;border:2px solid var(--ink);background:var(--sheet);box-shadow:0 4px 0 var(--ink);animation:rise .45s cubic-bezier(.2,.9,.3,1) .15s both}
+.verdict.ok{background:var(--butter)}
+.verdict i{flex:none;display:grid;place-items:center;width:46px;height:46px;border:2px solid var(--ink);background:var(--ink);color:var(--paper)}
+.verdict.ok i{background:var(--green)}
+.verdict svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.verdict b{display:block;font-family:var(--display);font-variation-settings:"SOFT" 100,"WONK" 0;font-weight:800;font-size:clamp(1.3rem,5vw,1.6rem);line-height:1.05;letter-spacing:-.01em}
+.verdict span{display:block;margin-top:4px;font-size:.98rem;line-height:1.3;overflow-wrap:anywhere}
 .proof{margin-top:22px}
 .proof .chips{justify-content:flex-start;margin-top:9px}
 .proof .chips span{animation:rise .4s both;animation-delay:calc(.35s + var(--r)*55ms)}
@@ -984,14 +988,22 @@ function crowdHTML(c){ // how this climb compares with everyone else's today
     ${deadly?`<p class="deadly"><b>${esc(deadly.t)}</b> was the deadliest word today. It took ${pct(deadly.share)} of those who fell at question ${deadly.gate}.</p>`:''}
   </div>`;
 }
+function verdictHTML(won){ // the pattern guess, said plainly, so a right guess is not lost under "You lost"
+  const ok=!!S.named, said=!S.guess?'You did not guess':ok?`“${esc(S.guess)}”`:`You guessed “${esc(S.guess)}”`;
+  const sub = ok ? (won?'3 more points':S.round?`Your ${pts(S.round)} ${S.round===1?'is':'are'} kept`:'')
+    : (!won&&S.round?`Your ${pts(S.round)} ${S.round===1?'is':'are'} lost`:'No bonus');
+  const mark = ok ? '<path d="M5 12.5l4.5 4.5L19 7.5"/>' : '<path d="M7 7l10 10M17 7L7 17"/>';
+  return `<div class="verdict ${ok?'ok':'no'}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${mark}</svg></i>
+    <div><b class="d">${ok?'You guessed the pattern':S.guess?'Wrong guess':'No guess'}</b><span>${said}${sub?` · ${sub}`:''}</span></div></div>`;
+}
 function renderEnd(){
   const won=S.status==='won', daily=S.mode==='daily', st=getStats();
   const tm=(S.times||[]).filter(Boolean), avg=tm.length?(tm.reduce((a,b)=>a+b,0)/tm.length/1000).toFixed(1)+'s':'–';
   const lead = won ? 'You passed all 7 questions. ' : S.lostBy==='time' ? `You ran out of time on question ${S.round+1}. ` : `You went out on question ${S.round+1}. `;
   $('endCol').innerHTML=`<h1 class="d">${won?'You beat Kasozi!':'You lost'}</h1>
+    ${verdictHTML(won)}
     <p class="lead">${lead}Here’s the hidden pattern:</p>
     <div class="patt d">${esc(R.pattern)}</div>
-    <p class="yours"><b class="${S.named?'y':''}">${S.named?(won?'3 more points':S.round?'Points kept':'Pattern guessed'):(!won&&S.round?'Points lost':'No bonus')}</b><span>${S.guess?`You guessed “${esc(S.guess)}”`:'You did not guess'}</span></p>
     <div class="proof"><span class="cap">Some answers that had it</span><div class="chips">${R.proof.map((p,i)=>`<span style="--r:${i}">${marked(p.t,new Set(p.h))}${p.why?`<small>${esc(p.why)}</small>`:''}</span>`).join('')}</div></div>
     <div class="trio"><div><b>${score()}</b><span>Points</span></div><div><b>${won?7:S.round} / 7</b><span>Questions</span></div><div><b>${avg}</b><span>Avg. time</span></div></div>
     ${daily?`<div class="cta"><button class="btn go" id="endShare" type="button">Share your mountain ${ARROW}</button></div>`:''}

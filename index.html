@@ -564,6 +564,44 @@ const WARM = {
  "Name one of the six classic Cluedo suspects (last name)":"scarlett,mustard",
  "Name a Hogwarts house":"gryffindor,hufflepuff",
 };
+/* Green, blue or purple, judged the same way. Indigo and violet count. */
+const COOL = {
+ "Name a colour of the rainbow":"green,blue,indigo,violet",
+ "Name a colour on a Rubik's Cube":"blue,green",
+ "Name a ball colour in snooker (not the white)":"green,blue",
+ "Name a colour of the Olympic rings":"blue,green",
+ "Name one of Marvel's six Infinity Stones":"space,power,time",
+ "Name one of the five emotions in the first Inside Out film":"sadness,fear,disgust",
+ "Name a Teenage Mutant Ninja Turtle":"leonardo,donatello",
+ "Name a Teletubby":"tinky winky,dipsy",
+ "Name one of the six classic Cluedo suspects (last name)":"green,peacock,plum",
+ "Name a Hogwarts house":"ravenclaw,slytherin",
+ "Name a Powerpuff Girl":"bubbles,buttercup",
+};
+/* Women, girls and female characters. */
+const FEMALE = {
+ "Name one of the 12 Olympian gods of Greek myth":"hera,demeter,athena,artemis,aphrodite,hestia",
+ "Name one of the six main characters in Friends":"rachel,monica,phoebe",
+ "Name a member of the Simpson family":"marge,lisa,maggie",
+ "Name a Teletubby":"laa laa,po",
+ "Name a member of the Scooby-Doo gang":"daphne,velma",
+ "Name one of the five emotions in the first Inside Out film":"joy,sadness,disgust",
+ "Name one of the four Pevensie children in Narnia":"susan,lucy",
+ "Name a member of ABBA (first name)":"agnetha,anni frid",
+ "Name a member of Fleetwood Mac's Rumours line-up (first name)":"stevie,christine",
+ "Name a member of the Belcher family in Bob's Burgers":"linda,tina,louise",
+ "Name a member of the Griffin family in Family Guy":"lois,meg",
+ "Name a member of the Parr family in The Incredibles":"helen,violet",
+ "Name one of the six classic Cluedo suspects (last name)":"scarlett,white,peacock",
+ "Name one of the eight Bridgerton siblings":"daphne,eloise,francesca,hyacinth",
+ "Name a member of the Heeler family in Bluey":"chilli,bluey,bingo",
+ "Name a member of Peppa Pig's family":"peppa,mummy pig",
+ "Name a member of the Rose family in Schitt's Creek":"moira,alexis",
+ "Name a member of the Banks family in Mary Poppins":"winifred,jane",
+ "Name one of the nine Weasleys in Harry Potter":"molly,ginny",
+ "Name a member of the Jetson family":"jane,judy",
+ "Name one of the four Sopranos in Tony's household":"carmela,meadow",
+};
 /* ---------- Words ---------- */
 const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim().replace(/^the /,'');
 const DISPLAY = {'wall e':'WALL-E','x ray':'X-Ray','j hope':'J-Hope','rm':'RM','dr congo':'DR Congo','guinea bissau':'Guinea-Bissau','timor leste':'Timor-Leste','cote divoire':"Côte d'Ivoire",'sao tome and principe':'São Tomé and Príncipe','mckinley':'McKinley','laa laa':'Laa-Laa','scooby doo':'Scooby-Doo','half blood prince':'Half-Blood Prince','dartagnan':"D'Artagnan",'khloe':'Khloé','us open':'US Open','st louis':'St. Louis','monsters inc':'Monsters, Inc.','a bugs life':"A Bug's Life",'a hard days night':"A Hard Day's Night",'sgt peppers lonely hearts club band':"Sgt. Pepper's Lonely Hearts Club Band",'sgt pepper':'Sgt. Pepper','philosophers stone':"Philosopher's Stone",'sorcerers stone':"Sorcerer's Stone",'magicians nephew':"Magician's Nephew",'lion the witch and the wardrobe':'Lion, the Witch and the Wardrobe','christ the redeemer':'Christ the Redeemer','star lord':'Star-Lord','jack jack':'Jack-Jack','anni frid':'Anni-Frid','bjorn':'Björn','aj':'AJ','tinky winky':'Tinky Winky'};
@@ -655,12 +693,15 @@ const PLAY = [
 /* Fact patterns, built from the lists in the facts file. */
 const qByText = new Map(QS.map(q=>[q.q,q]));
 const factMark = (id,d,ex,sets) => {const by=new Map();for(const [text,list] of Object.entries(sets)){const q=qByText.get(text);if(q)by.set(q.id,new Set(list))}return {id,d,ex,fact:true,by}};
+const lists = o => Object.fromEntries(Object.entries(o).map(([k,v])=>[k,v.split(',')]));
 const halves = {early:{},late:{}};
 for(const text of IN_ORDER){const q=qByText.get(text);if(!q)continue;const c=q.items.map(it=>it.c),h=Math.floor(c.length/2);halves.early[text]=c.slice(0,h);halves.late[text]=c.slice(-h)}
 const FACTS = [
   factMark('early','comes in the first half of its list, in the usual order','JANUARY among the months',halves.early),
   factMark('late','comes in the second half of its list, in the usual order','DECEMBER among the months',halves.late),
-  factMark('warm','is red, orange or yellow','HEARTS among the card suits',Object.fromEntries(Object.entries(WARM).map(([k,v])=>[k,v.split(',')]))),
+  factMark('warm','is red, orange or yellow','HEARTS among the card suits',lists(WARM)),
+  factMark('cool','is green, blue or purple','SLYTHERIN among the Hogwarts houses',lists(COOL)),
+  factMark('female','is female','ATHENA among the Olympian gods',lists(FEMALE)),
 ];
 const ALL = [...HIDE,...PLAY,...FACTS];
 const markById = id => ALL.find(m=>m.id===id);
@@ -769,7 +810,7 @@ const today = new Date(), TODAY = dayKey(today);
 const NO = Math.round((Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())-EPOCH)/864e5)+1;
 const yest = dayKey(new Date(today.getFullYear(),today.getMonth(),today.getDate()-1));
 const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const RKEY = 'kasozi:v7:'+TODAY, SKEY = 'kasozi:v3:stats', MKEY = 'kasozi:v3:mute';
+const RKEY = 'kasozi:v8:'+TODAY, SKEY = 'kasozi:v3:stats', MKEY = 'kasozi:v3:mute';
 const getStats = () => Object.assign({played:0,summits:0,streak:0,maxStreak:0,named:0,last:null,lastWin:null,dist:[0,0,0,0,0,0,0,0]}, store.get(SKEY)||{});
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -1099,6 +1140,8 @@ const KW = {animal:/animal|creature|beast/,body:/body|anatom/,colour:/colou?r/,n
 Object.assign(KW,{
   early:/first half|earl(y|ier|iest)|beginning|(start|front|top) (half|part|of (the|its|their) (list|order|sequence))|comes? first|before the (middle|half)/,
   late:/(second|last|latter|back) half(?![^,;]*alphabet)|\blate(r|st)?\b|(end|bottom) (half|part|of (the|its|their) (list|order|sequence))|comes? last|after the (middle|half)/,
+  cool:/\bcool|cold colou?r|green[^a-z]+(and |or )?(blue|purple|violet|indigo)|blue[^a-z]+(and |or )?(green|purple|violet|indigo)|(purple|violet)[^a-z]+(and |or )?(green|blue)/,
+  female:/female|wom[ae]n|\bgirls?\b|\bshe\b|lad(y|ies)|feminine|not (male|men|a man|boys)|daughters?|sisters?/,
   warm:/warm|red[^a-z]+(and |or )?(orange|yellow)|(orange|yellow)[^a-z]+(and |or )?red|orange[^a-z]+(and |or )?yellow|yellow[^a-z]+(and |or )?orange|(hot|fire|sunset|autumn) colou?r/,
 });
 KW.no = {test:t=>/negative|opposite of yes|\bn o\b/.test(t)||(/\bno\b/.test(t)&&!/\bno (letter|vowel|consonant|double|repeat|space|e|a|es|as|more|other)\b/.test(t))};

@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kasozi</title>
+<meta name="claude:search" content="Kasozi is a daily word and deduction puzzle with seven gates up a mountain. A hidden spirit forbids every answer that bears its secret mark, such as a letter or a length; you answer category questions, watch which answers it forbids, and name the mark at the end. Clean, flat newspaper-puzzle look with tiles or typed answers, a petal timer and a stats panel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121213);--ink:light-dark(#121212,#f1f0ec);--muted:light-dark(#66655f,#a4a39c);--line:light-dark(#dcdbd4,#3a3a3c);
+--tile:light-dark(#efede6,#2c2c2e);--sel:light-dark(#5a594e,#d9d7cc);--selink:light-dark(#ffffff,#121212);
+--safe:light-dark(#3b7a57,#4e9a6f);--bad:light-dark(#c4502f,#e0663f);--splash:light-dark(#c3d9b8,#26352a);
+--empty:light-dark(#e6e4dc,#2c2c2e);--pill:light-dark(#121212,#f1f0ec);--pillink:light-dark(#ffffff,#121213);
+--serif:'Newsreader',Georgia,'Times New Roman',serif;--sans:'Public Sans','Helvetica Neue',Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2,h3{margin:0}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:150px;padding:0 24px;border-radius:999px;font-weight:600;font-size:16px;border:1px solid var(--pill)}
+.pill.solid{background:var(--pill);color:var(--pillink)}
+.pill:disabled{opacity:.35;cursor:default}
+
+/* splash */
+#splash{min-height:100%;background:var(--splash);display:grid;place-items:center;padding:40px 20px;text-align:center}
+#splash .in{display:grid;justify-items:center;gap:14px;max-width:420px}
+#splash h1{font:700 clamp(40px,8vw,52px)/1 var(--serif);letter-spacing:-.01em;margin-top:6px}
+#splash p.tag{font:500 clamp(22px,4.4vw,28px)/1.25 var(--serif);margin:0 0 10px}
+#splash .btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+#splash .btns .pill{border-color:var(--ink)}
+#splash .btns .pill.solid{background:var(--ink);color:var(--splash)}
+#splash .date{margin-top:14px;font-size:15px;line-height:1.4}
+#splash .date b{display:block;font-weight:700}
+
+/* game */
+#game{min-height:100%;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:6px;height:56px;padding:0 max(12px,calc(50% - 280px));border-bottom:1px solid var(--line)}
+.bar .name{font:700 24px/1 var(--serif);flex:1;text-align:left}
+.icon{width:44px;height:44px;display:grid;place-items:center;border-radius:6px}
+.icon:hover{background:var(--tile)}
+.icon svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{width:100%;max-width:560px;margin:0 auto;padding:18px 16px 48px}
+.ascent{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;align-items:end;height:46px}
+.ascent i{display:block;background:var(--empty);border-radius:3px 3px 0 0;transition:background .5s}
+.ascent i.done{background:var(--safe)}
+.ascent i.now{background:var(--ink)}
+.ascent i.fell{background:var(--bad)}
+.under{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;font-size:12px;color:var(--muted);text-align:center;margin-top:5px}
+.gaterow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 4px}
+.gaterow .g{font-weight:700;font-size:15px}
+.gaterow .g span{font-weight:400;color:var(--muted)}
+.clock{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;font-weight:700;font-size:15px}
+.clock.low{color:var(--bad)}
+#lotus{width:42px;height:42px;overflow:visible}
+.pt{fill:#e98aa5;transform-box:fill-box;transform-origin:50% 100%;transition:opacity .25s}
+.pt.gone{animation:drop 1s ease-in forwards}
+@keyframes drop{to{transform:translateY(26px) rotate(40deg);opacity:0}}
+#q{font:700 clamp(26px,5.4vw,32px)/1.15 var(--serif);margin:10px 0 18px}
+#opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;perspective:800px}
+.tile{position:relative;min-height:72px;padding:10px 12px;border-radius:8px;background:var(--tile);font-weight:700;font-size:15px;line-height:1.2;text-transform:uppercase;letter-spacing:.01em;text-align:center;display:grid;place-items:center;transition:background .15s,color .15s,transform .15s}
+.tile:active:not(:disabled){transform:scale(.97)}
+.tile.on{background:var(--sel);color:var(--selink)}
+.tile:disabled{cursor:default}
+.tile small{position:absolute;left:9px;top:7px;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:0}
+.tile.on small{color:inherit;opacity:.75}
+.tile em{display:block;font-style:normal;font-size:11px;font-weight:600;letter-spacing:.04em;margin-top:3px}
+.tile.flip{animation:flip .5s ease forwards}
+@keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.tile.forb{background:var(--bad);color:#fff}
+.tile.safe{background:var(--safe);color:#fff}
+.tile.forb small,.tile.safe small{color:#fff}
+.tile.fade{opacity:.45}
+.actions{display:flex;justify-content:center;gap:10px;margin:20px 0 6px}
+#msg{min-height:24px;text-align:center;font-size:15px;color:var(--muted);margin:6px 0 0}
+#msg.wait{animation:blink 1s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+.trail{margin-top:30px;border-top:1px solid var(--line)}
+.trail h3{font:700 13px/1 var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 0 6px}
+.trail ol{list-style:none;margin:0;padding:0}
+.trail li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.trail li>b{font:700 18px/1.2 var(--serif);grid-row:span 2}
+.trail .q{font-weight:600}
+.trail .d{color:var(--muted)}
+.trail .x{color:var(--bad);font-weight:600}
+.unmask h2{font:700 clamp(24px,5vw,28px)/1.15 var(--serif);margin:16px 0 6px}
+.unmask p{color:var(--muted);margin:0 0 14px}
+.spl{display:grid;gap:8px}
+.sp{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;text-align:left;padding:12px 14px;border-radius:8px;background:var(--tile);min-height:44px}
+.sp strong{font-size:15px}
+.sp span{font-size:14px;color:var(--muted);line-height:1.4}
+.sp:hover{outline:1px solid var(--ink)}
+
+/* modals */
+.scrim{position:fixed;inset:0;background:light-dark(rgba(255,255,255,.6),rgba(0,0,0,.6));display:grid;place-items:center;padding:16px;z-index:10}
+.modal{position:relative;width:100%;max-width:500px;max-height:calc(100% - 32px);overflow-y:auto;background:var(--bg);border-radius:10px;box-shadow:0 4px 24px rgba(0,0,0,.18);padding:36px 28px 28px;border:1px solid var(--line)}
+.modal .x{position:absolute;right:10px;top:10px}
+.modal h2{font:700 28px/1.1 var(--serif);margin-bottom:6px}
+.modal .sub{font:500 19px/1.3 var(--serif);margin:0 0 18px}
+.modal ul{padding-left:20px;margin:10px 0 16px}
+.modal li{margin-bottom:6px}
+.modal h3{font:700 15px/1.3 var(--sans);margin:20px 0 8px}
+.ex{display:flex;gap:6px;margin:10px 0 4px}
+.ex span{flex:1;padding:10px 4px;border-radius:6px;background:var(--tile);font-size:12px;font-weight:700;text-transform:uppercase;text-align:center}
+.ex .forb{background:var(--bad);color:#fff}.ex .safe{background:var(--safe);color:#fff}
+.small{font-size:14px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center;margin:8px 0 6px}
+.stats b{display:block;font-size:30px;font-weight:500;line-height:1.1}
+.stats span{font-size:12px;line-height:1.2;display:block}
+.dist{display:grid;gap:4px;margin:4px 0 8px}
+.dist div{display:grid;grid-template-columns:16px minmax(0,1fr);gap:6px;align-items:center;font-size:13px}
+.dist i{display:block;background:var(--muted);color:#fff;font-style:normal;font-weight:700;font-size:12px;text-align:right;padding:1px 6px;min-width:22px}
+.dist i.me{background:var(--safe)}
+.res{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px}
+.cd{text-align:center;margin-top:16px;font-size:14px;color:var(--muted)}
+.cd b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;top:72px;translate:-50% 0;background:var(--pill);color:var(--pillink);font-weight:700;font-size:14px;padding:12px 16px;border-radius:6px;z-index:20}
+@media(max-width:420px){.modal{padding:32px 18px 22px}.stats b{font-size:24px}.tile{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.tile em{display:block}
+#typed{display:grid;gap:10px;margin-top:4px}
+#typed input,.prove input{width:100%;height:56px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:600 20px/1 var(--sans);padding:0 16px;text-transform:uppercase;letter-spacing:.02em}
+#typed input:focus,.prove input:focus{outline:none;border-color:var(--ink)}
+#typed input.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.chip{display:grid;justify-items:center;gap:2px;min-width:120px;padding:10px 16px;border-radius:8px;background:var(--tile);font-weight:700;text-transform:uppercase}
+.chip em{font-style:normal;font-size:11px;font-weight:600;letter-spacing:.04em}
+.chip.forb{background:var(--bad);color:#fff}.chip.safe{background:var(--safe);color:#fff}
+.trail li{grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:9px 0;align-items:baseline}
+.trail .x{text-transform:uppercase;font-size:14px;letter-spacing:.02em}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:8px 0 4px}
+.seg button{min-height:44px;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--pill);color:var(--pillink)}
+.prove{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 14px}
+.prove label{font-size:13px;font-weight:700;grid-column:span 2;margin-top:6px}
+.prove input{height:48px;font-size:16px}
+.prove input.ok{border-color:var(--safe)}.prove input.no{border-color:var(--bad)}
+.mark{font:600 20px/1.3 var(--serif);margin:4px 0 14px}
+</style>
+</head>
+<body>
+<section id="splash">
+  <div class="in">
+    <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true">
+      <circle cx="60" cy="24" r="9" fill="#f2b33d"/>
+      <path d="M4 72 L30 34 L42 50 L50 40 L80 72Z" fill="#1f4a35"/>
+      <path d="M30 34 L37 44 L33 42 L29 46 L25 41Z" fill="#fff"/>
+      <path d="M4 72 L30 34 L33 72Z" fill="#163826"/>
+      <path d="M4 72 H80" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <h1>Kasozi</h1>
+    <p class="tag">Find the spirit&rsquo;s mark before it finds you. Seven gates to the top.</p>
+    <div class="btns" id="splashBtns"></div>
+    <div class="date" id="splashDate"></div>
+  </div>
+</section>
+
+<section id="game" hidden>
+  <div class="bar">
+    <button class="name" id="toSplash" type="button">Kasozi</button>
+    <button class="icon" id="helpBtn" type="button" aria-label="How to play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.3-2.6 4"/><circle cx="12" cy="17.4" r=".6"/></svg></button>
+    <button class="icon" id="statsBtn" type="button" aria-label="Statistics"><svg viewBox="0 0 24 24"><path d="M5 20V12M12 20V5M19 20v-5"/></svg></button>
+    <button class="icon" id="setBtn" type="button" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M3 7h10M19 7h2M3 17h4M13 17h8"/><circle cx="16" cy="7" r="2.6"/><circle cx="10" cy="17" r="2.6"/></svg></button>
+  </div>
+  <main>
+    <div class="ascent" id="ascent" aria-hidden="true"></div>
+    <div class="under" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+    <div id="playArea">
+      <div class="gaterow">
+        <div class="g" id="gateTxt"></div>
+        <div class="clock" id="clock">
+          <svg id="lotus" viewBox="-50 -50 100 100" aria-hidden="true"><g id="petals"></g><circle r="11" fill="#f2b33d"/></svg>
+          <span id="secs"></span>
+        </div>
+      </div>
+      <h2 id="q"></h2>
+      <div id="opts" role="group" aria-label="Answers"></div>
+      <form id="typed" hidden autocomplete="off"><input id="ans" type="text" placeholder="Type an answer" aria-label="Your answer" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></form>
+      <div id="chips" class="chips" hidden></div>
+      <div class="actions"><button class="pill solid" id="submit" type="button" disabled>Submit</button><button class="pill solid" id="next" type="button" hidden>Next gate</button></div>
+      <p id="msg" aria-live="polite"></p>
+    </div>
+    <div class="unmask" id="unmask" hidden></div>
+    <div class="trail" id="trail" hidden><h3>The spirit&rsquo;s answers</h3><ol id="trailList"></ol></div>
+  </main>
+</section>
+
+<div class="scrim" id="scrim" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><button class="icon x" id="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="mBody"></div></div></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+{
+/* Question bank. Each list is every answer the game accepts, most common first.
+   Typed answers are matched against these lists (plurals are accepted). */
+const BANK = [
+ ["Name a fruit","apple,banana,orange,strawberry,grape,mango,pineapple,watermelon,peach,pear,cherry,lemon,lime,kiwi,blueberry,raspberry,plum,coconut,papaya,apricot,grapefruit,pomegranate,fig,melon,cantaloupe,blackberry,guava,lychee,passion fruit,date,persimmon,tangerine,nectarine,cranberry,avocado,jackfruit,durian,dragon fruit,mulberry,quince,starfruit,gooseberry,clementine,honeydew,plantain"],
+ ["Name a vegetable","carrot,broccoli,potato,tomato,lettuce,onion,spinach,cucumber,pepper,corn,cabbage,cauliflower,celery,pea,bean,garlic,mushroom,zucchini,eggplant,kale,asparagus,beet,radish,turnip,pumpkin,squash,sweet potato,yam,leek,okra,artichoke,brussels sprout,parsnip,daikon,cassava,shallot,chard,arugula,fennel"],
+ ["Name an animal at the zoo","lion,tiger,elephant,giraffe,zebra,monkey,bear,penguin,gorilla,hippo,rhino,kangaroo,panda,cheetah,leopard,flamingo,crocodile,camel,wolf,koala,chimpanzee,orangutan,sloth,lemur,ostrich,seal,otter,jaguar,meerkat,peacock,tortoise,alligator,bison,antelope,baboon,hyena,okapi,tapir,warthog"],
+ ["Name a country","france,japan,china,brazil,canada,italy,germany,mexico,india,spain,russia,egypt,ghana,kenya,nigeria,australia,argentina,peru,chile,greece,turkey,ireland,sweden,norway,finland,denmark,poland,portugal,thailand,vietnam,korea,iran,iraq,cuba,jamaica,uganda,morocco,colombia,ethiopia,nepal,iceland,belgium,austria,hungary,senegal,rwanda,tanzania,pakistan,indonesia,malaysia,philippines,switzerland,netherlands,ukraine,israel,qatar,lebanon,syria,laos,mali,chad,togo,benin,fiji,samoa,tonga,peru,bolivia,ecuador,uruguay,paraguay,panama,haiti,romania,bulgaria,serbia,croatia"],
+ ["Name a sport","soccer,basketball,tennis,baseball,football,golf,swimming,volleyball,hockey,cricket,rugby,boxing,cycling,skiing,surfing,wrestling,badminton,running,gymnastics,fencing,rowing,archery,karate,judo,skateboarding,snowboarding,bowling,lacrosse,polo,squash,netball,handball,sailing,diving,climbing,curling,softball,darts,snooker"],
+ ["Name a musical instrument","piano,guitar,drums,violin,flute,trumpet,saxophone,cello,clarinet,harp,ukulele,bass,trombone,organ,harmonica,banjo,accordion,tuba,oboe,viola,xylophone,bagpipes,tambourine,triangle,mandolin,sitar,bongo,keyboard,recorder,koto,kalimba,cymbal,bassoon,piccolo,lute"],
+ ["Name a colour","red,blue,green,yellow,orange,purple,pink,black,white,brown,grey,gold,silver,teal,turquoise,navy,maroon,beige,violet,indigo,lavender,magenta,cyan,crimson,scarlet,olive,ivory,peach,coral,amber,lilac,tan,cream,burgundy,khaki,mint,plum,ruby,emerald"],
+ ["Name a body part","hand,head,eye,foot,nose,arm,ear,leg,mouth,finger,toe,knee,elbow,shoulder,neck,back,chest,stomach,hip,ankle,wrist,thumb,chin,cheek,forehead,lip,tongue,tooth,hair,heel,palm,eyebrow,eyelash,jaw,shin,thigh,calf,waist,nail,skull,spine,rib,lung,heart,liver,kidney,brain"],
+ ["Name a job","doctor,teacher,nurse,lawyer,chef,pilot,farmer,engineer,firefighter,police officer,dentist,plumber,electrician,carpenter,artist,writer,actor,singer,banker,accountant,mechanic,baker,butcher,barber,soldier,scientist,architect,judge,cashier,driver,waiter,tailor,painter,photographer,journalist,librarian,pharmacist,vet,surgeon,programmer,designer,priest,sailor,miner,gardener,cleaner"],
+ ["Name a bird","eagle,owl,parrot,crow,penguin,robin,sparrow,pigeon,duck,swan,flamingo,ostrich,peacock,hawk,falcon,seagull,hummingbird,woodpecker,pelican,stork,heron,crane,goose,turkey,chicken,vulture,raven,canary,finch,dove,kingfisher,toucan,emu,kiwi,magpie,wren,albatross,puffin,cardinal,blue jay,starling,swallow,cuckoo,quail,pheasant"],
+ ["Name a sea creature","shark,dolphin,whale,octopus,jellyfish,starfish,seahorse,squid,crab,lobster,turtle,seal,shrimp,clam,oyster,eel,stingray,coral,sea urchin,walrus,manatee,orca,swordfish,tuna,salmon,cod,barracuda,anemone,sea lion,narwhal,plankton,mussel,scallop,pufferfish,clownfish"],
+ ["Name an insect","ant,bee,butterfly,fly,mosquito,ladybug,dragonfly,beetle,grasshopper,cricket,moth,wasp,cockroach,termite,firefly,flea,caterpillar,hornet,locust,cicada,gnat,mantis,weevil,earwig,aphid,louse,bumblebee,scarab"],
+ ["Name a flower","rose,tulip,sunflower,daisy,lily,orchid,daffodil,lotus,lavender,carnation,hibiscus,jasmine,marigold,peony,poppy,iris,dandelion,violet,chrysanthemum,magnolia,lilac,hydrangea,begonia,camellia,dahlia,gardenia,zinnia,petunia,geranium,azalea,buttercup,bluebell,snowdrop,crocus,primrose,freesia,cornflower"],
+ ["Name a tree","oak,pine,maple,palm,birch,willow,cedar,elm,cherry,apple,spruce,fir,ash,beech,redwood,sequoia,baobab,cypress,mahogany,teak,bamboo,eucalyptus,olive,poplar,sycamore,yew,juniper,magnolia,acacia,banyan,mango,walnut,chestnut,hazel,larch,aspen,hemlock,linden"],
+ ["Name something in a kitchen","fridge,oven,stove,sink,microwave,kettle,toaster,knife,fork,spoon,plate,bowl,cup,pan,pot,blender,cupboard,table,chair,spatula,whisk,ladle,tongs,grater,colander,cutting board,dishwasher,mug,glass,napkin,apron,teapot,freezer,tray,peeler,rolling pin,sieve"],
+ ["Name a piece of furniture","chair,table,bed,sofa,couch,desk,shelf,dresser,wardrobe,bench,stool,cabinet,bookcase,armchair,ottoman,crib,futon,hammock,recliner,cupboard,nightstand,mirror,sideboard,cot,bunk bed,rocking chair,chest,footstool"],
+ ["Name an item of clothing","shirt,pants,dress,skirt,jacket,coat,sweater,hat,sock,shoe,scarf,glove,tie,belt,jeans,shorts,boot,hoodie,blouse,vest,suit,cap,sandal,pajamas,robe,kimono,sari,poncho,cardigan,leggings,overalls,mitten,beanie,bikini,tuxedo,uniform,apron,cloak,tunic"],
+ ["Name a vehicle","car,bus,train,plane,bicycle,motorcycle,truck,boat,ship,helicopter,van,taxi,tram,scooter,subway,tractor,ambulance,rocket,submarine,canoe,kayak,yacht,ferry,jeep,limousine,skateboard,sled,glider,blimp,tank,bulldozer,rickshaw,wagon,cart,raft,gondola,hovercraft,unicycle"],
+ ["Name a dog breed","labrador,poodle,bulldog,beagle,chihuahua,husky,dachshund,boxer,pug,rottweiler,dalmatian,greyhound,collie,terrier,corgi,shih tzu,doberman,great dane,golden retriever,german shepherd,shiba inu,akita,maltese,pomeranian,samoyed,saint bernard,whippet,basset hound,bloodhound,mastiff,schnauzer,spaniel,pointer,setter,chow chow,newfoundland"],
+ ["Name a farm animal","cow,pig,chicken,horse,sheep,goat,duck,donkey,turkey,goose,rabbit,llama,alpaca,ox,bull,rooster,hen,lamb,calf,mule,yak,buffalo,pony,piglet,ram,camel"],
+ ["Name a planet","mercury,venus,earth,mars,jupiter,saturn,uranus,neptune"],
+ ["Name a month","january,february,march,april,may,june,july,august,september,october,november,december"],
+ ["Name a day of the week","monday,tuesday,wednesday,thursday,friday,saturday,sunday"],
+ ["Name a continent","africa,asia,europe,antarctica,australia,north america,south america,oceania"],
+ ["Name a zodiac sign","aries,taurus,gemini,cancer,leo,virgo,libra,scorpio,sagittarius,capricorn,aquarius,pisces"],
+ ["Name a chess piece","king,queen,rook,bishop,knight,pawn"],
+ ["Name a colour of the rainbow","red,orange,yellow,green,blue,indigo,violet"],
+ ["Name a season","spring,summer,autumn,winter,fall"],
+ ["Name a US state","california,texas,florida,new york,alaska,hawaii,ohio,georgia,arizona,nevada,utah,oregon,washington,colorado,michigan,illinois,indiana,iowa,kansas,kentucky,louisiana,maine,maryland,massachusetts,minnesota,mississippi,missouri,montana,nebraska,new hampshire,new jersey,new mexico,north carolina,north dakota,oklahoma,pennsylvania,rhode island,south carolina,south dakota,tennessee,vermont,virginia,west virginia,wisconsin,wyoming,alabama,arkansas,connecticut,delaware,idaho"],
+ ["Name a number from one to twenty","one,two,three,four,five,six,seven,eight,nine,ten,eleven,twelve,thirteen,fourteen,fifteen,sixteen,seventeen,eighteen,nineteen,twenty"],
+ ["Name a Greek letter","alpha,beta,gamma,delta,epsilon,zeta,eta,theta,iota,kappa,lambda,mu,nu,xi,omicron,pi,rho,sigma,tau,upsilon,phi,chi,psi,omega"],
+ ["Name a metal","gold,silver,iron,copper,aluminium,aluminum,steel,tin,lead,zinc,platinum,nickel,titanium,bronze,brass,mercury,chrome,cobalt,tungsten,uranium,lithium,magnesium,sodium,potassium,calcium"],
+ ["Name a gemstone","diamond,ruby,emerald,sapphire,pearl,amethyst,opal,jade,topaz,garnet,turquoise,onyx,amber,quartz,aquamarine,peridot,citrine,tourmaline,lapis,obsidian,moonstone,tanzanite,zircon,agate,jasper"],
+ ["Name a shape","circle,square,triangle,rectangle,star,heart,oval,diamond,hexagon,pentagon,octagon,cube,sphere,cone,cylinder,pyramid,rhombus,trapezoid,crescent,cross,arrow,spiral,parallelogram,prism,kite"],
+ ["Name a drink","water,coffee,tea,milk,juice,soda,lemonade,beer,wine,smoothie,cocoa,cola,milkshake,whisky,vodka,rum,gin,champagne,cider,kombucha,sake,lassi,espresso,latte,cappuccino,punch,tonic"],
+ ["Name a dessert","cake,ice cream,cookie,pie,brownie,cheesecake,pudding,donut,cupcake,chocolate,tart,mousse,muffin,custard,jelly,sundae,waffle,pancake,crepe,trifle,tiramisu,macaron,eclair,churro,baklava,fudge,mochi,sorbet,gelato,cobbler,flan,meringue"],
+ ["Name a breakfast food","eggs,toast,cereal,pancake,bacon,waffle,oatmeal,yogurt,sausage,bagel,croissant,muffin,porridge,granola,omelette,fruit,juice,coffee,hash brown,beans,smoothie,french toast,grits,biscuit,crepe"],
+ ["Name a pizza topping","cheese,pepperoni,mushroom,sausage,ham,pineapple,olive,onion,pepper,bacon,chicken,beef,spinach,tomato,anchovy,jalapeno,basil,garlic,salami,corn,tuna,artichoke,egg,shrimp,feta"],
+ ["Name something in the sky","sun,moon,star,cloud,bird,plane,rainbow,comet,lightning,kite,helicopter,satellite,balloon,meteor,planet,aurora,drone,blimp,smoke,fog,rain,snow,storm,eagle"],
+ ["Name a kind of weather","rain,snow,sun,wind,fog,hail,storm,thunder,lightning,cloud,drizzle,sleet,blizzard,hurricane,tornado,mist,frost,heatwave,drought,monsoon,typhoon,breeze,gale,shower,sunshine"],
+ ["Name a holiday","christmas,easter,halloween,thanksgiving,new year,diwali,hanukkah,eid,passover,valentines day,ramadan,kwanzaa,boxing day,labor day,independence day,mothers day,fathers day,carnival,lunar new year"],
+ ["Name a school subject","maths,math,english,science,history,geography,art,music,biology,chemistry,physics,french,spanish,drama,economics,computing,religion,latin,philosophy,psychology,sociology,algebra,geometry,literature"],
+ ["Name a superhero power","flight,strength,speed,invisibility,telepathy,teleportation,healing,laser vision,super hearing,shapeshifting,time travel,mind control,telekinesis,immortality,x ray vision,fire,ice,electricity,weather control,elasticity"],
+ ["Name a fabric","cotton,silk,wool,denim,leather,linen,polyester,velvet,nylon,satin,cashmere,lace,fleece,suede,tweed,corduroy,chiffon,flannel,lycra,canvas,jersey,muslin,felt,rayon,spandex"],
+ ["Name a spice or herb","salt,pepper,cinnamon,garlic,ginger,paprika,cumin,turmeric,basil,oregano,thyme,rosemary,parsley,mint,nutmeg,clove,cardamom,chilli,saffron,vanilla,coriander,dill,sage,bay leaf,fennel,anise,mustard,chives"],
+ ["Name a kind of tool","hammer,screwdriver,wrench,saw,drill,pliers,axe,shovel,rake,chisel,ladder,tape measure,level,crowbar,spanner,file,clamp,mallet,sander,trowel,hoe,scissors,knife,pickaxe,shears,vice,awl"],
+ ["Name a famous painter","picasso,van gogh,da vinci,monet,michelangelo,rembrandt,dali,warhol,kahlo,matisse,raphael,renoir,cezanne,klimt,hokusai,vermeer,goya,turner,degas,pollock,basquiat,munch,magritte,botticelli,caravaggio,titian"],
+ ["Name a board or card game","chess,checkers,monopoly,scrabble,poker,go,backgammon,mahjong,uno,bridge,solitaire,dominoes,ludo,clue,risk,catan,snap,rummy,blackjack,cribbage,mancala,trivial pursuit,battleship,othello,jenga"],
+ ["Name a reptile","snake,lizard,turtle,crocodile,alligator,gecko,iguana,chameleon,tortoise,python,cobra,komodo dragon,viper,anaconda,boa,rattlesnake,monitor,skink,caiman,gila monster,tuatara"],
+ ["Name a city","london,paris,tokyo,new york,rome,beijing,cairo,lagos,accra,nairobi,kampala,mumbai,delhi,sydney,toronto,moscow,berlin,madrid,lisbon,dubai,istanbul,seoul,bangkok,lima,rio,chicago,boston,miami,dakar,kigali,havana,athens,vienna,prague,dublin,oslo,stockholm,helsinki,kyoto,osaka,shanghai,singapore,manila,jakarta,mexico city,bogota,santiago"],
+ ["Name a cheese","cheddar,mozzarella,brie,parmesan,feta,gouda,camembert,swiss,stilton,ricotta,halloumi,gruyere,manchego,provolone,roquefort,edam,emmental,mascarpone,paneer,burrata,gorgonzola,havarti,pecorino,colby,cottage"],
+ ["Name a kind of nut or seed","peanut,almond,cashew,walnut,pecan,pistachio,hazelnut,macadamia,chestnut,coconut,brazil nut,acorn,pine nut,sunflower seed,pumpkin seed,sesame,flax,chia,poppy seed"],
+ ["Name a kind of bread","baguette,sourdough,rye,bagel,pita,naan,croissant,brioche,ciabatta,focaccia,tortilla,roti,chapati,cornbread,pretzel,bun,toast,muffin,crumpet,scone,flatbread,challah,matzo,wholemeal"],
+ ["Name a Harry Potter house","gryffindor,slytherin,hufflepuff,ravenclaw"],
+ ["Name an ocean","pacific,atlantic,indian,arctic,southern"],
+ ["Name a primary or secondary colour","red,blue,yellow,green,orange,purple"],
+ ["Name a member of the family","mother,father,sister,brother,aunt,uncle,cousin,grandmother,grandfather,niece,nephew,son,daughter,wife,husband,mum,dad,grandma,grandpa,stepmother,stepfather,twin,granddaughter,grandson"],
+ ["Name a kind of pasta","spaghetti,penne,macaroni,lasagna,fettuccine,linguine,ravioli,tortellini,fusilli,rigatoni,farfalle,orzo,gnocchi,tagliatelle,cannelloni,orecchiette,ziti,vermicelli,pappardelle,conchiglie"],
+];
+/* ---------- Words ---------- */
+const norm = s => s.toLowerCase().replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim();
+const title = s => s.replace(/\b[a-z]/g,c=>c.toUpperCase());
+const QS = BANK.map(([q,list],id)=>({id,q,items:[...new Set(list.split(',').map(norm))]}));
+const feat = s => {const l=s.replace(/[^a-z]/g,'');return {l,n:l.length,words:s.split(' ').length,v:(l.match(/[aeiou]/g)||[]).length}};
+const FEAT = new Map(); for(const q of QS) for(const w of q.items) FEAT.set(w,feat(w));
+const F = w => FEAT.get(w) || feat(norm(w));
+
+/* ---------- Marks: the spirit's secret rule ----------
+   A spirit forbids every answer that bears its mark. The pool is large and
+   includes two-part marks, so there is no short list to memorise. */
+const U = c => c.toUpperCase();
+const art = c => 'aefhilmnorsx'.includes(c)?'an':'a';
+const ONE = [];
+for(const c of 'aeiourstlnmcdhpbgky') ONE.push({id:'has'+c,d:`contains the letter ${U(c)}`,f:w=>w.l.includes(c)});
+for(const c of 'aeio') ONE.push({id:'no'+c,d:`has no letter ${U(c)}`,f:w=>!w.l.includes(c)});
+for(const c of 'bcdfghlmprstw') ONE.push({id:'st'+c,d:`starts with ${U(c)}`,f:w=>w.l[0]===c});
+for(const c of 'aenorsty') ONE.push({id:'en'+c,d:`ends with ${U(c)}`,f:w=>w.l.endsWith(c)});
+ONE.push({id:'stv',d:'starts with a vowel',f:w=>/[aeiou]/.test(w.l[0])});
+ONE.push({id:'env',d:'ends with a vowel',f:w=>/[aeiou]$/.test(w.l)});
+ONE.push({id:'enc',d:'ends with a consonant',f:w=>!/[aeiou]$/.test(w.l)});
+for(const n of [4,5,6]) ONE.push({id:'le'+n,d:`has ${n} letters or fewer`,f:w=>w.n<=n});
+for(const n of [6,7,8]) ONE.push({id:'ge'+n,d:`has ${n} letters or more`,f:w=>w.n>=n});
+for(const n of [4,5,6,7]) ONE.push({id:'eq'+n,d:`has exactly ${n} letters`,f:w=>w.n===n});
+ONE.push({id:'odd',d:'has an odd number of letters',f:w=>w.n%2===1});
+ONE.push({id:'even',d:'has an even number of letters',f:w=>w.n%2===0});
+ONE.push({id:'dbl',d:'has a double letter, like the LL in yellow',f:w=>/(.)\1/.test(w.l)});
+ONE.push({id:'rep',d:'uses some letter more than once',f:w=>new Set(w.l).size<w.n});
+ONE.push({id:'uniq',d:'never repeats a letter',f:w=>new Set(w.l).size===w.n});
+ONE.push({id:'v3',d:'has three or more vowels',f:w=>w.v>=3});
+ONE.push({id:'v1',d:'has one or two vowels',f:w=>w.v<=2});
+ONE.push({id:'am',d:'starts with a letter from A to M',f:w=>w.l[0]<='m'});
+ONE.push({id:'nz',d:'starts with a letter from N to Z',f:w=>w.l[0]>='n'});
+ONE.push({id:'same',d:'starts and ends with a vowel, or starts and ends with a consonant',f:w=>/[aeiou]/.test(w.l[0])===/[aeiou]/.test(w.l.at(-1))});
+ONE.push({id:'yes2',d:'has two vowels side by side, like the EA in pear',f:w=>/[aeiou]{2}/.test(w.l)});
+ONE.push({id:'cons3',d:'has three consonants in a row, like the NGS in kings',f:w=>/[^aeiou]{3}/.test(w.l)});
+const lettersOr = 'rstlnmcdpbgkh';
+const TWO = [];
+for(let i=0;i<lettersOr.length;i++) for(let j=i+1;j<lettersOr.length;j++){const a=lettersOr[i],b=lettersOr[j];
+  TWO.push({id:'or'+a+b,d:`contains ${art(a)} ${U(a)} or ${art(b)} ${U(b)}`,f:w=>w.l.includes(a)||w.l.includes(b)})}
+for(const c of 'aeiou') for(const n of [6,7]) TWO.push({id:'and'+c+n,d:`contains ${art(c)} ${U(c)} and has ${n} letters or more`,f:w=>w.l.includes(c)&&w.n>=n});
+for(const c of 'aeiou') TWO.push({id:'vend'+c,d:`contains ${art(c)} ${U(c)} or ends with a vowel`,f:w=>w.l.includes(c)||/[aeiou]$/.test(w.l)});
+const BASES = ONE.filter(m=>/^(stv|env|enc|ge7|le5|dbl|v3|am|nz|odd|yes2)$/.test(m.id));
+for(const c of 'aeiourstlnmcdpbgh') for(const b of BASES) TWO.push({id:'h'+c+'|'+b.id,d:`contains ${art(c)} ${U(c)}, or ${b.d}`,f:w=>w.l.includes(c)||b.f(w)});
+for(const c of 'aeiourstlnmcdpbgh') for(const b of BASES) TWO.push({id:'a'+c+'|'+b.id,d:`contains ${art(c)} ${U(c)} and ${b.d}`,f:w=>w.l.includes(c)&&b.f(w)});
+const ALL = [...ONE,...TWO];
+const forbids = (m,w) => m.f(F(w));
+const coverage = (m,q) => q.items.filter(w=>forbids(m,w)).length/q.items.length;
+const MARKS = ALL.filter(m=>{const c=QS.reduce((s,q)=>s+coverage(m,q),0)/QS.length;return c>0.2&&c<0.8});
+
+/* ---------- Seeded randomness ---------- */
+const hash = s => {let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);return a>>>0};
+const rng = seed => {let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const shuffle = (arr,r) => {const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- Building a climb ----------
+   Gates get harder because the share of answers bearing the mark rises:
+   about a quarter at gate 1, three quarters at gate 7. With tiles, gate 1
+   shows 8 answers (2 forbidden) and gate 7 shows 2 (1 forbidden). */
+const TARGET = [.3,.4,.5,.6,.68,.76,.84];
+const N = [8,7,6,5,4,3,2], NF = [2,3,3,3,2,2,1];
+function buildClimb(seed){
+  const r = rng(hash(seed));
+  for(let tries=0;tries<200;tries++){
+    const mark = MARKS[Math.floor(r()*MARKS.length)];
+    const used = new Set(), gates = [];
+    for(let k=0;k<7;k++){
+      const ok = QS.filter(q=>!used.has(q.id)).map(q=>{const bad=q.items.filter(w=>forbids(mark,w)),good=q.items.filter(w=>!forbids(mark,w));return {q,bad,good,cov:bad.length/q.items.length}})
+        .filter(x=>x.bad.length>=NF[k]&&x.good.length>=N[k]-NF[k]&&x.cov<0.92)
+        .sort((a,b)=>Math.abs(a.cov-TARGET[k])-Math.abs(b.cov-TARGET[k]));
+      if(!ok.length) break;
+      const x = ok[Math.floor(r()*Math.min(4,ok.length))];
+      used.add(x.q.id);
+      const tb = shuffle(x.bad,r).slice(0,NF[k]), tg = shuffle(x.good,r).slice(0,N[k]-NF[k]);
+      const tiles = shuffle([...tb,...tg],r);
+      const common = x.q.items.filter(w=>forbids(mark,w)).slice(0,3);
+      gates.push({qid:x.q.id, q:x.q.q, items:x.q.items, cov:x.cov, tiles,
+        spiritTile: tb[Math.floor(r()*tb.length)], spiritWord: common[Math.floor(r()*common.length)]});
+    }
+    if(gates.length===7) return {mark:mark.id, gates};
+  }
+  throw new Error('no climb');
+}
+const markById = id => ALL.find(m=>m.id===id);
+function matchItem(q, input){
+  const s = norm(input); if(!s) return null;
+  const tryW = [s, s.replace(/es$/,''), s.replace(/s$/,''), s.replace(/ies$/,'y')];
+  for(const t of tryW) if(q.items.includes(t)) return t;
+  const ns = s.replace(/ /g,''); const hit = q.items.find(w=>w.replace(/ /g,'')===ns); return hit||null;
+}
+/* ---------- Settings, dates, storage ---------- */
+const SECS = {tiles:[20,18,16,15,13,12,10], type:[30,28,26,24,22,20,18]};
+const EPOCH = Date.UTC(2026,11,14);
+const pad = n => String(n).padStart(2,'0');
+const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today = new Date(), TODAY = dayKey(today);
+const NO = Math.round((Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())-EPOCH)/864e5)+1;
+const yest = dayKey(new Date(today.getFullYear(),today.getMonth(),today.getDate()-1));
+const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const RKEY = 'kasozi:v2:'+TODAY, SKEY = 'kasozi:v2:stats', PKEY = 'kasozi:v2:prefs';
+const prefs = Object.assign({answer:'tiles', name:'choose'}, store.get(PKEY)||{});
+const getStats = () => Object.assign({played:0,summits:0,streak:0,maxStreak:0,named:0,last:null,lastWin:null,dist:[0,0,0,0,0,0,0,0]}, store.get(SKEY)||{});
+
+/* ---------- Sound ---------- */
+let ac=null;
+function tone(f,d,type,g,slide,delay){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+(delay||0),o=ac.createOscillator(),v=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);v.gain.setValueAtTime(0.0001,t);v.gain.exponentialRampToValueAtTime(g,t+0.01);v.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+d+0.05)}catch(e){}}
+const sfx = {drum:()=>{tone(110,.35,'sine',.3,55);tone(110,.3,'sine',.2,55,.32)},safe:()=>{tone(523,.4,'triangle',.1);tone(784,.6,'triangle',.08,0,.1)},lose:()=>tone(196,.9,'triangle',.1,98)};
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap = s => s[0].toUpperCase()+s.slice(1);
+let toastT=0;
+function toast(t,ms){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,ms||1600)}
+let onModalClose=null;
+function openModal(html,after){$('mBody').innerHTML=html;$('scrim').hidden=false;onModalClose=after||null;tickCountdown()}
+function closeModal(){if($('scrim').hidden)return;$('scrim').hidden=true;const f=onModalClose;onModalClose=null;f&&f()}
+const longDate = today.toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
+
+/* ---------- Petal timer ---------- */
+function resetPetals(){$('petals').innerHTML=[0,1,2,3,4,5,6,7].map(i=>`<g transform="rotate(${i*45})"><ellipse class="pt" data-i="${i}" cx="0" cy="-27" rx="12" ry="21"/></g>`).join('')}
+let raf=0,t0=0,dur=0,fallen=0,onOut=null;
+function startTimer(sec,elapsed,cb){dur=sec*1000;t0=performance.now()-(elapsed||0);fallen=0;onOut=cb;resetPetals();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
+function stopTimer(){cancelAnimationFrame(raf);raf=0}
+function tick(now){
+  const e=now-t0,f=Math.min(1,e/dur),want=Math.min(8,Math.floor(f*8));
+  while(fallen<want){const el=$('petals').querySelector(`[data-i="${fallen}"]`);if(el)el.classList.add('gone');fallen++}
+  $('secs').textContent=`0:${pad(Math.max(0,Math.ceil((dur-e)/1000)))}`;
+  $('clock').classList.toggle('low',f>0.7);
+  if(f>=1){raf=0;onOut&&onOut();return}
+  raf=requestAnimationFrame(tick);
+}
+
+/* ---------- State ---------- */
+let S=null, phase='idle', sel=null;
+function save(){if(S&&S.mode==='daily')store.set(RKEY,{ans:S.ans,nm:S.nm,round:S.round,picks:S.picks,status:S.status,lostBy:S.lostBy,t:S.t,named:S.named,guess:S.guess})}
+function newRun(mode,seed,rec){
+  S={mode,seed,climb:buildClimb(seed),ans:prefs.answer,nm:prefs.name,round:0,picks:[],status:'play',lostBy:null,t:0,named:null,guess:null};
+  if(rec) for(const k in rec) if(rec[k]!=null) S[k]=rec[k];
+}
+const G = i => S.climb.gates[i];
+const mark = () => markById(S.climb.mark);
+const spiritAns = i => S.ans==='tiles' ? G(i).spiritTile : G(i).spiritWord;
+function showView(v){$('splash').hidden=v!=='splash';$('game').hidden=v!=='game';window.scrollTo(0,0)}
+function renderAscent(){
+  $('ascent').innerHTML=[0,1,2,3,4,5,6].map(i=>{const c=i<S.round?'done':i===S.round&&S.status==='lost'?'fell':i===S.round&&S.status==='play'?'now':'';
+    return `<i class="${c}" style="height:${Math.round((i+1)/7*100)}%"></i>`}).join('');
+}
+function renderTrail(){
+  $('trailList').innerHTML=S.picks.map((p,i)=>`<li><span>${esc(G(i).q)}</span><span class="x">${esc(spiritAns(i))}</span></li>`).join('');
+  $('trail').hidden=!S.picks.length;
+}
+
+/* ---------- Splash ---------- */
+function renderSplash(){
+  phase='idle';
+  const rec=store.get(RKEY), done=rec&&rec.status!=='play', going=rec&&!done&&(rec.round>0||rec.t);
+  $('splashBtns').innerHTML = done
+    ? `<button class="pill solid" id="sView" type="button">${rec.named!=null?'See stats':'Name the mark'}</button><button class="pill" id="sPractice" type="button">Practice</button>`
+    : `<button class="pill solid" id="sPlay" type="button">${going?'Continue':'Play'}</button><button class="pill" id="sHelp" type="button">How to play</button>`;
+  $('splashDate').innerHTML=`<b>${esc(longDate)}</b>No. ${NO}`;
+  showView('splash');
+}
+
+/* ---------- Gates ---------- */
+function beginDaily(){
+  newRun('daily','kasozi|'+TODAY,store.get(RKEY));
+  showView('game');
+  if(S.status!=='play') return showEnd(true);
+  if(!store.get('kasozi:v2:seen')){store.set('kasozi:v2:seen',1);openModal(helpHTML(),()=>ask(true))}
+  else ask(true);
+}
+function beginPractice(){newRun('practice','practice|'+Date.now()+'|'+Math.random());showView('game');ask(false)}
+function ask(resume){
+  const g=G(S.round), secs=SECS[S.ans][S.round];
+  phase='ask'; sel=null;
+  $('playArea').hidden=false; $('unmask').hidden=true; $('chips').hidden=true;
+  renderAscent(); renderTrail();
+  $('gateTxt').innerHTML=`Gate ${S.round+1} of 7${S.mode==='practice'?' <span>· practice</span>':''}`;
+  $('q').textContent=g.q;
+  const tiles = S.ans==='tiles';
+  $('opts').hidden=!tiles; $('typed').hidden=tiles;
+  if(tiles) $('opts').innerHTML=g.tiles.map((w,i)=>`<button class="tile" type="button" data-i="${i}" aria-pressed="false">${esc(w)}</button>`).join('');
+  else {$('ans').value='';$('ans').disabled=false;setTimeout(()=>$('ans').focus(),50)}
+  $('submit').hidden=false; $('submit').disabled=tiles; $('next').hidden=true;
+  $('msg').textContent=''; $('msg').className='';
+  let elapsed=0;
+  if(resume&&S.t) elapsed=Date.now()-S.t; else {S.t=Date.now();save()}
+  if(elapsed>=secs*1000) return timeout();
+  startTimer(secs,elapsed,timeout);
+}
+const tiles = () => [...$('opts').children];
+function select(i){
+  if(phase!=='ask') return;
+  sel = sel===i?null:i;
+  tiles().forEach((t,k)=>{t.classList.toggle('on',k===sel);t.setAttribute('aria-pressed',k===sel)});
+  $('submit').disabled = sel==null;
+}
+function flipTile(el,cls,label){el.classList.remove('on','fade');el.classList.add('flip');setTimeout(()=>{el.classList.add(cls);el.insertAdjacentHTML('beforeend',`<em>${label}</em>`)},250)}
+function submit(){
+  if(phase!=='ask') return;
+  let word;
+  if(S.ans==='tiles'){ if(sel==null) return; word=G(S.round).tiles[sel]; }
+  else {
+    word = matchItem(QS[G(S.round).qid], $('ans').value);
+    if(!word){const el=$('ans');el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');toast($('ans').value.trim()?'Not on the list':'Type an answer');return}
+  }
+  stopTimer(); phase='reveal';
+  const g=G(S.round), lost=forbids(mark(),word), sp=spiritAns(S.round);
+  S.picks.push(word);
+  if(lost){S.status='lost';S.lostBy='pick'} else S.round++;
+  if(!lost&&S.round===7) S.status='won';
+  S.t=0; save(); if(S.status!=='play') finishStats();
+  $('submit').disabled=true;
+  if(S.ans==='tiles') tiles().forEach((t,k)=>{t.disabled=true;if(k!==sel)t.classList.add('fade')});
+  else $('ans').disabled=true;
+  $('msg').textContent='The spirit reveals its answer'; $('msg').className='wait';
+  sfx.drum();
+  setTimeout(()=>{
+    $('msg').className=''; $('msg').textContent='';
+    if(S.ans==='tiles'){
+      const ts=tiles(), si=g.tiles.indexOf(sp);
+      flipTile(ts[si],'forb','Spirit’s answer');
+      if(sel!==si) setTimeout(()=>flipTile(ts[sel],lost?'forb':'safe',lost?'Forbidden':'Safe'),180);
+    } else {
+      $('typed').hidden=true; $('chips').hidden=false;
+      $('chips').innerHTML=`<div class="chip ${lost?'forb':'safe'}">${esc(word)}<em>${lost?'Forbidden':'Safe'}</em></div>${word===sp?'':`<div class="chip forb">${esc(sp)}<em>Spirit’s answer</em></div>`}`;
+    }
+    renderAscent();
+    if(lost){sfx.lose();toast('Forbidden');phase='over';setTimeout(()=>showEnd(false),1900)}
+    else {
+      sfx.safe(); renderTrail();
+      if(S.status==='won'){phase='over';toast('You reached the top');setTimeout(()=>showEnd(false),1900)}
+      else {phase='safe';$('submit').hidden=true;$('next').hidden=false;$('next').focus()}
+    }
+  },1400);
+}
+function timeout(){
+  if(phase!=='ask') return;
+  stopTimer(); phase='over';
+  const g=G(S.round), sp=spiritAns(S.round);
+  S.picks.push(null); S.status='lost'; S.lostBy='time'; S.t=0; save(); finishStats();
+  $('submit').disabled=true;
+  if(S.ans==='tiles'){tiles().forEach(t=>{t.disabled=true;t.classList.add('fade')});flipTile(tiles()[g.tiles.indexOf(sp)],'forb','Spirit’s answer')}
+  else {$('ans').disabled=true;$('typed').hidden=true;$('chips').hidden=false;$('chips').innerHTML=`<div class="chip forb">${esc(sp)}<em>Spirit’s answer</em></div>`}
+  toast('Out of time'); sfx.lose(); renderAscent();
+  setTimeout(()=>showEnd(false),1900);
+}
+function finishStats(){
+  if(S.mode!=='daily') return;
+  const st=getStats(); if(st.last===TODAY) return;
+  st.played++; st.last=TODAY; st.dist[S.status==='won'?7:S.round]++;
+  if(S.status==='won'){st.summits++;st.streak=st.lastWin===yest?st.streak+1:1;st.lastWin=TODAY;st.maxStreak=Math.max(st.maxStreak,st.streak)} else st.streak=0;
+  store.set(SKEY,st);
+}
+
+/* ---------- Naming the mark ---------- */
+function candidates(){ // the true mark plus five that also fit every spirit answer, where possible
+  const r=rng(hash(S.seed+'|names')), pos=S.picks.map((p,i)=>spiritAns(i)), neg=S.picks.filter((p,i)=>p&&(i<S.round));
+  const fitPos=MARKS.filter(m=>m.id!==S.climb.mark&&pos.every(w=>forbids(m,w)));
+  const caught=shuffle(fitPos.filter(m=>neg.some(w=>forbids(m,w))),r), rest=shuffle(MARKS.filter(m=>m.id!==S.climb.mark),r);
+  const pick=[...caught,...rest].filter((m,i,a)=>a.indexOf(m)===i).slice(0,5);
+  return shuffle([mark(),...pick],r);
+}
+function showEnd(fromSplash){
+  stopTimer(); phase='over';
+  renderAscent(); renderTrail();
+  $('playArea').hidden=true; $('unmask').hidden=false;
+  const lead = S.status==='won' ? 'You reached the top.' : S.lostBy==='time' ? `Time ran out at gate ${S.round+1}.` : `The spirit stopped you at gate ${S.round+1}.`;
+  if(S.named==null){
+    if(S.nm==='choose') $('unmask').innerHTML=`<h2>${lead} What was the spirit’s mark?</h2><p>One guess. Every answer it forbids…</p>
+      <div class="spl">${candidates().map(m=>`<button class="sp" type="button" data-k="${esc(m.id)}"><strong>${esc(cap(m.d))}</strong></button>`).join('')}</div>`;
+    else $('unmask').innerHTML=`<h2>${lead} Now prove you know the mark.</h2><p>Write any two words the spirit would forbid and two it would let through. Get all four right to name it.</p>
+      <form class="prove" id="prove" autocomplete="off"><label>Forbidden</label><input id="p0" spellcheck="false"><input id="p1" spellcheck="false"><label>Allowed</label><input id="p2" spellcheck="false"><input id="p3" spellcheck="false"></form>
+      <div class="actions"><button class="pill solid" id="proveBtn" type="button">Check</button></div>`;
+  } else {
+    $('unmask').innerHTML=`<h2>${lead}</h2><p>${S.named?'You named the mark.':'The mark got away.'} Every answer the spirit forbade:</p><p class="mark">${esc(cap(mark().d))}.</p>
+      <div class="actions"><button class="pill solid" id="openRes" type="button">${S.mode==='daily'?'See stats':'Play again'}</button></div>`;
+    if(fromSplash===true || S.justNamed) {S.justNamed=false; openModal(resultsHTML());}
+  }
+}
+function settleName(ok){
+  S.named=ok; S.justNamed=true; save();
+  if(S.mode==='daily'&&ok){const st=getStats();st.named++;store.set(SKEY,st)}
+  ok?sfx.safe():sfx.lose(); toast(ok?'Mark named':'Not quite');
+}
+function guess(id){ if(S.named!=null) return; S.guess=id; settleName(id===S.climb.mark); showEnd(false); }
+function prove(){
+  if(S.named!=null) return;
+  const ws=[0,1,2,3].map(i=>norm($('p'+i).value));
+  if(ws.some(w=>w.replace(/ /g,'').length<2)) return toast('Fill in all four words');
+  if(new Set(ws).size<4) return toast('Use four different words');
+  const res=ws.map((w,i)=>forbids(mark(),w)===(i<2));
+  res.forEach((ok,i)=>{const el=$('p'+i);el.classList.add(ok?'ok':'no');el.disabled=true});
+  S.guess=ws.join(','); settleName(res.every(Boolean));
+  setTimeout(()=>showEnd(false),1300);
+}
+
+/* ---------- Modals ---------- */
+function shareText(){
+  const row=[0,1,2,3,4,5,6].map(i=>i<S.round?'🟩':(i===S.round&&S.status==='lost')?'🟥':'⬜').join('');
+  return `Kasozi No. ${NO}\n${row}\n${S.status==='won'?'Reached the top':'Stopped at gate '+(S.round+1)}${S.named!=null?(S.named?' · named the mark':' · the mark got away'):''}`;
+}
+function statsBlock(){
+  const st=getStats(), mx=Math.max(1,...st.dist), mine=S&&S.mode==='daily'&&S.status!=='play'?(S.status==='won'?7:S.round):-1;
+  return `<h3>Statistics</h3><div class="stats">
+    <div><b>${st.played}</b><span>Played</span></div><div><b>${st.played?Math.round(st.summits/st.played*100):0}</b><span>Win %</span></div>
+    <div><b>${st.streak}</b><span>Current streak</span></div><div><b>${st.maxStreak}</b><span>Max streak</span></div><div><b>${st.named}</b><span>Marks named</span></div></div>
+    <h3>Gates cleared</h3><div class="dist">${st.dist.map((n,k)=>`<div><span>${k}</span><i class="${k===mine?'me':''}" style="width:${Math.max(7,n/mx*100)}%">${n}</i></div>`).join('')}</div>`;
+}
+function resultsHTML(){
+  const won=S.status==='won';
+  if(S.mode==='practice') return `<h2 id="mTitle">${won?'Top reached':'Climb over'}</h2><p class="sub">The mark: every answer that ${esc(mark().d)}.</p><div class="res"><button class="pill solid" id="again" type="button">Play again</button></div>`;
+  return `<h2 id="mTitle">${won?'You reached the top':'Good climb'}</h2>
+    <p class="sub">${won?'All seven gates cleared.':`You cleared ${S.round} of 7 gates.`}${S.named!=null?(S.named?' You named the mark.':' The mark got away.'):''}</p>
+    ${statsBlock()}
+    <div class="res"><button class="pill solid" id="share" type="button">Share</button><button class="pill" id="again" type="button">Practice</button></div>
+    <div class="cd">Next Kasozi<b class="cdv"></b></div>`;
+}
+function helpHTML(){
+  return `<h2 id="mTitle">How to play</h2><p class="sub">Climb seven gates without giving an answer the spirit forbids.</p>
+    <ul><li>Each day the spirit has a secret mark, something about the word itself: a letter, a length, how it starts or ends, or a mix of two. It forbids every answer that bears it.</li>
+    <li>Each gate asks a question. Give an answer without the mark.</li>
+    <li>After each gate the spirit shows you one answer it forbade. Use them to work out the mark.</li>
+    <li>The climb gets steeper: at gate 1 about a quarter of answers are forbidden, by gate 7 most are.</li>
+    <li>Answer before the flower drops all 8 petals. One forbidden answer ends the climb.</li>
+    <li>At the end, name the mark.</li></ul>
+    <h3>Example</h3><p class="small">The mark is “contains the letter N”. Name a fruit:</p>
+    <div class="ex"><span class="forb">Banana</span><span class="forb">Lemon</span><span class="safe">Apple</span><span class="safe">Kiwi</span></div>
+    <p class="small">A new mountain and a new mark every day at midnight.</p>`;
+}
+function settingsHTML(){
+  const live = S&&S.mode==='daily'&&S.status==='play';
+  return `<h2 id="mTitle">Settings</h2><p class="sub">Experiments. Try both and see which climb you prefer.</p>
+    <h3>How you answer</h3><div class="seg"><button type="button" data-p="answer:tiles" aria-pressed="${prefs.answer==='tiles'}">Tap tiles</button><button type="button" data-p="answer:type" aria-pressed="${prefs.answer==='type'}">Type your own</button></div>
+    <h3>How you name the mark</h3><div class="seg"><button type="button" data-p="name:choose" aria-pressed="${prefs.name==='choose'}">Choose from a list</button><button type="button" data-p="name:type" aria-pressed="${prefs.name==='type'}">Prove it in words</button></div>
+    ${live?'<p class="small">Changes apply from your next climb.</p>':''}`;
+}
+function openStats(){
+  if(S&&S.mode==='daily'&&S.status!=='play'&&S.named!=null) return openModal(resultsHTML());
+  openModal(`<h2 id="mTitle">Your climbs</h2>${statsBlock()}<div class="cd">Next Kasozi<b class="cdv"></b></div>`);
+}
+function tickCountdown(){
+  const now=new Date(),next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1),s=Math.max(0,Math.floor((next-now)/1000));
+  document.querySelectorAll('.cdv').forEach(el=>el.textContent=`${pad(Math.floor(s/3600))}:${pad(Math.floor(s%3600/60))}:${pad(s%60)}`);
+  if(dayKey(now)!==TODAY&&phase!=='ask'&&phase!=='reveal') location.reload();
+}
+setInterval(tickCountdown,1000);
+
+/* ---------- Events ---------- */
+document.addEventListener('click',e=>{
+  if(e.target===$('scrim')) return closeModal();
+  const t=e.target.closest('button'); if(!t) return;
+  if(t.classList.contains('tile')) return select(+t.dataset.i);
+  if(t.classList.contains('sp')) return guess(t.dataset.k);
+  if(t.dataset.p){const [k,v]=t.dataset.p.split(':');prefs[k]=v;store.set(PKEY,prefs);t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));if(S&&S.mode==='practice'&&S.status!=='play'){S.ans=prefs.answer;S.nm=prefs.name}return}
+  switch(t.id){
+    case 'sPlay': case 'sView': tone(1,.01,'sine',.0001); return beginDaily();
+    case 'sHelp': case 'helpBtn': return openModal(helpHTML());
+    case 'sPractice': case 'again': closeModal(); return beginPractice();
+    case 'submit': return submit();
+    case 'next': return ask(false);
+    case 'close': return closeModal();
+    case 'statsBtn': return openStats();
+    case 'setBtn': return openModal(settingsHTML());
+    case 'proveBtn': return prove();
+    case 'openRes': return S.mode==='daily'?openModal(resultsHTML()):beginPractice();
+    case 'toSplash': if(phase==='ask'||phase==='reveal'){toast('Finish this gate first');return} return renderSplash();
+    case 'share': try{navigator.clipboard.writeText(shareText()).then(()=>toast('Copied results to clipboard'),()=>toast('Copy failed'))}catch(err){toast('Copy failed')} return;
+  }
+});
+$('typed').addEventListener('submit',e=>{e.preventDefault();submit()});
+$('ans').addEventListener('input',()=>{$('submit').disabled=!$('ans').value.trim()});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') return closeModal();
+  if(!$('scrim').hidden||e.metaKey||e.ctrlKey||e.altKey) return;
+  if(e.key==='Enter'&&e.target.closest&&e.target.closest('#prove')){e.preventDefault();prove();return}
+  if(phase==='ask'&&S.ans==='tiles'&&e.key==='Enter'&&sel!=null){e.preventDefault();submit()}
+});
+
+/* ---------- Boot ---------- */
+function start(data){
+  const h=data&&data.S;
+  if(h&&h.mode==='practice'&&h.status==='play'){newRun('practice',h.seed,h);showView('game');return ask(true)}
+  if(h&&h.mode==='daily'&&h.inGame) return beginDaily();
+  renderSplash();
+}
+window.claude?.hot?.snapshot?.(()=>({S:S?{mode:S.mode,seed:S.seed,ans:S.ans,nm:S.nm,round:S.round,picks:S.picks,status:S.status,lostBy:S.lostBy,t:S.t,named:S.named,guess:S.guess,inGame:!$('game').hidden}:null}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

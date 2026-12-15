@@ -6,7 +6,7 @@
 <title>Kasozi</title>
 <meta name="description" content="Seven questions. One hidden pattern. Don't match it. A new game every day.">
 <meta name="theme-color" content="#F1EBDD">
-<meta name="claude:search" content="Kasozi is a daily trivia game. Each day Kasozi, the mountain, has one hidden pattern: a rule about how an answer is spelled, or a fact about it. You answer seven list questions on geography, film, TV, music, sport, history and more by typing any correct answer, and you lose if your answer has the pattern. You are only told whether each answer was safe. When the game ends you are shown four forbidden words and can guess the pattern for a bonus. Paper background, ink type, a bottle green mountain character, flat printed-poster illustration in faded blue and sage, and butter yellow for the main action.">
+<meta name="claude:search" content="Kasozi is a daily trivia game. Each day Kasozi, the mountain, has one hidden pattern: a rule about how an answer is spelled, or a fact about it. You answer seven timed list questions by typing any correct answer. A safe answer scores a point and moves your flag up a ledge; an answer that has the pattern is forbidden, ends the climb and loses your points. After each safe answer you are shown one forbidden answer. At the end you guess the pattern to win your points back, or three more if you reached the top. Paper background, ink type, a bottle green mountain character, faded blue and sage shapes, butter yellow for the main action.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23F1EBDD'/%3E%3Cpath d='M5 58L22 34L26 38L32 9L40 36L44 32L59 58z' fill='%23315747' stroke='%23252B23' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M17 36L30 42Q28 51 23 50Q18 48 17 36zM47 36L34 42Q36 51 41 50Q46 48 47 36z' fill='%23E3C968'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -127,7 +127,12 @@ body[data-tone=dark] .btn.alt{background:var(--paper);color:var(--ink)}
 .clues span{padding:8px 15px;border-color:var(--ink);background:var(--ink);color:var(--paper);font-size:1.06rem;animation:rise .45s both;animation-delay:calc(.3s + var(--r)*150ms)}
 .clues span.mine{background:var(--butter);color:var(--ink)}
 #trail{margin-top:28px;width:100%}
-#trail h3{font-size:.74rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--mute);margin-bottom:11px}
+#trail h3{font-size:.74rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--mute);margin-bottom:9px}
+#seenH{margin-top:16px}
+@media(min-width:700px){#trail{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:1fr;gap:0 26px;align-items:start}#seenH{margin-top:0}}
+#seenList span,.sub .no{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.sub .no{padding:1px 8px;border-radius:2px;font-weight:700;white-space:nowrap}
+body[data-tone=dark] .sub .no{background:var(--paper);color:var(--ink)}
 
 /* The climb. While a question is open, a strip of the mountain shows the seven
    ledges and the player's flag. After an answer the whole mountain comes back
@@ -277,9 +282,11 @@ body[data-view=end] #tools{top:18px;bottom:auto;left:auto;right:76px;transform:n
 .cardbox{margin:18px auto 0;width:min(100%,calc(50dvh*.8));aspect-ratio:4/5;border:2px solid var(--ink);background:var(--sheet);box-shadow:0 4px 0 var(--ink)}
 .cardbox img{display:block;width:100%;height:100%}
 .sharebtns{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 16px;margin-top:22px;min-height:54px}
-.stats{display:grid;grid-template-columns:repeat(5,1fr);margin-top:20px;text-align:center;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:20px;text-align:center;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
 .stats div{padding:10px 2px}
 .stats div+div{border-left:1.5px solid var(--rule)}
+.stats div:nth-child(3n+1){border-left:0}
+.stats div:nth-child(n+4){border-top:1.5px solid var(--rule)}
 .stats b{display:block;font-family:var(--mono);font-weight:600;font-size:1.5rem;line-height:1.15}
 .stats span{font-size:.68rem;font-weight:600;line-height:1.2;display:block}
 .modal h3{margin-top:22px;font-size:.74rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
@@ -388,7 +395,7 @@ body[data-view=end] #tools{top:18px;bottom:auto;left:auto;right:76px;transform:n
       <button class="btn alt" id="next" type="button" hidden></button>
     </div>
     <div class="panel" id="gzP" hidden>
-      <span class="cap kick">Bonus</span>
+      <span class="cap kick" id="gzK">Bonus</span>
       <h2 class="d">What was the pattern?</h2>
       <p class="sub" id="gzS"></p>
       <div class="clues"><h3 class="cap" id="cluesH"></h3><div class="chips" id="clueList"></div></div>
@@ -398,7 +405,7 @@ body[data-view=end] #tools{top:18px;bottom:auto;left:auto;right:76px;transform:n
       </form>
       <button class="text" id="giveUp" type="button">Just show me</button>
     </div>
-    <div id="trail" hidden><h3 id="trailH"></h3><div class="chips" id="trailList"></div></div>
+    <div id="trail" hidden><h3 id="trailH">Safe</h3><div class="chips" id="trailList"></div><h3 id="seenH">Forbidden</h3><div class="chips" id="seenList"></div></div>
   </main>
 </section>
 
@@ -463,7 +470,7 @@ const NO = Math.round((Date.UTC(today.getFullYear(),today.getMonth(),today.getDa
 const yest = dayKey(new Date(today.getFullYear(),today.getMonth(),today.getDate()-1));
 const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const RKEY = 'kasozi:v9:'+TODAY, SKEY = 'kasozi:v3:stats', MKEY = 'kasozi:v3:mute';
-const getStats = () => Object.assign({played:0,summits:0,streak:0,maxStreak:0,named:0,last:null,lastWin:null,dist:[0,0,0,0,0,0,0,0]}, store.get(SKEY)||{});
+const getStats = () => Object.assign({played:0,summits:0,streak:0,maxStreak:0,named:0,points:0,last:null,lastWin:null,dist:[0,0,0,0,0,0,0,0]}, store.get(SKEY)||{});
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Sound and vibration ---------- */
@@ -627,7 +634,8 @@ function tick(now){
 /* ---------- State ---------- */
 let S=null, R=null, phase='idle', view='splash', busy=false;
 /* S is the server's view of the climb: run, mode, round, status, lostBy, picks
-   ({w,t} or null for a timeout), times, named, guess, and ask (the open question).
+   ({w,t} or null for a timeout), seen (one forbidden answer for each question
+   passed), times, named, guess, and ask (the open question).
    R is the end-of-climb result: the pattern, proof and today's stats. */
 function take(v){
   if(!v||!v.run) return false;
@@ -655,12 +663,19 @@ function setProg(n,lit){ // which question this is, and the flag on the strip of
   [...$('stripLedges').children].forEach((c,i)=>c.classList.toggle('on',i<lit));
   $('strip').setAttribute('aria-label',`Question ${n} of 7. You have passed ${lit}.`);
 }
-function renderTrail(picks,heading,bad){ // the player's own answers; bad is the one that had the pattern
-  const ws=picks.filter(Boolean);
-  $('trailH').textContent=heading||'';
-  $('trailList').innerHTML=ws.map(p=>`<span${p.w===bad?' class="bad"':''}>${esc(p.t)}</span>`).join('');
-  $('trail').hidden=!ws.length;
+function renderTrail(picks,seen){ // the player's safe answers, and the forbidden answers Kasozi has shown
+  const ws=picks.filter(Boolean), no=seen||[];
+  $('trailList').innerHTML=ws.map(p=>`<span>${esc(p.t)}</span>`).join('');
+  $('seenList').innerHTML=no.map(p=>`<span>${esc(p.t)}</span>`).join('');
+  $('trailH').hidden=$('trailList').hidden=!ws.length; $('seenH').hidden=$('seenList').hidden=!no.length;
+  $('trail').hidden=!ws.length&&!no.length;
 }
+/* Points. Each safe answer is worth 1. A fall loses them, and naming the
+   pattern wins them back. Reaching the top keeps all 7, and naming the pattern
+   then adds 3. */
+const score = () => S.status==='won' ? 7+(S.named?3:0) : S.named ? S.round : 0;
+const pts = n => `${n} point${n===1?'':'s'}`;
+const stake = () => S.status==='won' ? 'Guess the pattern for 3 more points.' : S.round ? `Guess the pattern to keep your ${pts(S.round)}.` : '';
 
 /* ---------- Home ---------- */
 function renderSplash(){
@@ -693,7 +708,7 @@ async function beginPractice(){
   showView('game'); ask();
 }
 async function ask(){ // shows the open question; the server starts its clock
-  phase='wait'; setState('ask'); setProg(S.round+1,S.round); mood(''); plant(kz,S.round); renderTrail(S.picks,'Your safe answers');
+  phase='wait'; setState('ask'); setProg(S.round+1,S.round); mood(''); plant(kz,S.round); renderTrail(S.picks,S.seen);
   $('q').textContent='…'; $('hint').innerHTML='';
   $('ans').value=''; $('ans').disabled=true; $('submit').disabled=true;
   const v=await api('ask',{run:S.run});
@@ -712,11 +727,14 @@ async function submit(text){
   if(phase!=='ask'||sending) return;
   const raw=(text??$('ans').value).trim(); if(!raw) return;
   sending=true; $('submit').disabled=true;
+  const slow=setTimeout(()=>{$('hint').innerHTML='<span>Checking…</span>'},700); // working out what was meant can take a moment
   const res=await api('answer',{run:S.run,text:raw});
+  clearTimeout(slow); $('hint').innerHTML='';
   sending=false; $('submit').disabled=!$('ans').value.trim();
   if(res&&res.word){take(res);return judge(res)}
   if(res&&res.timeout){take(res);return timesUp()}
-  if(res&&res.sug&&res.sug.length){grace(res.left);nope(`<span>Did you mean</span>${res.sug.map((p,i)=>`<button class="sg" type="button" style="--i:${i}" data-w="${esc(p.w)}">${esc(p.t)}</button>`).join('')}`)}
+  if(res&&res.left!=null) grace(res.left);
+  if(res&&res.sug&&res.sug.length){nope(`<span>Did you mean</span>${res.sug.map((p,i)=>`<button class="sg" type="button" style="--i:${i}" data-w="${esc(p.w)}">${esc(p.t)}</button>`).join('')}`)}
   else if(res) nope(`<span class="warn">That is not on the list. Check the spelling, or try another answer.</span>`);
   if(lateClock){lateClock=false;if(!res||!res.sug||!res.sug.length)timeout();else startTimer(dur/1000,Math.max(0,dur-res.left),timeout)}
 }
@@ -737,16 +755,16 @@ function judge(res){
     const name=`<b>${esc(word.t)}</b>`;
     if(lost){
       phase='over'; setProg(r+1,r);
-      feedback('lost','smug quake','Game over',`${name} is a forbidden word.`);
+      feedback('lost','smug quake','Game over',`${name} is a forbidden word. ${stake()}`);
       fall(r); nextBtn('Guess the pattern',900+r*150);
     } else {
       setProg(S.round,S.round); sfx.hop();
       setTimeout(()=>sfx.safe(Math.min(8,Math.max(3,letters(word.w).length))),calm?0:520);
       if(S.status==='won'){
-        phase='over'; feedback('safe','beaten','You win!','You passed all 7 questions and beat Kasozi.'); plant(kz,7,'jump');
+        phase='over'; feedback('safe','beaten','You win!',`You passed all 7 questions and beat Kasozi. ${stake()}`); plant(kz,7,'jump');
         setTimeout(()=>{sfx.win();petals(90,0,0,true)},700); nextBtn('Guess the pattern',1400);
       } else {
-        phase='safe'; feedback('safe','safe','Safe!',`${name} does not have the pattern.`); plant(kz,S.round,'jump');
+        phase='safe'; feedback('safe','safe','Safe!',`${name} is safe.${res.forbidden?` <b class="no">${esc(res.forbidden.t)}</b> is forbidden.`:''}`); plant(kz,S.round,'jump');
         nextBtn('Next question',750);
       }
     }
@@ -771,7 +789,7 @@ function timesUp(){
   finishStats();
   $('ans').disabled=true; $('ans').blur();
   showView('game'); setProg(r+1,r);
-  feedback('lost','smug quake','Time’s up',`You ran out of time on question ${r+1}.`);
+  feedback('lost','smug quake','Time’s up',`You ran out of time on question ${r+1}. ${stake()}`);
   renderTrail([]); plant(kz,r); fall(r); nextBtn('Guess the pattern',900+r*150);
 }
 function finishStats(){
@@ -795,7 +813,8 @@ async function showEnd(fromSplash){
   setProg(won?7:S.round+1,S.round); mood(won?'beaten':'smug'); if(won) plant(kz,7); else plant(kz,0,'down',S.round);
   $('cluesH').textContent=own?'Kasozi forbids these. The first was yours':'Kasozi forbids these';
   $('clueList').innerHTML=cl.map((o,k)=>`<span class="${o.mine?'mine':''}" style="--r:${k}">${esc(o.t)}</span>`).join('');
-  renderTrail(S.picks.filter((p,i)=>!(own&&i===cl[0].i)),'Your safe answers');
+  renderTrail(S.picks.filter((p,i)=>!(own&&i===cl[0].i)));
+  $('gzK').textContent=won?'For 3 more points':S.round?`To keep your ${pts(S.round)}`:'Bonus';
   $('gzS').textContent='Here are four forbidden words. You get one guess at what they share.';
   $('gz').value='';
   if(fromSplash!==true) $('gz').focus({preventScroll:true});
@@ -830,9 +849,9 @@ function renderEnd(){
   $('endCol').innerHTML=`<h1 class="d">${won?'You beat Kasozi!':'You lost'}</h1>
     <p class="lead">${lead}Here’s the hidden pattern:</p>
     <div class="patt d">${esc(R.pattern)}</div>
-    <p class="yours"><b class="${S.named?'y':''}">${S.named?'Bonus earned':'No bonus'}</b><span>${S.guess?`You guessed “${esc(S.guess)}”`:'You did not guess'}</span></p>
+    <p class="yours"><b class="${S.named?'y':''}">${S.named?(won?'3 more points':S.round?'Points kept':'Pattern guessed'):(!won&&S.round?'Points lost':'No bonus')}</b><span>${S.guess?`You guessed “${esc(S.guess)}”`:'You did not guess'}</span></p>
     <div class="proof"><span class="cap">Some answers that had it</span><div class="chips">${R.proof.map((p,i)=>`<span style="--r:${i}">${marked(p.t,new Set(p.h))}</span>`).join('')}</div></div>
-    <div class="trio"><div><b>${won?7:S.round} / 7</b><span>Questions</span></div><div><b>${avg}</b><span>Avg. time</span></div>${daily?`<div><b>${st.named}</b><span>Bonuses</span></div>`:''}</div>
+    <div class="trio"><div><b>${score()}</b><span>Points</span></div><div><b>${won?7:S.round} / 7</b><span>Questions</span></div><div><b>${avg}</b><span>Avg. time</span></div></div>
     ${daily?`<div class="cta"><button class="btn go" id="endShare" type="button">Share your mountain ${ARROW}</button></div>`:''}
     ${daily?crowdHTML(R.stats):''}
     <div class="cta"><button class="btn alt" id="again" type="button">${daily?'Practice':'Play again'} ${ARROW}</button>${daily?'<button class="text" id="endStats" type="button">Statistics</button>':'<button class="text" id="endHome" type="button">Home</button>'}</div>
@@ -848,7 +867,7 @@ async function guess(skip){
   busy=true; const v=await api('guess',{run:S.run,text}); busy=false;
   if(!v) return;
   R=v; take(v);
-  if(S.mode==='daily'&&S.named){const st=getStats();if(st.lastNamed!==TODAY){st.named++;st.lastNamed=TODAY;store.set(SKEY,st)}}
+  if(S.mode==='daily'){const st=getStats();if(st.lastScored!==TODAY){st.points+=score();st.lastScored=TODAY;if(S.named&&st.lastNamed!==TODAY){st.named++;st.lastNamed=TODAY}store.set(SKEY,st)}}
   renderEnd();
   if(S.named){sfx.win();setTimeout(()=>petals(70,0,0,true),250)} else if(!skip) sfx.nope();
 }
@@ -859,7 +878,7 @@ function shareText(){ // the climb as a line of ledges: passed, the flag where i
   const won=S.status==='won', row=[0,1,2,3,4,5,6].map(i=>i<S.round?'🟩':i===S.round&&!won?'🚩':'⬜').join('')+(won?'🚩':'⛰️');
   const c=R&&R.stats, rank=c&&c.players>1&&c.beat>0?` · higher than ${pct(c.beat)}`:'';
   const rare=c&&c.prints.length?Math.min(...c.prints.map(p=>p.share)):null;
-  return `Kasozi No. ${NO} · ${fellLine()}${rank}\n${row}\n${S.named?'Bonus: pattern guessed':'Pattern not guessed'}${rare!=null&&c.players>1?`\nRarest answer: ${pct(rare)} of climbers`:''}\nkasozi.com`;
+  return `Kasozi No. ${NO} · ${pts(score())}${rank}\n${row}\n${fellLine()} · ${S.named?'pattern guessed':'pattern not guessed'}${rare!=null&&c.players>1?`\nRarest answer: ${pct(rare)} of climbers`:''}\nkasozi.com`;
 }
 function copyText(){
   try{navigator.clipboard.writeText(shareText()).then(()=>toast('Copied results to clipboard'),()=>toast('Copy failed'))}catch(err){toast('Copy failed')}
@@ -912,11 +931,11 @@ async function mountainCard(){
   x.textAlign='left'; x.fillStyle=INK;
   let size=92; const head=fellLine(); do{x.font=`800 ${size}px ${DISP}`;size-=4}while(x.measureText(head).width>940&&size>48);
   x.fillText(head,68,1062);
-  x.font=`500 38px ${BODY}`; x.fillText(won?'Passed all 7 questions':`Passed ${up} of 7 question${up===7?'':'s'}`,70,1128);
+  x.font=`500 38px ${BODY}`; x.fillText(`${pts(score())} · passed ${won?'all 7':up+' of 7'}`,70,1128);
   const c=R&&R.stats; let y=1128;
   if(c&&c.players>1&&c.beat>0){y+=52;x.fillStyle=MUTE;x.fillText(`Higher than ${pct(c.beat)} of today’s climbers`,70,y)}
   if(S.named){
-    const t='BONUS · PATTERN GUESSED'; x.font=`800 24px ${BODY}`; try{x.letterSpacing='2px'}catch(e){}
+    const t='PATTERN GUESSED'; x.font=`800 24px ${BODY}`; try{x.letterSpacing='2px'}catch(e){}
     const w=x.measureText(t).width+36; y+=34;
     x.fillStyle=BUTTER; x.fillRect(70,y,w,50); x.lineWidth=4; x.strokeRect(70,y,w,50); x.fillStyle=INK; x.fillText(t,88,y+34); try{x.letterSpacing='0px'}catch(e){}
   }
@@ -950,15 +969,16 @@ function statsBlock(){
   const st=getStats(), mx=Math.max(1,...st.dist), mine=S&&S.mode==='daily'&&S.status!=='play'?(S.status==='won'?7:S.round):-1;
   return `<div class="stats">
     <div><b>${st.played}</b><span>Played</span></div><div><b>${st.played?Math.round(st.summits/st.played*100):0}</b><span>Win %</span></div>
-    <div><b>${st.streak}</b><span>Current streak</span></div><div><b>${st.maxStreak}</b><span>Max streak</span></div><div><b>${st.named}</b><span>Bonuses</span></div></div>
+    <div><b>${st.points}</b><span>Points</span></div>
+    <div><b>${st.streak}</b><span>Current streak</span></div><div><b>${st.maxStreak}</b><span>Max streak</span></div><div><b>${st.named}</b><span>Patterns guessed</span></div></div>
     <h3>Questions passed</h3><div class="dist">${st.dist.map((n,k)=>`<div><span>${k}</span><i class="${k===mine?'me':''}" style="width:${Math.max(7,n/mx*100)}%">${n}</i></div>`).join('')}</div>
     ${R&&R.stats&&R.stats.players?`<h3>Everyone today</h3><div class="dist">${R.stats.dist.map((n,k,a)=>`<div><span>${k}</span><i class="${k===R.stats.mine?'me':''}" style="width:${Math.max(7,n/Math.max(1,...a)*100)}%">${n}</i></div>`).join('')}</div>`:''}`;
 }
 function helpHTML(){
   return `<h2 id="mTitle">How to play</h2>
     <ol class="how"><li>Kasozi has one hidden pattern each day.</li>
-    <li>Answer 7 timed questions. An answer that has the pattern is forbidden, and it ends your game.</li>
-    <li>At the end, guess the pattern for a bonus.</li></ol>
+    <li>Answer 7 timed questions. A safe answer scores 1 point. An answer that has the pattern is forbidden: it ends your game and loses your points.</li>
+    <li>At the end, guess the pattern. A right guess wins your points back, or adds 3 if you passed all 7.</li></ol>
     <div class="exbox"><span class="cap">Example</span><p>The pattern is <b>has a double letter</b>.</p>
     <p class="exq">Name a US state</p>
     <div class="exr"><b class="ok">Texas</b><span>Safe</span><b class="no">Hawa<mark>ii</mark></b><span>Forbidden</span></div></div>`;

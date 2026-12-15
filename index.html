@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kasozi</title>
-<meta name="claude:search" content="Kasozi is a daily word and deduction puzzle with seven gates up a mountain. A hidden spirit forbids every answer that bears its secret mark, such as a letter or a length; you answer category questions, watch which answers it forbids, and name the mark at the end. Clean, flat newspaper-puzzle look with tiles or typed answers, a petal timer and a stats panel.">
+<meta name="claude:search" content="Kasozi is a daily trivia and wordplay puzzle where you climb a mountain that has a face and a secret. Kasozi asks seven list questions on geography, history, film, music, sport and more, and rejects every answer that carries its hidden pattern, such as a word hidden inside the answer; you work out the pattern from the answers it rejects. Flat, clean puzzle look with an animated mountain character, tiles or typed answers, and a stats panel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -13,7 +13,8 @@
 --bg:light-dark(#ffffff,#121213);--ink:light-dark(#121212,#f1f0ec);--muted:light-dark(#66655f,#a4a39c);--line:light-dark(#dcdbd4,#3a3a3c);
 --tile:light-dark(#efede6,#2c2c2e);--sel:light-dark(#5a594e,#d9d7cc);--selink:light-dark(#ffffff,#121212);
 --safe:light-dark(#3b7a57,#4e9a6f);--bad:light-dark(#c4502f,#e0663f);--splash:light-dark(#c3d9b8,#26352a);
---empty:light-dark(#e6e4dc,#2c2c2e);--pill:light-dark(#121212,#f1f0ec);--pillink:light-dark(#ffffff,#121213);
+--mtn:light-dark(#1f4a35,#2f6a4d);--mtn2:light-dark(#163826,#24543c);--sun:#f2b33d;--hl:light-dark(#ffe08a,#8a6a12);
+--pill:light-dark(#121212,#f1f0ec);--pillink:light-dark(#ffffff,#121213);
 --serif:'Newsreader',Georgia,'Times New Roman',serif;--sans:'Public Sans','Helvetica Neue',Arial,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -23,14 +24,46 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 [hidden]{display:none!important}
 h1,h2,h3{margin:0}
-.pill{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:150px;padding:0 24px;border-radius:999px;font-weight:600;font-size:16px;border:1px solid var(--pill)}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:150px;padding:0 24px;border-radius:999px;font-weight:600;font-size:16px;border:1px solid var(--pill);transition:transform .12s}
+.pill:active:not(:disabled){transform:scale(.96)}
 .pill.solid{background:var(--pill);color:var(--pillink)}
 .pill:disabled{opacity:.35;cursor:default}
 
+/* Kasozi, the mountain */
+.kz{overflow:visible;display:block}
+.kz .body{fill:var(--mtn)}.kz .shade{fill:var(--mtn2)}.kz .snow{fill:#fff;stroke:var(--mtn2);stroke-width:2.5;stroke-linejoin:round}
+.kz .eye{fill:#fff}.kz .pupil{fill:#121212;transition:transform .35s}
+.kz .lid{fill:var(--mtn);transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:blink 5s infinite}
+.kz .lid.r{animation-delay:.04s}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%,98%{transform:scaleY(1)}}
+.kz .brow{stroke:#0f2a1d;stroke-width:5;stroke-linecap:round;fill:none;transform-box:fill-box;transform-origin:50% 50%;transition:transform .3s}
+.kz .mouth{stroke:#0f2a1d;stroke-width:4;stroke-linecap:round;fill:none}
+.kz .face{transition:transform .4s}
+.kz.think .lid{animation:none;transform:scaleY(1)}
+.kz.think .whole{animation:rumble .18s linear infinite}
+.kz.no .whole{animation:shake .45s}
+.kz.no .brow.l,.kz.smug .brow.l{transform:rotate(18deg) translateY(4px)}
+.kz.no .brow.r,.kz.smug .brow.r{transform:rotate(-18deg) translateY(4px)}
+.kz.grump .brow.l{transform:rotate(-8deg) translateY(2px)}.kz.grump .brow.r{transform:rotate(8deg) translateY(2px)}
+.kz.grump .pupil{transform:translate(4px,-2px)}
+.kz.beaten .lid{animation:none;transform:scaleY(.55)}
+.kz.beaten .brow.l{transform:rotate(-16deg)}.kz.beaten .brow.r{transform:rotate(16deg)}
+@keyframes rumble{0%{transform:translate(0,0)}25%{transform:translate(-1.5px,.8px)}50%{transform:translate(1.2px,-.6px)}75%{transform:translate(-.8px,-.8px)}100%{transform:translate(0,0)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.kz .step{fill:var(--bg);stroke:var(--mtn);stroke-width:3;transition:fill .4s}
+.kz .step.done{fill:var(--sun);stroke:#121212}
+.kz .climber{transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
+.kz .climber.fall{transition:transform 1.1s cubic-bezier(.5,0,.9,.5)}
+.kz .sunb{fill:var(--sun);transition:transform 1.6s cubic-bezier(.2,.8,.3,1);transform:translateY(70px)}
+.kz.won .sunb{transform:translateY(0)}
+.rock{fill:#8a8478;animation:tumble 1.1s cubic-bezier(.4,0,.9,.6) forwards}
+@keyframes tumble{to{transform:translate(var(--dx),150px) rotate(300deg);opacity:0}}
+
 /* splash */
 #splash{min-height:100%;background:var(--splash);display:grid;place-items:center;padding:40px 20px;text-align:center}
-#splash .in{display:grid;justify-items:center;gap:14px;max-width:420px}
-#splash h1{font:700 clamp(40px,8vw,52px)/1 var(--serif);letter-spacing:-.01em;margin-top:6px}
+#splash .in{display:grid;justify-items:center;gap:12px;max-width:420px}
+#splash .kz{width:200px;height:auto;--bg:var(--splash)}
+#splash h1{font:700 clamp(40px,8vw,52px)/1 var(--serif);letter-spacing:-.01em;margin-top:4px}
 #splash p.tag{font:500 clamp(22px,4.4vw,28px)/1.25 var(--serif);margin:0 0 10px}
 #splash .btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 #splash .btns .pill{border-color:var(--ink)}
@@ -45,118 +78,123 @@ h1,h2,h3{margin:0}
 .icon{width:44px;height:44px;display:grid;place-items:center;border-radius:6px}
 .icon:hover{background:var(--tile)}
 .icon svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-main{width:100%;max-width:560px;margin:0 auto;padding:18px 16px 48px}
-.ascent{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;align-items:end;height:46px}
-.ascent i{display:block;background:var(--empty);border-radius:3px 3px 0 0;transition:background .5s}
-.ascent i.done{background:var(--safe)}
-.ascent i.now{background:var(--ink)}
-.ascent i.fell{background:var(--bad)}
-.under{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;font-size:12px;color:var(--muted);text-align:center;margin-top:5px}
-.gaterow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 4px}
-.gaterow .g{font-weight:700;font-size:15px}
-.gaterow .g span{font-weight:400;color:var(--muted)}
-.clock{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;font-weight:700;font-size:15px}
+main{width:100%;max-width:560px;margin:0 auto;padding:10px 16px 48px}
+.stage{display:grid;justify-items:center}
+.stage .kz{width:min(300px,74%);height:auto}
+.bubble{position:relative;width:100%;margin-top:14px;padding:16px 18px;border:2px solid var(--ink);border-radius:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.bubble::before{content:'';position:absolute;left:50%;top:-11px;width:18px;height:18px;margin-left:-9px;background:var(--bg);border-left:2px solid var(--ink);border-top:2px solid var(--ink);transform:rotate(45deg)}
+.bubble.pop{animation:pop .28s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.94);opacity:.4}}
+#q{font:700 clamp(22px,4.8vw,28px)/1.18 var(--serif)}
+#q small{display:block;font:600 13px/1.2 var(--sans);color:var(--muted);margin-bottom:5px}
+.clock{display:grid;justify-items:center;gap:2px;font-variant-numeric:tabular-nums;font-weight:700;font-size:13px}
 .clock.low{color:var(--bad)}
 #lotus{width:42px;height:42px;overflow:visible}
-.pt{fill:#e98aa5;transform-box:fill-box;transform-origin:50% 100%;transition:opacity .25s}
+.pt{fill:#e98aa5;transform-box:fill-box;transform-origin:50% 100%}
 .pt.gone{animation:drop 1s ease-in forwards}
 @keyframes drop{to{transform:translateY(26px) rotate(40deg);opacity:0}}
-#q{font:700 clamp(26px,5.4vw,32px)/1.15 var(--serif);margin:10px 0 18px}
-#opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;perspective:800px}
-.tile{position:relative;min-height:72px;padding:10px 12px;border-radius:8px;background:var(--tile);font-weight:700;font-size:15px;line-height:1.2;text-transform:uppercase;letter-spacing:.01em;text-align:center;display:grid;place-items:center;transition:background .15s,color .15s,transform .15s}
-.tile:active:not(:disabled){transform:scale(.97)}
+#opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;perspective:800px;margin-top:16px}
+.tile{position:relative;min-height:68px;padding:10px 12px;border-radius:8px;background:var(--tile);font-weight:700;font-size:15px;line-height:1.2;text-transform:uppercase;letter-spacing:.01em;text-align:center;display:grid;place-items:center;transition:background .15s,color .15s,transform .15s,opacity .3s;animation:rise .35s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i)*45ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.tile:active:not(:disabled){transform:scale(.96)}
 .tile.on{background:var(--sel);color:var(--selink)}
 .tile:disabled{cursor:default}
-.tile small{position:absolute;left:9px;top:7px;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:0}
-.tile.on small{color:inherit;opacity:.75}
-.tile em{display:block;font-style:normal;font-size:11px;font-weight:600;letter-spacing:.04em;margin-top:3px}
+.tile em,.chip em{display:block;font-style:normal;font-size:11px;font-weight:600;letter-spacing:.04em;margin-top:3px}
 .tile.flip{animation:flip .5s ease forwards}
 @keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
-.tile.forb{background:var(--bad);color:#fff}
-.tile.safe{background:var(--safe);color:#fff}
-.tile.forb small,.tile.safe small{color:#fff}
-.tile.fade{opacity:.45}
-.actions{display:flex;justify-content:center;gap:10px;margin:20px 0 6px}
-#msg{min-height:24px;text-align:center;font-size:15px;color:var(--muted);margin:6px 0 0}
-#msg.wait{animation:blink 1s ease-in-out infinite}
-@keyframes blink{50%{opacity:.35}}
-.trail{margin-top:30px;border-top:1px solid var(--line)}
-.trail h3{font:700 13px/1 var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 0 6px}
-.trail ol{list-style:none;margin:0;padding:0}
-.trail li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
-.trail li>b{font:700 18px/1.2 var(--serif);grid-row:span 2}
-.trail .q{font-weight:600}
-.trail .d{color:var(--muted)}
-.trail .x{color:var(--bad);font-weight:600}
-.unmask h2{font:700 clamp(24px,5vw,28px)/1.15 var(--serif);margin:16px 0 6px}
+.tile.forb,.chip.forb{background:var(--bad);color:#fff}
+.tile.safe,.chip.safe{background:var(--safe);color:#fff}
+.tile.fade{opacity:.4}
+#typed{margin-top:16px}
+#typed input,.prove input{width:100%;height:56px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:600 20px/1 var(--sans);padding:0 16px;text-transform:uppercase;letter-spacing:.02em}
+#typed input:focus,.prove input:focus{outline:none;border-color:var(--ink)}
+#typed input.shake{animation:shake .35s}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.chip{display:grid;justify-items:center;min-width:120px;padding:10px 16px;border-radius:8px;background:var(--tile);font-weight:700;text-transform:uppercase;animation:rise .35s both}
+.actions{display:flex;justify-content:center;gap:10px;margin:18px 0 6px}
+.trail{margin-top:26px}
+.trail h3,.cap{font:700 12px/1 var(--sans);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 10px}
+.trail div{display:flex;flex-wrap:wrap;gap:6px}
+.trail span{padding:6px 10px;border-radius:6px;border:1.5px solid var(--bad);color:var(--bad);font-weight:700;font-size:13px;text-transform:uppercase;animation:rise .35s both}
+.unmask{margin-top:18px}
+.unmask h2{font:700 clamp(22px,4.6vw,26px)/1.15 var(--serif);margin:0 0 6px}
 .unmask p{color:var(--muted);margin:0 0 14px}
 .spl{display:grid;gap:8px}
-.sp{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;text-align:left;padding:12px 14px;border-radius:8px;background:var(--tile);min-height:44px}
-.sp strong{font-size:15px}
-.sp span{font-size:14px;color:var(--muted);line-height:1.4}
-.sp:hover{outline:1px solid var(--ink)}
+.sp{text-align:left;padding:13px 14px;border-radius:8px;background:var(--tile);min-height:44px;font-weight:600;font-size:15px;animation:rise .35s both;animation-delay:calc(var(--i)*45ms)}
+.sp:hover{outline:1.5px solid var(--ink)}
+.prove{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 14px}
+.prove label{font-size:13px;font-weight:700;grid-column:span 2;margin-top:6px}
+.prove input{height:48px;font-size:16px}
+.prove input.ok{border-color:var(--safe)}.prove input.no{border-color:var(--bad)}
+.secret{font:700 clamp(22px,4.6vw,26px)/1.2 var(--serif);margin:2px 0 16px}
+.proof{display:grid;gap:6px;margin:0 0 18px}
+.proof div{font-weight:700;font-size:17px;letter-spacing:.06em;text-transform:uppercase;animation:rise .4s both;animation-delay:calc(var(--i)*160ms + .2s)}
+.proof mark{background:var(--hl);color:inherit;border-radius:3px;padding:1px 0;animation:glow .5s both;animation-delay:calc(var(--i)*160ms + .55s)}
+@keyframes glow{from{background:transparent}}
 
 /* modals */
-.scrim{position:fixed;inset:0;background:light-dark(rgba(255,255,255,.6),rgba(0,0,0,.6));display:grid;place-items:center;padding:16px;z-index:10}
-.modal{position:relative;width:100%;max-width:500px;max-height:calc(100% - 32px);overflow-y:auto;background:var(--bg);border-radius:10px;box-shadow:0 4px 24px rgba(0,0,0,.18);padding:36px 28px 28px;border:1px solid var(--line)}
+.scrim{position:fixed;inset:0;background:light-dark(rgba(255,255,255,.6),rgba(0,0,0,.6));display:grid;place-items:center;padding:16px;z-index:10;animation:fadein .2s}
+@keyframes fadein{from{opacity:0}}
+.modal{position:relative;width:100%;max-width:480px;max-height:calc(100% - 32px);overflow-y:auto;background:var(--bg);border-radius:10px;box-shadow:0 4px 24px rgba(0,0,0,.18);padding:36px 28px 28px;border:1px solid var(--line);animation:up .28s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
 .modal .x{position:absolute;right:10px;top:10px}
-.modal h2{font:700 28px/1.1 var(--serif);margin-bottom:6px}
-.modal .sub{font:500 19px/1.3 var(--serif);margin:0 0 18px}
-.modal ul{padding-left:20px;margin:10px 0 16px}
-.modal li{margin-bottom:6px}
+.modal h2{font:700 28px/1.1 var(--serif);margin-bottom:14px}
+.modal .sub{font:500 19px/1.3 var(--serif);margin:-8px 0 18px}
 .modal h3{font:700 15px/1.3 var(--sans);margin:20px 0 8px}
-.ex{display:flex;gap:6px;margin:10px 0 4px}
-.ex span{flex:1;padding:10px 4px;border-radius:6px;background:var(--tile);font-size:12px;font-weight:700;text-transform:uppercase;text-align:center}
+.how{display:grid;gap:12px;margin:0 0 18px;padding:0;list-style:none;counter-reset:n}
+.how li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;font-size:17px;line-height:1.35}
+.how li::before{counter-increment:n;content:counter(n);font:700 20px/1.2 var(--serif)}
+.ex{display:flex;gap:6px;margin:10px 0 8px}
+.ex span{flex:1;padding:12px 4px;border-radius:6px;background:var(--tile);font-size:13px;font-weight:700;text-transform:uppercase;text-align:center;letter-spacing:.03em;animation:rise .4s both;animation-delay:calc(var(--i)*140ms + .3s)}
 .ex .forb{background:var(--bad);color:#fff}.ex .safe{background:var(--safe);color:#fff}
-.small{font-size:14px;color:var(--muted)}
+.ex u{text-decoration:none;border-bottom:3px solid #fff}
+.small{font-size:14px;color:var(--muted);margin:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:8px 0 4px}
+.seg button{min-height:44px;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--pill);color:var(--pillink)}
 .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center;margin:8px 0 6px}
 .stats b{display:block;font-size:30px;font-weight:500;line-height:1.1}
 .stats span{font-size:12px;line-height:1.2;display:block}
 .dist{display:grid;gap:4px;margin:4px 0 8px}
 .dist div{display:grid;grid-template-columns:16px minmax(0,1fr);gap:6px;align-items:center;font-size:13px}
-.dist i{display:block;background:var(--muted);color:#fff;font-style:normal;font-weight:700;font-size:12px;text-align:right;padding:1px 6px;min-width:22px}
+.dist i{display:block;background:var(--muted);color:#fff;font-style:normal;font-weight:700;font-size:12px;text-align:right;padding:1px 6px;min-width:22px;transform-origin:0 50%;animation:grow .5s cubic-bezier(.2,.8,.3,1) both}
+@keyframes grow{from{transform:scaleX(0)}}
 .dist i.me{background:var(--safe)}
 .res{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px}
 .cd{text-align:center;margin-top:16px;font-size:14px;color:var(--muted)}
 .cd b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
-.toast{position:fixed;left:50%;top:72px;translate:-50% 0;background:var(--pill);color:var(--pillink);font-weight:700;font-size:14px;padding:12px 16px;border-radius:6px;z-index:20}
-@media(max-width:420px){.modal{padding:32px 18px 22px}.stats b{font-size:24px}.tile{font-size:14px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-
-.tile em{display:block}
-#typed{display:grid;gap:10px;margin-top:4px}
-#typed input,.prove input{width:100%;height:56px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:600 20px/1 var(--sans);padding:0 16px;text-transform:uppercase;letter-spacing:.02em}
-#typed input:focus,.prove input:focus{outline:none;border-color:var(--ink)}
-#typed input.shake{animation:shake .35s}
-@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
-.chip{display:grid;justify-items:center;gap:2px;min-width:120px;padding:10px 16px;border-radius:8px;background:var(--tile);font-weight:700;text-transform:uppercase}
-.chip em{font-style:normal;font-size:11px;font-weight:600;letter-spacing:.04em}
-.chip.forb{background:var(--bad);color:#fff}.chip.safe{background:var(--safe);color:#fff}
-.trail li{grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:9px 0;align-items:baseline}
-.trail .x{text-transform:uppercase;font-size:14px;letter-spacing:.02em}
-.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:8px 0 4px}
-.seg button{min-height:44px;font-weight:600;font-size:15px}
-.seg button[aria-pressed=true]{background:var(--pill);color:var(--pillink)}
-.prove{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 14px}
-.prove label{font-size:13px;font-weight:700;grid-column:span 2;margin-top:6px}
-.prove input{height:48px;font-size:16px}
-.prove input.ok{border-color:var(--safe)}.prove input.no{border-color:var(--bad)}
-.mark{font:600 20px/1.3 var(--serif);margin:4px 0 14px}
+.toast{position:fixed;left:50%;top:72px;translate:-50% 0;background:var(--pill);color:var(--pillink);font-weight:700;font-size:14px;padding:12px 16px;border-radius:6px;z-index:20;animation:up .2s}
+@media(max-width:420px){.modal{padding:32px 18px 22px}.stats b{font-size:24px}.tile{font-size:14px;min-height:62px}.stage .kz{width:min(220px,62%)}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<template id="kzT">
+  <svg class="kz" viewBox="0 0 320 200" aria-hidden="true">
+    <circle class="sunb" cx="238" cy="52" r="26"/>
+    <g class="whole">
+      <path class="body" d="M6 196 Q92 112 150 30 Q160 16 170 30 Q228 112 314 196Z"/>
+      <path class="shade" d="M160 20 Q160 16 170 30 Q228 112 314 196 L236 196 Q196 110 160 20Z"/>
+      <path class="snow" d="M150 30 Q160 16 170 30 L186 54 L174 48 L165 60 L156 47 L146 57 L135 52Z"/>
+      <g class="face">
+        <path class="brow l" d="M118 92 L146 88"/><path class="brow r" d="M174 88 L202 92"/>
+        <ellipse class="eye" cx="133" cy="112" rx="12" ry="14"/><ellipse class="eye" cx="187" cy="112" rx="12" ry="14"/>
+        <circle class="pupil" cx="135" cy="114" r="5.5"/><circle class="pupil" cx="185" cy="114" r="5.5"/>
+        <rect class="lid l" x="119" y="96" width="28" height="32"/><rect class="lid r" x="173" y="96" width="28" height="32"/>
+        <path class="mouth" d="M148 144 Q160 147 172 144"/>
+      </g>
+    </g>
+    <g class="steps"></g>
+    <g class="rocks"></g>
+    <g class="climber"><path d="M0 0 V-22" stroke="#121212" stroke-width="3" stroke-linecap="round"/><path d="M1.5 -22 L17 -17 L1.5 -11Z" fill="#c4502f" stroke="#121212" stroke-width="1.5" stroke-linejoin="round"/><circle r="5" fill="#f2b33d" stroke="#121212" stroke-width="2"/></g>
+  </svg>
+</template>
+
 <section id="splash">
   <div class="in">
-    <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true">
-      <circle cx="60" cy="24" r="9" fill="#f2b33d"/>
-      <path d="M4 72 L30 34 L42 50 L50 40 L80 72Z" fill="#1f4a35"/>
-      <path d="M30 34 L37 44 L33 42 L29 46 L25 41Z" fill="#fff"/>
-      <path d="M4 72 L30 34 L33 72Z" fill="#163826"/>
-      <path d="M4 72 H80" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-    </svg>
+    <div id="kzSplash"></div>
     <h1>Kasozi</h1>
-    <p class="tag">Find the spirit&rsquo;s mark before it finds you. Seven gates to the top.</p>
+    <p class="tag">The mountain has a secret. Climb it anyway.</p>
     <div class="btns" id="splashBtns"></div>
     <div class="date" id="splashDate"></div>
   </div>
@@ -170,25 +208,21 @@ main{width:100%;max-width:560px;margin:0 auto;padding:18px 16px 48px}
     <button class="icon" id="setBtn" type="button" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M3 7h10M19 7h2M3 17h4M13 17h8"/><circle cx="16" cy="7" r="2.6"/><circle cx="10" cy="17" r="2.6"/></svg></button>
   </div>
   <main>
-    <div class="ascent" id="ascent" aria-hidden="true"></div>
-    <div class="under" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
-    <div id="playArea">
-      <div class="gaterow">
-        <div class="g" id="gateTxt"></div>
-        <div class="clock" id="clock">
-          <svg id="lotus" viewBox="-50 -50 100 100" aria-hidden="true"><g id="petals"></g><circle r="11" fill="#f2b33d"/></svg>
-          <span id="secs"></span>
-        </div>
+    <div class="stage">
+      <div id="kzGame"></div>
+      <div class="bubble" id="bubble">
+        <h2 id="q" aria-live="polite"></h2>
+        <div class="clock" id="clock"><svg id="lotus" viewBox="-50 -50 100 100" aria-hidden="true"><g id="petals"></g><circle r="11" fill="#f2b33d"/></svg><span id="secs"></span></div>
       </div>
-      <h2 id="q"></h2>
+    </div>
+    <div id="playArea">
       <div id="opts" role="group" aria-label="Answers"></div>
       <form id="typed" hidden autocomplete="off"><input id="ans" type="text" placeholder="Type an answer" aria-label="Your answer" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></form>
       <div id="chips" class="chips" hidden></div>
-      <div class="actions"><button class="pill solid" id="submit" type="button" disabled>Submit</button><button class="pill solid" id="next" type="button" hidden>Next gate</button></div>
-      <p id="msg" aria-live="polite"></p>
+      <div class="actions"><button class="pill solid" id="submit" type="button" disabled>Submit</button><button class="pill solid" id="next" type="button" hidden>Next</button></div>
     </div>
     <div class="unmask" id="unmask" hidden></div>
-    <div class="trail" id="trail" hidden><h3>The spirit&rsquo;s answers</h3><ol id="trailList"></ol></div>
+    <div class="trail" id="trail" hidden><h3>Kasozi rejected</h3><div id="trailList"></div></div>
   </main>
 </section>
 
@@ -196,117 +230,139 @@ main{width:100%;max-width:560px;margin:0 auto;padding:18px 16px 48px}
 <div class="toast" id="toast" hidden></div>
 <script>
 {
-/* Question bank. Each list is every answer the game accepts, most common first.
-   Typed answers are matched against these lists (plurals are accepted). */
+/* Questions. Each list holds every answer the game accepts, best-known first.
+   "a=b" means b is also accepted for a. Typed plurals and a leading "the" are fine. */
 const BANK = [
- ["Name a fruit","apple,banana,orange,strawberry,grape,mango,pineapple,watermelon,peach,pear,cherry,lemon,lime,kiwi,blueberry,raspberry,plum,coconut,papaya,apricot,grapefruit,pomegranate,fig,melon,cantaloupe,blackberry,guava,lychee,passion fruit,date,persimmon,tangerine,nectarine,cranberry,avocado,jackfruit,durian,dragon fruit,mulberry,quince,starfruit,gooseberry,clementine,honeydew,plantain"],
- ["Name a vegetable","carrot,broccoli,potato,tomato,lettuce,onion,spinach,cucumber,pepper,corn,cabbage,cauliflower,celery,pea,bean,garlic,mushroom,zucchini,eggplant,kale,asparagus,beet,radish,turnip,pumpkin,squash,sweet potato,yam,leek,okra,artichoke,brussels sprout,parsnip,daikon,cassava,shallot,chard,arugula,fennel"],
- ["Name an animal at the zoo","lion,tiger,elephant,giraffe,zebra,monkey,bear,penguin,gorilla,hippo,rhino,kangaroo,panda,cheetah,leopard,flamingo,crocodile,camel,wolf,koala,chimpanzee,orangutan,sloth,lemur,ostrich,seal,otter,jaguar,meerkat,peacock,tortoise,alligator,bison,antelope,baboon,hyena,okapi,tapir,warthog"],
- ["Name a country","france,japan,china,brazil,canada,italy,germany,mexico,india,spain,russia,egypt,ghana,kenya,nigeria,australia,argentina,peru,chile,greece,turkey,ireland,sweden,norway,finland,denmark,poland,portugal,thailand,vietnam,korea,iran,iraq,cuba,jamaica,uganda,morocco,colombia,ethiopia,nepal,iceland,belgium,austria,hungary,senegal,rwanda,tanzania,pakistan,indonesia,malaysia,philippines,switzerland,netherlands,ukraine,israel,qatar,lebanon,syria,laos,mali,chad,togo,benin,fiji,samoa,tonga,peru,bolivia,ecuador,uruguay,paraguay,panama,haiti,romania,bulgaria,serbia,croatia"],
- ["Name a sport","soccer,basketball,tennis,baseball,football,golf,swimming,volleyball,hockey,cricket,rugby,boxing,cycling,skiing,surfing,wrestling,badminton,running,gymnastics,fencing,rowing,archery,karate,judo,skateboarding,snowboarding,bowling,lacrosse,polo,squash,netball,handball,sailing,diving,climbing,curling,softball,darts,snooker"],
- ["Name a musical instrument","piano,guitar,drums,violin,flute,trumpet,saxophone,cello,clarinet,harp,ukulele,bass,trombone,organ,harmonica,banjo,accordion,tuba,oboe,viola,xylophone,bagpipes,tambourine,triangle,mandolin,sitar,bongo,keyboard,recorder,koto,kalimba,cymbal,bassoon,piccolo,lute"],
- ["Name a colour","red,blue,green,yellow,orange,purple,pink,black,white,brown,grey,gold,silver,teal,turquoise,navy,maroon,beige,violet,indigo,lavender,magenta,cyan,crimson,scarlet,olive,ivory,peach,coral,amber,lilac,tan,cream,burgundy,khaki,mint,plum,ruby,emerald"],
- ["Name a body part","hand,head,eye,foot,nose,arm,ear,leg,mouth,finger,toe,knee,elbow,shoulder,neck,back,chest,stomach,hip,ankle,wrist,thumb,chin,cheek,forehead,lip,tongue,tooth,hair,heel,palm,eyebrow,eyelash,jaw,shin,thigh,calf,waist,nail,skull,spine,rib,lung,heart,liver,kidney,brain"],
- ["Name a job","doctor,teacher,nurse,lawyer,chef,pilot,farmer,engineer,firefighter,police officer,dentist,plumber,electrician,carpenter,artist,writer,actor,singer,banker,accountant,mechanic,baker,butcher,barber,soldier,scientist,architect,judge,cashier,driver,waiter,tailor,painter,photographer,journalist,librarian,pharmacist,vet,surgeon,programmer,designer,priest,sailor,miner,gardener,cleaner"],
- ["Name a bird","eagle,owl,parrot,crow,penguin,robin,sparrow,pigeon,duck,swan,flamingo,ostrich,peacock,hawk,falcon,seagull,hummingbird,woodpecker,pelican,stork,heron,crane,goose,turkey,chicken,vulture,raven,canary,finch,dove,kingfisher,toucan,emu,kiwi,magpie,wren,albatross,puffin,cardinal,blue jay,starling,swallow,cuckoo,quail,pheasant"],
- ["Name a sea creature","shark,dolphin,whale,octopus,jellyfish,starfish,seahorse,squid,crab,lobster,turtle,seal,shrimp,clam,oyster,eel,stingray,coral,sea urchin,walrus,manatee,orca,swordfish,tuna,salmon,cod,barracuda,anemone,sea lion,narwhal,plankton,mussel,scallop,pufferfish,clownfish"],
- ["Name an insect","ant,bee,butterfly,fly,mosquito,ladybug,dragonfly,beetle,grasshopper,cricket,moth,wasp,cockroach,termite,firefly,flea,caterpillar,hornet,locust,cicada,gnat,mantis,weevil,earwig,aphid,louse,bumblebee,scarab"],
- ["Name a flower","rose,tulip,sunflower,daisy,lily,orchid,daffodil,lotus,lavender,carnation,hibiscus,jasmine,marigold,peony,poppy,iris,dandelion,violet,chrysanthemum,magnolia,lilac,hydrangea,begonia,camellia,dahlia,gardenia,zinnia,petunia,geranium,azalea,buttercup,bluebell,snowdrop,crocus,primrose,freesia,cornflower"],
- ["Name a tree","oak,pine,maple,palm,birch,willow,cedar,elm,cherry,apple,spruce,fir,ash,beech,redwood,sequoia,baobab,cypress,mahogany,teak,bamboo,eucalyptus,olive,poplar,sycamore,yew,juniper,magnolia,acacia,banyan,mango,walnut,chestnut,hazel,larch,aspen,hemlock,linden"],
- ["Name something in a kitchen","fridge,oven,stove,sink,microwave,kettle,toaster,knife,fork,spoon,plate,bowl,cup,pan,pot,blender,cupboard,table,chair,spatula,whisk,ladle,tongs,grater,colander,cutting board,dishwasher,mug,glass,napkin,apron,teapot,freezer,tray,peeler,rolling pin,sieve"],
- ["Name a piece of furniture","chair,table,bed,sofa,couch,desk,shelf,dresser,wardrobe,bench,stool,cabinet,bookcase,armchair,ottoman,crib,futon,hammock,recliner,cupboard,nightstand,mirror,sideboard,cot,bunk bed,rocking chair,chest,footstool"],
- ["Name an item of clothing","shirt,pants,dress,skirt,jacket,coat,sweater,hat,sock,shoe,scarf,glove,tie,belt,jeans,shorts,boot,hoodie,blouse,vest,suit,cap,sandal,pajamas,robe,kimono,sari,poncho,cardigan,leggings,overalls,mitten,beanie,bikini,tuxedo,uniform,apron,cloak,tunic"],
- ["Name a vehicle","car,bus,train,plane,bicycle,motorcycle,truck,boat,ship,helicopter,van,taxi,tram,scooter,subway,tractor,ambulance,rocket,submarine,canoe,kayak,yacht,ferry,jeep,limousine,skateboard,sled,glider,blimp,tank,bulldozer,rickshaw,wagon,cart,raft,gondola,hovercraft,unicycle"],
- ["Name a dog breed","labrador,poodle,bulldog,beagle,chihuahua,husky,dachshund,boxer,pug,rottweiler,dalmatian,greyhound,collie,terrier,corgi,shih tzu,doberman,great dane,golden retriever,german shepherd,shiba inu,akita,maltese,pomeranian,samoyed,saint bernard,whippet,basset hound,bloodhound,mastiff,schnauzer,spaniel,pointer,setter,chow chow,newfoundland"],
- ["Name a farm animal","cow,pig,chicken,horse,sheep,goat,duck,donkey,turkey,goose,rabbit,llama,alpaca,ox,bull,rooster,hen,lamb,calf,mule,yak,buffalo,pony,piglet,ram,camel"],
- ["Name a planet","mercury,venus,earth,mars,jupiter,saturn,uranus,neptune"],
- ["Name a month","january,february,march,april,may,june,july,august,september,october,november,december"],
- ["Name a day of the week","monday,tuesday,wednesday,thursday,friday,saturday,sunday"],
- ["Name a continent","africa,asia,europe,antarctica,australia,north america,south america,oceania"],
- ["Name a zodiac sign","aries,taurus,gemini,cancer,leo,virgo,libra,scorpio,sagittarius,capricorn,aquarius,pisces"],
- ["Name a chess piece","king,queen,rook,bishop,knight,pawn"],
- ["Name a colour of the rainbow","red,orange,yellow,green,blue,indigo,violet"],
- ["Name a season","spring,summer,autumn,winter,fall"],
+ // geography
+ ["Name a country in Africa","nigeria,egypt,ghana,kenya,south africa,ethiopia,morocco,uganda,tanzania,algeria,senegal,rwanda,cameroon,ivory coast=cote divoire,zimbabwe,zambia,mali,sudan,south sudan,somalia,libya,tunisia,angola,mozambique,namibia,botswana,madagascar,niger,chad,togo,benin,burkina faso,guinea,guinea bissau,sierra leone,liberia,gambia,mauritania,malawi,lesotho,eswatini=swaziland,burundi,djibouti,eritrea,gabon,congo,democratic republic of the congo=drc,central african republic,equatorial guinea,cape verde=cabo verde,comoros,mauritius,seychelles,sao tome and principe"],
+ ["Name a European capital","paris,london,rome,berlin,madrid,lisbon,athens,dublin,vienna,amsterdam,brussels,prague,warsaw,budapest,copenhagen,stockholm,oslo,helsinki,reykjavik,bern,moscow,kyiv=kiev,bucharest,sofia,belgrade,zagreb,ljubljana,bratislava,vilnius,riga,tallinn,minsk,chisinau,tirana,skopje,sarajevo,podgorica,valletta,luxembourg,monaco,andorra la vella,san marino,vaduz,nicosia,vatican city"],
+ ["Name a country that borders China","india,russia,mongolia,north korea,vietnam,pakistan,nepal,laos,myanmar=burma,bhutan,afghanistan,kazakhstan,kyrgyzstan,tajikistan"],
  ["Name a US state","california,texas,florida,new york,alaska,hawaii,ohio,georgia,arizona,nevada,utah,oregon,washington,colorado,michigan,illinois,indiana,iowa,kansas,kentucky,louisiana,maine,maryland,massachusetts,minnesota,mississippi,missouri,montana,nebraska,new hampshire,new jersey,new mexico,north carolina,north dakota,oklahoma,pennsylvania,rhode island,south carolina,south dakota,tennessee,vermont,virginia,west virginia,wisconsin,wyoming,alabama,arkansas,connecticut,delaware,idaho"],
- ["Name a number from one to twenty","one,two,three,four,five,six,seven,eight,nine,ten,eleven,twelve,thirteen,fourteen,fifteen,sixteen,seventeen,eighteen,nineteen,twenty"],
- ["Name a Greek letter","alpha,beta,gamma,delta,epsilon,zeta,eta,theta,iota,kappa,lambda,mu,nu,xi,omicron,pi,rho,sigma,tau,upsilon,phi,chi,psi,omega"],
- ["Name a metal","gold,silver,iron,copper,aluminium,aluminum,steel,tin,lead,zinc,platinum,nickel,titanium,bronze,brass,mercury,chrome,cobalt,tungsten,uranium,lithium,magnesium,sodium,potassium,calcium"],
- ["Name a gemstone","diamond,ruby,emerald,sapphire,pearl,amethyst,opal,jade,topaz,garnet,turquoise,onyx,amber,quartz,aquamarine,peridot,citrine,tourmaline,lapis,obsidian,moonstone,tanzanite,zircon,agate,jasper"],
- ["Name a shape","circle,square,triangle,rectangle,star,heart,oval,diamond,hexagon,pentagon,octagon,cube,sphere,cone,cylinder,pyramid,rhombus,trapezoid,crescent,cross,arrow,spiral,parallelogram,prism,kite"],
- ["Name a drink","water,coffee,tea,milk,juice,soda,lemonade,beer,wine,smoothie,cocoa,cola,milkshake,whisky,vodka,rum,gin,champagne,cider,kombucha,sake,lassi,espresso,latte,cappuccino,punch,tonic"],
- ["Name a dessert","cake,ice cream,cookie,pie,brownie,cheesecake,pudding,donut,cupcake,chocolate,tart,mousse,muffin,custard,jelly,sundae,waffle,pancake,crepe,trifle,tiramisu,macaron,eclair,churro,baklava,fudge,mochi,sorbet,gelato,cobbler,flan,meringue"],
- ["Name a breakfast food","eggs,toast,cereal,pancake,bacon,waffle,oatmeal,yogurt,sausage,bagel,croissant,muffin,porridge,granola,omelette,fruit,juice,coffee,hash brown,beans,smoothie,french toast,grits,biscuit,crepe"],
- ["Name a pizza topping","cheese,pepperoni,mushroom,sausage,ham,pineapple,olive,onion,pepper,bacon,chicken,beef,spinach,tomato,anchovy,jalapeno,basil,garlic,salami,corn,tuna,artichoke,egg,shrimp,feta"],
- ["Name something in the sky","sun,moon,star,cloud,bird,plane,rainbow,comet,lightning,kite,helicopter,satellite,balloon,meteor,planet,aurora,drone,blimp,smoke,fog,rain,snow,storm,eagle"],
- ["Name a kind of weather","rain,snow,sun,wind,fog,hail,storm,thunder,lightning,cloud,drizzle,sleet,blizzard,hurricane,tornado,mist,frost,heatwave,drought,monsoon,typhoon,breeze,gale,shower,sunshine"],
- ["Name a holiday","christmas,easter,halloween,thanksgiving,new year,diwali,hanukkah,eid,passover,valentines day,ramadan,kwanzaa,boxing day,labor day,independence day,mothers day,fathers day,carnival,lunar new year"],
- ["Name a school subject","maths,math,english,science,history,geography,art,music,biology,chemistry,physics,french,spanish,drama,economics,computing,religion,latin,philosophy,psychology,sociology,algebra,geometry,literature"],
- ["Name a superhero power","flight,strength,speed,invisibility,telepathy,teleportation,healing,laser vision,super hearing,shapeshifting,time travel,mind control,telekinesis,immortality,x ray vision,fire,ice,electricity,weather control,elasticity"],
- ["Name a fabric","cotton,silk,wool,denim,leather,linen,polyester,velvet,nylon,satin,cashmere,lace,fleece,suede,tweed,corduroy,chiffon,flannel,lycra,canvas,jersey,muslin,felt,rayon,spandex"],
- ["Name a spice or herb","salt,pepper,cinnamon,garlic,ginger,paprika,cumin,turmeric,basil,oregano,thyme,rosemary,parsley,mint,nutmeg,clove,cardamom,chilli,saffron,vanilla,coriander,dill,sage,bay leaf,fennel,anise,mustard,chives"],
- ["Name a kind of tool","hammer,screwdriver,wrench,saw,drill,pliers,axe,shovel,rake,chisel,ladder,tape measure,level,crowbar,spanner,file,clamp,mallet,sander,trowel,hoe,scissors,knife,pickaxe,shears,vice,awl"],
- ["Name a famous painter","picasso,van gogh,da vinci,monet,michelangelo,rembrandt,dali,warhol,kahlo,matisse,raphael,renoir,cezanne,klimt,hokusai,vermeer,goya,turner,degas,pollock,basquiat,munch,magritte,botticelli,caravaggio,titian"],
- ["Name a board or card game","chess,checkers,monopoly,scrabble,poker,go,backgammon,mahjong,uno,bridge,solitaire,dominoes,ludo,clue,risk,catan,snap,rummy,blackjack,cribbage,mancala,trivial pursuit,battleship,othello,jenga"],
- ["Name a reptile","snake,lizard,turtle,crocodile,alligator,gecko,iguana,chameleon,tortoise,python,cobra,komodo dragon,viper,anaconda,boa,rattlesnake,monitor,skink,caiman,gila monster,tuatara"],
- ["Name a city","london,paris,tokyo,new york,rome,beijing,cairo,lagos,accra,nairobi,kampala,mumbai,delhi,sydney,toronto,moscow,berlin,madrid,lisbon,dubai,istanbul,seoul,bangkok,lima,rio,chicago,boston,miami,dakar,kigali,havana,athens,vienna,prague,dublin,oslo,stockholm,helsinki,kyoto,osaka,shanghai,singapore,manila,jakarta,mexico city,bogota,santiago"],
+ ["Name a major river","nile,amazon,mississippi,yangtze,thames,danube,congo,niger,ganges,mekong,volga,rhine,zambezi,missouri,yellow river,indus,euphrates,tigris,seine,colorado,ob,yenisei,lena,amur,orinoco,murray,rio grande,st lawrence,jordan,limpopo,loire,elbe,hudson,volta,tiber,shannon"],
+ ["Name a Great Lake","superior,michigan,huron,erie,ontario"],
+ ["Name a country in South America","brazil,argentina,colombia,peru,chile,venezuela,ecuador,bolivia,uruguay,paraguay,guyana,suriname"],
+ ["Name a Caribbean island","jamaica,cuba,puerto rico,barbados,trinidad,bahamas,haiti,dominican republic,aruba,grenada,st lucia,antigua,curacao,martinique,guadeloupe,dominica,tobago,st kitts,nevis,cayman islands,turks and caicos,montserrat,anguilla,st vincent,bonaire,barbuda"],
+ ["Name a Canadian province or territory","ontario,quebec,british columbia,alberta,manitoba,saskatchewan,nova scotia,new brunswick,newfoundland,prince edward island,yukon,nunavut,northwest territories"],
+ ["Name a city that has hosted the Summer Olympics","london,paris,tokyo,beijing,los angeles,sydney,athens,rome,barcelona,atlanta,seoul,moscow,montreal,munich,mexico city,berlin,amsterdam,stockholm,helsinki,melbourne,antwerp,st louis,rio de janeiro=rio"],
+ ["Name a desert","sahara,gobi,kalahari,atacama,arabian,mojave,sonoran,namib,antarctic,arctic,thar,great victoria,taklamakan,chihuahuan,patagonian,syrian,karakum,simpson,gibson"],
+ ["Name a mountain range","himalayas,andes,alps,rockies=rocky mountains,appalachians,urals,atlas,pyrenees,carpathians,caucasus,apennines,karakoram,hindu kush,sierra nevada,drakensberg,cascades,rwenzori,zagros,tian shan,dolomites,pennines,great dividing range"],
+ ["Name a country in the UK","england,scotland,wales,northern ireland"],
+ // history
+ ["Name a US president","washington,lincoln,obama,kennedy,roosevelt,trump,biden,reagan,clinton,bush,jefferson,nixon,carter,adams,madison,monroe,jackson,van buren,harrison,tyler,polk,taylor,fillmore,pierce,buchanan,johnson,grant,hayes,garfield,arthur,cleveland,mckinley,taft,wilson,harding,coolidge,hoover,truman,eisenhower,ford"],
+ ["Name a Wonder of the Ancient World","great pyramid of giza=great pyramid=pyramid of giza,hanging gardens of babylon=hanging gardens,colossus of rhodes,lighthouse of alexandria,statue of zeus,temple of artemis,mausoleum at halicarnassus=mausoleum"],
+ ["Name a Roman emperor","augustus,nero,caligula,julius caesar=caesar,marcus aurelius,hadrian,constantine,tiberius,claudius,trajan,commodus,vespasian,titus,domitian,nerva,caracalla,diocletian,galba,otho,vitellius,septimius severus,antoninus pius,aurelian,theodosius,justinian,valerian,julian"],
+ ["Name a Greek god or goddess","zeus,athena,poseidon,apollo,hades,aphrodite,hera,ares,artemis,hermes,demeter,dionysus,hephaestus,hestia,persephone,eros,nike,gaia,cronus,hecate,pan,nemesis,iris,helios,selene,eos"],
+ ["Name a famous explorer","columbus,magellan,marco polo,cook,vasco da gama=da gama,drake,shackleton,amundsen,livingstone,ibn battuta,zheng he,hudson,cabot,vespucci,cortes,pizarro,scott,raleigh,cartier,champlain,lewis,clark,hillary,tenzing,balboa,de soto,earhart"],
+ ["Name a British monarch","elizabeth,victoria,henry,charles,george,edward,william,james,mary,anne,richard,john,stephen,matilda"],
+ ["Name an ancient Egyptian ruler","tutankhamun=king tut,cleopatra,ramesses=ramses,nefertiti,khufu,hatshepsut,akhenaten,thutmose,seti,amenhotep,menes,narmer,djoser,khafre,menkaure,ptolemy"],
+ ["Name a civil rights leader","martin luther king=mlk,rosa parks,malcolm x,nelson mandela=mandela,harriet tubman,frederick douglass,gandhi,john lewis,medgar evers,desmond tutu,sojourner truth,ruby bridges,cesar chavez,steve biko,angela davis,booker t washington,w e b du bois=du bois,thurgood marshall,ida b wells,bayard rustin"],
+ // arts and culture
+ ["Name a Shakespeare play","hamlet,macbeth,romeo and juliet,othello,king lear,a midsummer nights dream=midsummer nights dream,the tempest,twelfth night,julius caesar,much ado about nothing,the merchant of venice,as you like it,richard iii,henry v,the taming of the shrew,antony and cleopatra,coriolanus,titus andronicus,the winters tale,measure for measure,the comedy of errors,cymbeline,pericles,troilus and cressida,timon of athens,alls well that ends well,loves labours lost,two gentlemen of verona,the merry wives of windsor,richard ii,henry iv,henry vi,henry viii,king john"],
+ ["Name a Renaissance artist","leonardo da vinci=da vinci=leonardo,michelangelo,raphael,botticelli,donatello,titian,durer,bosch,bruegel,giotto,el greco,holbein,van eyck,bellini,tintoretto,veronese,masaccio,mantegna,correggio,fra angelico"],
+ ["Name a famous painting","mona lisa,the starry night=starry night,the scream,the last supper,girl with a pearl earring,the persistence of memory,guernica,the birth of venus,american gothic,the night watch,sunflowers,water lilies,the kiss,las meninas,the great wave,the creation of adam,the garden of earthly delights,nighthawks,liberty leading the people,impression sunrise,the arnolfini portrait,the school of athens,whistlers mother,the son of man"],
+ ["Name a Beatles song","hey jude,let it be,yesterday,help,come together,here comes the sun,something,yellow submarine,all you need is love,a hard days night,penny lane,strawberry fields forever,eleanor rigby,twist and shout,i want to hold your hand,she loves you,love me do,blackbird,revolution,get back,the long and winding road,in my life,norwegian wood,michelle,day tripper,paperback writer,ticket to ride,lucy in the sky with diamonds,with a little help from my friends,while my guitar gently weeps,octopuss garden,across the universe,eight days a week,i saw her standing there,cant buy me love,drive my car,nowhere man,taxman,all my loving,ob la di ob la da,back in the ussr,helter skelter,a day in the life,i am the walrus"],
+ ["Name a Beatle","john lennon=john=lennon,paul mccartney=paul=mccartney,george harrison=george=harrison,ringo starr=ringo=starr"],
+ ["Name a Pixar film","toy story,finding nemo,the incredibles,up,inside out,coco,monsters inc,cars,ratatouille,wall e,brave,a bugs life,toy story 2,toy story 3,toy story 4,cars 2,cars 3,monsters university,the good dinosaur,finding dory,incredibles 2,onward,soul,luca,turning red,lightyear,elemental,inside out 2,elio"],
+ ["Name a Disney princess","cinderella,ariel,belle,jasmine,snow white,aurora,mulan,pocahontas,tiana,rapunzel,moana,merida,raya"],
+ ["Name a Harry Potter character","harry,hermione,ron,dumbledore,snape,voldemort,hagrid,draco,sirius,neville,luna,ginny,dobby,mcgonagall,lupin,bellatrix,cedric,fred,george,lucius,umbridge,quirrell,filch,hedwig,pettigrew,kreacher,moody,tonks,slughorn,percy,molly,dudley,vernon,petunia,lily,myrtle,firenze,aragog,buckbeak,fawkes,nagini,cho"],
+ ["Name a Star Wars character","luke skywalker=luke,darth vader=vader,yoda,han solo=han,leia,chewbacca=chewie,obi wan kenobi=obi wan,r2 d2,c 3po,palpatine=the emperor,anakin,padme,rey,kylo ren,finn,poe,lando,boba fett,jabba,grogu=baby yoda,the mandalorian=mando,ahsoka,qui gon jinn=qui gon,mace windu,count dooku=dooku,darth maul=maul,jar jar binks=jar jar,bb 8,admiral ackbar=ackbar,general grievous=grievous"],
+ ["Name a Marvel superhero","spider man,iron man,captain america,thor,hulk,black panther,black widow,doctor strange,wolverine,deadpool,ant man,captain marvel,hawkeye,scarlet witch,vision,falcon,groot,rocket,star lord,gamora,drax,storm,cyclops,daredevil,shang chi,moon knight,she hulk,war machine,winter soldier,silver surfer,wasp,nick fury"],
+ ["Name a Studio Ghibli film","spirited away,my neighbor totoro=totoro,princess mononoke,howls moving castle,kikis delivery service,ponyo,castle in the sky,nausicaa,porco rosso,grave of the fireflies,the wind rises,arrietty,whisper of the heart,the cat returns,from up on poppy hill,when marnie was there,the boy and the heron,pom poko,only yesterday,ocean waves,tales from earthsea,the tale of the princess kaguya"],
+ ["Name a main character in Friends","rachel,ross,monica,chandler,joey,phoebe"],
+ ["Name a James Bond actor","sean connery=connery,daniel craig=craig,roger moore=moore,pierce brosnan=brosnan,timothy dalton=dalton,george lazenby=lazenby"],
+ ["Name a Taylor Swift album","1989,red,folklore,fearless,midnights,reputation,lover,evermore,speak now,taylor swift,the tortured poets department,the life of a showgirl"],
+ ["Name a Bob Marley song","one love,no woman no cry,redemption song,three little birds,is this love,buffalo soldier,jamming,could you be loved,get up stand up,stir it up,i shot the sheriff,exodus,waiting in vain,sun is shining,natural mystic,war,iron lion zion,satisfy my soul,punky reggae party"],
+ ["Name a stage musical","hamilton,les miserables,the phantom of the opera,wicked,the lion king,cats,chicago,grease,mamma mia,rent,hairspray,cabaret,oklahoma,the sound of music,west side story,annie,matilda,frozen,aladdin,the book of mormon,dear evan hansen,evita,jersey boys,kinky boots,miss saigon,six,hadestown,into the woods,sweeney todd,company,fiddler on the roof,my fair lady,oliver,a chorus line,jesus christ superstar"],
+ ["Name a Pokemon type","fire,water,grass,electric,psychic,dragon,normal,ice,fighting,poison,ground,flying,bug,rock,ghost,dark,steel,fairy"],
+ ["Name a Mario character","mario,luigi,peach,bowser,yoshi,toad,wario,waluigi,daisy,donkey kong,rosalina,koopa,goomba,shy guy,boo,birdo,toadette,diddy kong,bowser jr,kamek,lakitu,dry bones,king boo,pauline"],
+ ["Name a world chess champion","carlsen,kasparov,fischer,karpov,anand,kramnik,spassky,tal,botvinnik,capablanca,alekhine,lasker,steinitz,euwe,smyslov,petrosian,ding,gukesh,topalov"],
+ // sport
+ ["Name a Premier League club","arsenal,chelsea,liverpool,manchester united=man united,manchester city=man city,tottenham=spurs,everton,newcastle,aston villa,west ham,leicester,leeds,southampton,wolves,brighton,crystal palace,fulham,brentford,bournemouth,nottingham forest,burnley,sunderland,ipswich,luton,sheffield united,watford,norwich,west brom,stoke,swansea,cardiff,hull,middlesbrough,blackburn,bolton,wigan,portsmouth,birmingham,reading,qpr"],
+ ["Name an NBA team","lakers,celtics,warriors,bulls,heat,knicks,nets,spurs,rockets,mavericks,suns,clippers,kings,trail blazers=blazers,jazz,nuggets,thunder,timberwolves,pelicans,grizzlies,hawks,hornets,magic,wizards,cavaliers=cavs,pistons,pacers,bucks,raptors,76ers=sixers"],
+ ["Name a country that has won the World Cup","brazil,germany,italy,argentina,france,uruguay,england,spain"],
+ ["Name an Olympic sport","athletics,swimming,gymnastics,rowing,cycling,boxing,judo,fencing,archery,diving,sailing,wrestling,weightlifting,tennis,golf,football,basketball,volleyball,handball,hockey,rugby,taekwondo,triathlon,equestrian,canoeing,shooting,badminton,table tennis,surfing,skateboarding,climbing,breaking,baseball,softball,water polo,pentathlon"],
+ ["Name a Grand Slam tennis tournament","wimbledon,us open,french open=roland garros,australian open"],
+ ["Name a famous boxer","muhammad ali=ali,mike tyson=tyson,floyd mayweather=mayweather,manny pacquiao=pacquiao,joe frazier=frazier,george foreman=foreman,sugar ray leonard,sugar ray robinson,rocky marciano=marciano,joe louis,evander holyfield=holyfield,lennox lewis,oscar de la hoya,canelo alvarez=canelo,tyson fury=fury,anthony joshua=joshua,roberto duran=duran,marvin hagler=hagler,jack dempsey=dempsey,oleksandr usyk=usyk,azumah nelson"],
+ ["Name a football position","goalkeeper=goalie,striker,midfielder,defender,winger,centre back=center back,full back,forward,sweeper,wing back,playmaker,libero"],
+ ["Name a martial art","karate,judo,kung fu,taekwondo,jiu jitsu,aikido,muay thai,kickboxing,krav maga,capoeira,sumo,kendo,hapkido,wing chun,tai chi,sambo,savate,silat"],
+ // science and everything else
+ ["Name a chemical element","oxygen,hydrogen,carbon,gold,iron,helium,nitrogen,silver,copper,sodium,calcium,lead,mercury,uranium,zinc,neon,lithium,platinum,aluminium=aluminum,silicon,potassium,chlorine,magnesium,phosphorus,sulfur=sulphur,tin,nickel,cobalt,titanium,iodine,argon,krypton,xenon,radon,radium,plutonium,boron,fluorine,tungsten,arsenic,bromine,chromium,manganese,barium,beryllium,bismuth,cesium=caesium,francium,gallium,germanium,selenium,strontium,zirconium,vanadium,palladium,osmium,iridium,polonium,thorium,einsteinium"],
+ ["Name a noble gas","helium,neon,argon,krypton,xenon,radon,oganesson"],
+ ["Name a bone in the human body","femur,skull,rib,spine,tibia,fibula,humerus,radius,ulna,pelvis,patella=kneecap,sternum,clavicle=collarbone,scapula=shoulder blade,jaw=mandible,cranium,coccyx=tailbone,sacrum,vertebra,stapes,phalanx,metacarpal,tarsal,carpal,hyoid"],
+ ["Name a moon in our solar system","the moon=moon,titan,europa,io,ganymede,callisto,phobos,deimos,triton,enceladus,charon,mimas,miranda,oberon,titania,ariel,umbriel,iapetus,rhea,dione,tethys,hyperion,nereid"],
+ ["Name a constellation","orion,ursa major,ursa minor,cassiopeia,scorpius,leo,taurus,gemini,cygnus,andromeda,pegasus,perseus,draco,lyra,aquila,sagittarius,virgo,libra,aries,pisces,cancer,capricornus,aquarius,hercules,centaurus,crux,canis major"],
+ ["Name a dinosaur","tyrannosaurus=t rex,triceratops,velociraptor,stegosaurus,brachiosaurus,diplodocus,spinosaurus,ankylosaurus,pterodactyl,allosaurus,iguanodon,parasaurolophus,pachycephalosaurus,apatosaurus,brontosaurus,archaeopteryx,gallimimus,dilophosaurus,carnotaurus,giganotosaurus,compsognathus,oviraptor,deinonychus"],
+ ["Name a programming language","python,javascript,java,ruby,go,rust,swift,kotlin,php,typescript,perl,haskell,scala,matlab,fortran,cobol,lisp,pascal,basic,lua,dart,julia,elixir,erlang,assembly,sql"],
+ ["Name a social media app","instagram,tiktok,facebook,snapchat,x=twitter,youtube,whatsapp,linkedin,pinterest,reddit,threads,tumblr,telegram,discord,bereal,wechat,myspace,vine,twitch,bluesky,mastodon,clubhouse"],
+ ["Name a currency","dollar,euro,pound,yen,rupee,peso,yuan,franc,rand,naira,cedi,shilling,ruble=rouble,won,real,dirham,riyal,krona,krone,lira,baht,dinar,zloty,forint,dong,ringgit,kwacha,birr,leone,rupiah"],
+ ["Name a language","english,spanish,french,mandarin,arabic,hindi,portuguese,russian,japanese,german,swahili,korean,italian,turkish,bengali,urdu,punjabi,tamil,twi,yoruba,igbo,hausa,luganda,zulu,xhosa,amharic,dutch,greek,polish,hebrew,persian=farsi,thai,vietnamese,tagalog,malay,indonesian,cantonese,latin,welsh,irish"],
+ ["Name a cocktail","mojito,margarita,martini,cosmopolitan,pina colada,old fashioned,negroni,daiquiri,manhattan,mai tai,bloody mary,aperol spritz,espresso martini,long island iced tea,whiskey sour,moscow mule,caipirinha,mimosa,bellini,tequila sunrise,gin and tonic,cuba libre,dark and stormy,sangria,paloma,sidecar"],
+ // everyday
+ ["Name a fruit","apple,banana,orange,strawberry,grape,mango,pineapple,watermelon,peach,pear,cherry,lemon,lime,kiwi,blueberry,raspberry,plum,coconut,papaya,apricot,grapefruit,pomegranate,fig,melon,cantaloupe,blackberry,guava,lychee,passion fruit,date,persimmon,tangerine,nectarine,cranberry,avocado,jackfruit,durian,dragon fruit,mulberry,quince,starfruit,gooseberry,clementine,honeydew,plantain"],
+ ["Name an animal at the zoo","lion,tiger,elephant,giraffe,zebra,monkey,bear,penguin,gorilla,hippo,rhino,kangaroo,panda,cheetah,leopard,flamingo,crocodile,camel,wolf,koala,chimpanzee,orangutan,sloth,lemur,ostrich,seal,otter,jaguar,meerkat,peacock,tortoise,alligator,bison,antelope,baboon,hyena,okapi,tapir,warthog"],
+ ["Name a musical instrument","piano,guitar,drums,violin,flute,trumpet,saxophone,cello,clarinet,harp,ukulele,bass,trombone,organ,harmonica,banjo,accordion,tuba,oboe,viola,xylophone,bagpipes,tambourine,triangle,mandolin,sitar,bongo,keyboard,recorder,koto,kalimba,cymbal,bassoon,piccolo,lute"],
+ ["Name a dog breed","labrador,poodle,bulldog,beagle,chihuahua,husky,dachshund,boxer,pug,rottweiler,dalmatian,greyhound,collie,terrier,corgi,shih tzu,doberman,great dane,golden retriever,german shepherd,shiba inu,akita,maltese,pomeranian,samoyed,saint bernard,whippet,basset hound,bloodhound,mastiff,schnauzer,spaniel,pointer,setter,chow chow,newfoundland"],
  ["Name a cheese","cheddar,mozzarella,brie,parmesan,feta,gouda,camembert,swiss,stilton,ricotta,halloumi,gruyere,manchego,provolone,roquefort,edam,emmental,mascarpone,paneer,burrata,gorgonzola,havarti,pecorino,colby,cottage"],
- ["Name a kind of nut or seed","peanut,almond,cashew,walnut,pecan,pistachio,hazelnut,macadamia,chestnut,coconut,brazil nut,acorn,pine nut,sunflower seed,pumpkin seed,sesame,flax,chia,poppy seed"],
- ["Name a kind of bread","baguette,sourdough,rye,bagel,pita,naan,croissant,brioche,ciabatta,focaccia,tortilla,roti,chapati,cornbread,pretzel,bun,toast,muffin,crumpet,scone,flatbread,challah,matzo,wholemeal"],
- ["Name a Harry Potter house","gryffindor,slytherin,hufflepuff,ravenclaw"],
- ["Name an ocean","pacific,atlantic,indian,arctic,southern"],
- ["Name a primary or secondary colour","red,blue,yellow,green,orange,purple"],
- ["Name a member of the family","mother,father,sister,brother,aunt,uncle,cousin,grandmother,grandfather,niece,nephew,son,daughter,wife,husband,mum,dad,grandma,grandpa,stepmother,stepfather,twin,granddaughter,grandson"],
- ["Name a kind of pasta","spaghetti,penne,macaroni,lasagna,fettuccine,linguine,ravioli,tortellini,fusilli,rigatoni,farfalle,orzo,gnocchi,tagliatelle,cannelloni,orecchiette,ziti,vermicelli,pappardelle,conchiglie"],
+ ["Name a kind of pasta","spaghetti,penne,macaroni,lasagna,fettuccine,linguine,ravioli,tortellini,fusilli,rigatoni,farfalle,orzo,gnocchi,tagliatelle,cannelloni,orecchiette,ziti,vermicelli,pappardelle"],
+ ["Name a dessert","cake,ice cream,cookie,pie,brownie,cheesecake,pudding,donut,cupcake,chocolate,tart,mousse,muffin,custard,jelly,sundae,waffle,pancake,crepe,trifle,tiramisu,macaron,eclair,churro,baklava,fudge,mochi,sorbet,gelato,cobbler,flan,meringue"],
 ];
 /* ---------- Words ---------- */
-const norm = s => s.toLowerCase().replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim();
-const title = s => s.replace(/\b[a-z]/g,c=>c.toUpperCase());
-const QS = BANK.map(([q,list],id)=>({id,q,items:[...new Set(list.split(',').map(norm))]}));
-const feat = s => {const l=s.replace(/[^a-z]/g,'');return {l,n:l.length,words:s.split(' ').length,v:(l.match(/[aeiou]/g)||[]).length}};
-const FEAT = new Map(); for(const q of QS) for(const w of q.items) FEAT.set(w,feat(w));
-const F = w => FEAT.get(w) || feat(norm(w));
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim().replace(/^the /,'');
+const DISPLAY = {'c 3po':'C-3PO','r2 d2':'R2-D2','bb 8':'BB-8','wall e':'WALL-E','spider man':'Spider-Man','ant man':'Ant-Man','she hulk':'She-Hulk','x':'X','howls moving castle':"Howl's Moving Castle",'kikis delivery service':"Kiki's Delivery Service",'a hard days night':"A Hard Day's Night",'a midsummer nights dream':"A Midsummer Night's Dream",'the winters tale':"The Winter's Tale",'alls well that ends well':"All's Well That Ends Well",'loves labours lost':"Love's Labour's Lost",'a bugs life':"A Bug's Life",'octopuss garden':"Octopus's Garden",'cant buy me love':"Can't Buy Me Love",'whistlers mother':"Whistler's Mother",'st louis':'St. Louis','st lucia':'St. Lucia','st kitts':'St. Kitts','st vincent':'St. Vincent','st lawrence':'St. Lawrence','obi wan kenobi':'Obi-Wan Kenobi','qui gon jinn':'Qui-Gon Jinn','ob la di ob la da':'Ob-La-Di, Ob-La-Da','monsters inc':'Monsters, Inc.','jiu jitsu':'Jiu-Jitsu','w e b du bois':'W. E. B. Du Bois','booker t washington':'Booker T. Washington','ida b wells':'Ida B. Wells','us open':'US Open','democratic republic of the congo':'DR Congo','cote divoire':"Côte d'Ivoire",'t rex':'T. rex','mlk':'MLK','qpr':'QPR'};
+const title = s => DISPLAY[s] || s.replace(/(^|[ -])([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/ (Of|The|And|In|At|A|With|On|Is|To|Da|De|La|Du)(?= )/g,m=>m.toLowerCase()).replace(/\b(Ii+|Iv|Vi+)$/,m=>m.toUpperCase());
+const QS = BANK.map(([q,list],id)=>{
+  const items=[], seen=new Set();
+  for(const raw of list.split(',')){const al=raw.split('=').map(s=>s.trim()).filter(Boolean),c=al[0];if(seen.has(c))continue;seen.add(c);items.push({c,shown:title(c),al:al.map(norm)})}
+  return {id,q,items};
+});
+const letters = s => s.toLowerCase().replace(/[^a-z]/g,'');
 
-/* ---------- Marks: the spirit's secret rule ----------
-   A spirit forbids every answer that bears its mark. The pool is large and
-   includes two-part marks, so there is no short list to memorise. */
-const U = c => c.toUpperCase();
-const art = c => 'aefhilmnorsx'.includes(c)?'an':'a';
-const ONE = [];
-for(const c of 'aeiourstlnmcdhpbgky') ONE.push({id:'has'+c,d:`contains the letter ${U(c)}`,f:w=>w.l.includes(c)});
-for(const c of 'aeio') ONE.push({id:'no'+c,d:`has no letter ${U(c)}`,f:w=>!w.l.includes(c)});
-for(const c of 'bcdfghlmprstw') ONE.push({id:'st'+c,d:`starts with ${U(c)}`,f:w=>w.l[0]===c});
-for(const c of 'aenorsty') ONE.push({id:'en'+c,d:`ends with ${U(c)}`,f:w=>w.l.endsWith(c)});
-ONE.push({id:'stv',d:'starts with a vowel',f:w=>/[aeiou]/.test(w.l[0])});
-ONE.push({id:'env',d:'ends with a vowel',f:w=>/[aeiou]$/.test(w.l)});
-ONE.push({id:'enc',d:'ends with a consonant',f:w=>!/[aeiou]$/.test(w.l)});
-for(const n of [4,5,6]) ONE.push({id:'le'+n,d:`has ${n} letters or fewer`,f:w=>w.n<=n});
-for(const n of [6,7,8]) ONE.push({id:'ge'+n,d:`has ${n} letters or more`,f:w=>w.n>=n});
-for(const n of [4,5,6,7]) ONE.push({id:'eq'+n,d:`has exactly ${n} letters`,f:w=>w.n===n});
-ONE.push({id:'odd',d:'has an odd number of letters',f:w=>w.n%2===1});
-ONE.push({id:'even',d:'has an even number of letters',f:w=>w.n%2===0});
-ONE.push({id:'dbl',d:'has a double letter, like the LL in yellow',f:w=>/(.)\1/.test(w.l)});
-ONE.push({id:'rep',d:'uses some letter more than once',f:w=>new Set(w.l).size<w.n});
-ONE.push({id:'uniq',d:'never repeats a letter',f:w=>new Set(w.l).size===w.n});
-ONE.push({id:'v3',d:'has three or more vowels',f:w=>w.v>=3});
-ONE.push({id:'v1',d:'has one or two vowels',f:w=>w.v<=2});
-ONE.push({id:'am',d:'starts with a letter from A to M',f:w=>w.l[0]<='m'});
-ONE.push({id:'nz',d:'starts with a letter from N to Z',f:w=>w.l[0]>='n'});
-ONE.push({id:'same',d:'starts and ends with a vowel, or starts and ends with a consonant',f:w=>/[aeiou]/.test(w.l[0])===/[aeiou]/.test(w.l.at(-1))});
-ONE.push({id:'yes2',d:'has two vowels side by side, like the EA in pear',f:w=>/[aeiou]{2}/.test(w.l)});
-ONE.push({id:'cons3',d:'has three consonants in a row, like the NGS in kings',f:w=>/[^aeiou]{3}/.test(w.l)});
-const lettersOr = 'rstlnmcdpbgkh';
+/* ---------- Kasozi's secret ----------
+   Each day Kasozi keeps one secret, and rejects every answer that carries it.
+   Secrets are wordplay: a word hidden inside the answer, or a quirk of its
+   spelling. hit() returns the letter positions that give it away. */
+const HIDE = [
+  ['animal','an animal','the CAT in CATALOG','cat rat ant bee owl hen eel ape cow pig dog emu yak elk ram ewe fox bat gnu asp boa cod koi doe hog lion bear deer goat hare mole seal swan toad wolf crab'],
+  ['body','a body part','the EAR in PEAR','arm leg ear eye lip toe hip rib shin chin knee hand nose jaw gum lid neck foot heel palm nail lung hair skin back'],
+  ['colour','a colour','the RED in CREDIT','red tan pink gold blue grey gray rose jade teal plum navy lime ruby rust'],
+  ['note','a note from do-re-mi','the LA in ATLAS','do re mi fa so la ti'],
+  ['pronoun','a pronoun','the HER in OTHER','he she her him his me we us you our it its they them my'],
+  ['name','a short first name','the AL in ITALY','al ed bob tom ann eve ian ron sam tim dan ben leo max amy kim mia ada lee ray ali ken jon joe jim pat sue liz eli'],
+  ['family','a family member','the MA in MALI','ma pa mom mum dad son sis bro kin aunt nan gran'],
+  ['drink','a drink','the TEA in STEAM','tea ale rum gin cola wine beer milk soda sake'],
+  ['sound','a sound you make','the AH in SAHARA','ha ah oh aha boo moo baa ow um hm ooh shh'],
+  ['prep','a two-letter preposition','the ON in LONDON','in on at to of by up'],
+  ['be','a form of to be','the AM in HAMLET','is am are be was'],
+  ['metal','a metal or a tool','the TIN in MARTIN','tin gold iron lead zinc saw axe awl hoe pin pen'],
+  ['time','a unit of time','the ERA in OPERA','day era age eon hour year week'],
+  ['home','somewhere to sleep or live','the INN in WINNER','bed cot inn den hut tent nest lair'],
+  ['number','a number','the TEN in KITTEN','one two six ten nine'],
+  ['vehicle','a vehicle','the CAR in SCARF','car van bus cab ship tram jet ark raft'],
+].map(([id,what,ex,ws])=>{const list=ws.split(' ');return {id,d:`hides ${what}`,ex,hit:l=>{let best=null;for(const w of list){const i=l.indexOf(w);if(i>=0&&(!best||i<best[0]||(i===best[0]&&w.length>best[1])))best=[i,w.length]}return best&&Array.from({length:best[1]},(_,k)=>best[0]+k)}}});
+const KAS = 'kasozi';
+const PLAY = [
+  {id:'dbl',d:'has a double letter',ex:'the LL in HELLO',hit:l=>{const m=/(.)\1/.exec(l);return m&&[m.index,m.index+1]}},
+  {id:'ends',d:'starts and ends with the same letter',ex:'ALASKA',hit:l=>l.length>1&&l[0]===l.at(-1)?[0,l.length-1]:null},
+  {id:'abc',d:'has two alphabet neighbours side by side',ex:'the ST in WEST',hit:l=>{for(let i=0;i<l.length-1;i++)if(l.charCodeAt(i+1)-l.charCodeAt(i)===1)return [i,i+1];return null}},
+  {id:'aba',d:'has a letter sandwich',ex:'the ANA in BANANA',hit:l=>{const m=/(.)(?!\1).\1/.exec(l);return m&&[m.index,m.index+1,m.index+2]}},
+  {id:'tri',d:'uses one letter three times',ex:'the three Es in TENNESSEE',hit:l=>{for(const c of new Set(l)){const ix=[...l].map((x,i)=>x===c?i:-1).filter(i=>i>=0);if(ix.length>=3)return ix.slice(0,3)}return null}},
+  {id:'kfirst',d:'starts with a letter from KASOZI',ex:'the S in SPAIN',hit:l=>KAS.includes(l[0])?[0]:null},
+  {id:'klast',d:'ends with a letter from KASOZI',ex:'the A in CHINA',hit:l=>KAS.includes(l.at(-1))?[l.length-1]:null},
+  {id:'vow',d:'starts with a vowel',ex:'the O in OPERA',hit:l=>/^[aeiou]/.test(l)?[0]:null},
+  {id:'vv',d:'has two vowels side by side',ex:'the EA in PEAR',hit:l=>{const m=/[aeiou]{2}/.exec(l);return m&&[m.index,m.index+1]}},
+  {id:'rare',d:'contains a J, Q, V, X or Z',ex:'the Z in BRAZIL',hit:l=>{const m=/[jqvxz]/.exec(l);return m&&[m.index]}},
+];
+const ONE = [...HIDE,...PLAY];
 const TWO = [];
-for(let i=0;i<lettersOr.length;i++) for(let j=i+1;j<lettersOr.length;j++){const a=lettersOr[i],b=lettersOr[j];
-  TWO.push({id:'or'+a+b,d:`contains ${art(a)} ${U(a)} or ${art(b)} ${U(b)}`,f:w=>w.l.includes(a)||w.l.includes(b)})}
-for(const c of 'aeiou') for(const n of [6,7]) TWO.push({id:'and'+c+n,d:`contains ${art(c)} ${U(c)} and has ${n} letters or more`,f:w=>w.l.includes(c)&&w.n>=n});
-for(const c of 'aeiou') TWO.push({id:'vend'+c,d:`contains ${art(c)} ${U(c)} or ends with a vowel`,f:w=>w.l.includes(c)||/[aeiou]$/.test(w.l)});
-const BASES = ONE.filter(m=>/^(stv|env|enc|ge7|le5|dbl|v3|am|nz|odd|yes2)$/.test(m.id));
-for(const c of 'aeiourstlnmcdpbgh') for(const b of BASES) TWO.push({id:'h'+c+'|'+b.id,d:`contains ${art(c)} ${U(c)}, or ${b.d}`,f:w=>w.l.includes(c)||b.f(w)});
-for(const c of 'aeiourstlnmcdpbgh') for(const b of BASES) TWO.push({id:'a'+c+'|'+b.id,d:`contains ${art(c)} ${U(c)} and ${b.d}`,f:w=>w.l.includes(c)&&b.f(w)});
+for(let i=0;i<ONE.length;i++) for(let j=i+1;j<ONE.length;j++){const a=ONE[i],b=ONE[j];
+  TWO.push({id:a.id+'+'+b.id,d:`${a.d}, or ${b.d}`,ex:`${a.ex}, or ${b.ex}`,parts:[a,b],hit:l=>a.hit(l)||b.hit(l)})}
 const ALL = [...ONE,...TWO];
-const forbids = (m,w) => m.f(F(w));
-const coverage = (m,q) => q.items.filter(w=>forbids(m,w)).length/q.items.length;
-const MARKS = ALL.filter(m=>{const c=QS.reduce((s,q)=>s+coverage(m,q),0)/QS.length;return c>0.2&&c<0.8});
+const markById = id => ALL.find(m=>m.id===id);
+const HITS = new Map();
+const hitOf = (m,s) => {const k=m.id+'|'+s;if(!HITS.has(k))HITS.set(k,m.hit(letters(s)));return HITS.get(k)};
+const forbids = (m,s) => !!hitOf(m,s);
+const coverage = (m,q) => q.items.filter(it=>forbids(m,it.c)).length/q.items.length;
+const MARKS = ALL.filter(m=>{const c=QS.reduce((s,q)=>s+coverage(m,q),0)/QS.length;return c>0.15&&c<0.7});
 
 /* ---------- Seeded randomness ---------- */
 const hash = s => {let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);return a>>>0};
@@ -314,39 +370,37 @@ const rng = seed => {let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(
 const shuffle = (arr,r) => {const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 /* ---------- Building a climb ----------
-   Gates get harder because the share of answers bearing the mark rises:
-   about a quarter at gate 1, three quarters at gate 7. With tiles, gate 1
-   shows 8 answers (2 forbidden) and gate 7 shows 2 (1 forbidden). */
-const TARGET = [.3,.4,.5,.6,.68,.76,.84];
+   The climb steepens: the share of answers that carry the secret rises from
+   about a quarter at question 1 to most of them at question 7. With tiles,
+   question 1 shows 8 answers and question 7 shows 2. */
+const TARGET = [.28,.36,.44,.52,.6,.68,.76];
 const N = [8,7,6,5,4,3,2], NF = [2,3,3,3,2,2,1];
 function buildClimb(seed){
   const r = rng(hash(seed));
-  for(let tries=0;tries<200;tries++){
+  for(let tries=0;tries<300;tries++){
     const mark = MARKS[Math.floor(r()*MARKS.length)];
     const used = new Set(), gates = [];
     for(let k=0;k<7;k++){
-      const ok = QS.filter(q=>!used.has(q.id)).map(q=>{const bad=q.items.filter(w=>forbids(mark,w)),good=q.items.filter(w=>!forbids(mark,w));return {q,bad,good,cov:bad.length/q.items.length}})
+      const ok = QS.filter(q=>!used.has(q.id)).map(q=>{const bad=q.items.filter(it=>forbids(mark,it.c)),good=q.items.filter(it=>!forbids(mark,it.c));return {q,bad,good,cov:bad.length/q.items.length}})
         .filter(x=>x.bad.length>=NF[k]&&x.good.length>=N[k]-NF[k]&&x.cov<0.92)
         .sort((a,b)=>Math.abs(a.cov-TARGET[k])-Math.abs(b.cov-TARGET[k]));
       if(!ok.length) break;
-      const x = ok[Math.floor(r()*Math.min(4,ok.length))];
+      const x = ok[Math.floor(r()*Math.min(5,ok.length))];
       used.add(x.q.id);
-      const tb = shuffle(x.bad,r).slice(0,NF[k]), tg = shuffle(x.good,r).slice(0,N[k]-NF[k]);
-      const tiles = shuffle([...tb,...tg],r);
-      const common = x.q.items.filter(w=>forbids(mark,w)).slice(0,3);
-      gates.push({qid:x.q.id, q:x.q.q, items:x.q.items, cov:x.cov, tiles,
-        spiritTile: tb[Math.floor(r()*tb.length)], spiritWord: common[Math.floor(r()*common.length)]});
+      const tb = shuffle(x.bad,r).slice(0,NF[k]).map(it=>it.c), tg = shuffle(x.good,r).slice(0,N[k]-NF[k]).map(it=>it.c);
+      const common = x.bad.slice(0,4).map(it=>it.c);
+      gates.push({qid:x.q.id, q:x.q.q, cov:x.cov, tiles:shuffle([...tb,...tg],r), kTile:tb[Math.floor(r()*tb.length)], kWord:common[Math.floor(r()*common.length)]});
     }
-    if(gates.length===7) return {mark:mark.id, gates};
+    if(gates.length===7&&gates[4].cov>=.42&&gates[6].cov>=.55) return {mark:mark.id, gates};
   }
   throw new Error('no climb');
 }
-const markById = id => ALL.find(m=>m.id===id);
-function matchItem(q, input){
+const shown = (qid,c) => {const it=QS[qid].items.find(i=>i.c===c);return it?it.shown:title(c)};
+function matchItem(qid, input){ // returns the canonical answer, or null
   const s = norm(input); if(!s) return null;
-  const tryW = [s, s.replace(/es$/,''), s.replace(/s$/,''), s.replace(/ies$/,'y')];
-  for(const t of tryW) if(q.items.includes(t)) return t;
-  const ns = s.replace(/ /g,''); const hit = q.items.find(w=>w.replace(/ /g,'')===ns); return hit||null;
+  const tries = [s, s.replace(/ies$/,'y'), s.replace(/es$/,''), s.replace(/s$/,''), s.replace(/ /g,'')];
+  for(const it of QS[qid].items) for(const a of it.al) if(tries.includes(a)||tries.includes(a.replace(/ /g,''))) return it.c;
+  return null;
 }
 /* ---------- Settings, dates, storage ---------- */
 const SECS = {tiles:[20,18,16,15,13,12,10], type:[30,28,26,24,22,20,18]};
@@ -357,19 +411,20 @@ const today = new Date(), TODAY = dayKey(today);
 const NO = Math.round((Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())-EPOCH)/864e5)+1;
 const yest = dayKey(new Date(today.getFullYear(),today.getMonth(),today.getDate()-1));
 const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const RKEY = 'kasozi:v2:'+TODAY, SKEY = 'kasozi:v2:stats', PKEY = 'kasozi:v2:prefs';
+const RKEY = 'kasozi:v3:'+TODAY, SKEY = 'kasozi:v3:stats', PKEY = 'kasozi:v2:prefs';
 const prefs = Object.assign({answer:'tiles', name:'choose'}, store.get(PKEY)||{});
 const getStats = () => Object.assign({played:0,summits:0,streak:0,maxStreak:0,named:0,last:null,lastWin:null,dist:[0,0,0,0,0,0,0,0]}, store.get(SKEY)||{});
 
 /* ---------- Sound ---------- */
 let ac=null;
 function tone(f,d,type,g,slide,delay){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+(delay||0),o=ac.createOscillator(),v=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);v.gain.setValueAtTime(0.0001,t);v.gain.exponentialRampToValueAtTime(g,t+0.01);v.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+d+0.05)}catch(e){}}
-const sfx = {drum:()=>{tone(110,.35,'sine',.3,55);tone(110,.3,'sine',.2,55,.32)},safe:()=>{tone(523,.4,'triangle',.1);tone(784,.6,'triangle',.08,0,.1)},lose:()=>tone(196,.9,'triangle',.1,98)};
+const sfx = {drum:()=>{tone(70,.5,'sine',.3,45);tone(70,.4,'sine',.2,45,.4)},safe:()=>{tone(523,.4,'triangle',.1);tone(784,.6,'triangle',.08,0,.1)},lose:()=>tone(160,1,'triangle',.1,70)};
 
 /* ---------- Helpers ---------- */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cap = s => s[0].toUpperCase()+s.slice(1);
+const any = a => a[Math.floor(Math.random()*a.length)];
 let toastT=0;
 function toast(t,ms){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,ms||1600)}
 let onModalClose=null;
@@ -377,10 +432,41 @@ function openModal(html,after){$('mBody').innerHTML=html;$('scrim').hidden=false
 function closeModal(){if($('scrim').hidden)return;$('scrim').hidden=true;const f=onModalClose;onModalClose=null;f&&f()}
 const longDate = today.toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
 
+/* ---------- Kasozi, the mountain ---------- */
+const MOUTH = {idle:'M148 144 Q160 147 172 144',think:'M153 145 H167',no:'M147 148 Q160 139 173 148',grump:'M149 146 Q158 142 171 147',smug:'M147 142 Q163 152 175 139',beaten:'M151 147 Q160 143 169 147'};
+const slope = t => [(1-t)*(1-t)*6+2*(1-t)*t*92+t*t*150, (1-t)*(1-t)*196+2*(1-t)*t*112+t*t*30];
+const SPOT = [slope(0.02),...[0,1,2,3,4,5,6].map(k=>slope(0.12+k*0.125)),[160,20]]; // base, 7 steps, summit
+function makeKz(host){
+  host.appendChild($('kzT').content.cloneNode(true));
+  const svg = host.querySelector('svg');
+  svg.querySelector('.steps').innerHTML = SPOT.slice(1,8).map(([x,y])=>`<circle class="step" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6"/>`).join('');
+  return svg;
+}
+const kzSplash = makeKz($('kzSplash')), kz = makeKz($('kzGame'));
+kzSplash.querySelector('.climber').remove(); kzSplash.querySelector('.steps').remove();
+function mood(m){kz.setAttribute('class','kz'+(m&&m!=='idle'?' '+m:''));kz.querySelector('.mouth').setAttribute('d',MOUTH[(m||'idle').split(' ')[0]]||MOUTH.idle)}
+function setClimb(k,fall){ // k: 0 base, 1..7 steps cleared, 8 summit
+  const c=kz.querySelector('.climber'),[x,y]=SPOT[Math.min(k,8)];
+  c.classList.toggle('fall',!!fall);
+  c.style.transform=`translate(${x}px,${y}px)`;
+  [...kz.querySelectorAll('.step')].forEach((s,i)=>s.classList.toggle('done',i<k));
+}
+function rocks(){
+  const g=kz.querySelector('.rocks');
+  g.innerHTML=[0,1,2,3,4,5].map(i=>`<circle class="rock" cx="${150+i*4}" cy="${34+i*3}" r="${3+Math.random()*4}" style="--dx:${Math.round((Math.random()-.5)*220)}px;animation-delay:${i*70}ms"/>`).join('');
+  setTimeout(()=>g.innerHTML='',1800);
+}
+document.addEventListener('pointermove',e=>{ // Kasozi watches you
+  for(const s of [kz,kzSplash]){ if(!s.getBoundingClientRect().width) continue;
+    const r=s.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height*.55),d=Math.hypot(dx,dy)||1;
+    s.querySelectorAll('.pupil').forEach(p=>p.style.transform=`translate(${(dx/d*4).toFixed(1)}px,${(dy/d*4).toFixed(1)}px)`)}
+},{passive:true});
+function say(label,text){$('q').innerHTML=(label?`<small>${esc(label)}</small>`:'')+esc(text);const b=$('bubble');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
+
 /* ---------- Petal timer ---------- */
 function resetPetals(){$('petals').innerHTML=[0,1,2,3,4,5,6,7].map(i=>`<g transform="rotate(${i*45})"><ellipse class="pt" data-i="${i}" cx="0" cy="-27" rx="12" ry="21"/></g>`).join('')}
 let raf=0,t0=0,dur=0,fallen=0,onOut=null;
-function startTimer(sec,elapsed,cb){dur=sec*1000;t0=performance.now()-(elapsed||0);fallen=0;onOut=cb;resetPetals();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
+function startTimer(sec,elapsed,cb){dur=sec*1000;t0=performance.now()-(elapsed||0);fallen=0;onOut=cb;resetPetals();$('clock').hidden=false;cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
 function stopTimer(){cancelAnimationFrame(raf);raf=0}
 function tick(now){
   const e=now-t0,f=Math.min(1,e/dur),want=Math.min(8,Math.floor(f*8));
@@ -396,19 +482,17 @@ let S=null, phase='idle', sel=null;
 function save(){if(S&&S.mode==='daily')store.set(RKEY,{ans:S.ans,nm:S.nm,round:S.round,picks:S.picks,status:S.status,lostBy:S.lostBy,t:S.t,named:S.named,guess:S.guess})}
 function newRun(mode,seed,rec){
   S={mode,seed,climb:buildClimb(seed),ans:prefs.answer,nm:prefs.name,round:0,picks:[],status:'play',lostBy:null,t:0,named:null,guess:null};
-  if(rec) for(const k in rec) if(rec[k]!=null) S[k]=rec[k];
+  if(rec) for(const k of ['ans','nm','round','picks','status','lostBy','t','named','guess']) if(rec[k]!=null) S[k]=rec[k];
 }
 const G = i => S.climb.gates[i];
 const mark = () => markById(S.climb.mark);
-const spiritAns = i => S.ans==='tiles' ? G(i).spiritTile : G(i).spiritWord;
+const kAns = i => S.ans==='tiles' ? G(i).kTile : G(i).kWord;
+const show = (i,c) => shown(G(i).qid,c);
 function showView(v){$('splash').hidden=v!=='splash';$('game').hidden=v!=='game';window.scrollTo(0,0)}
-function renderAscent(){
-  $('ascent').innerHTML=[0,1,2,3,4,5,6].map(i=>{const c=i<S.round?'done':i===S.round&&S.status==='lost'?'fell':i===S.round&&S.status==='play'?'now':'';
-    return `<i class="${c}" style="height:${Math.round((i+1)/7*100)}%"></i>`}).join('');
-}
 function renderTrail(){
-  $('trailList').innerHTML=S.picks.map((p,i)=>`<li><span>${esc(G(i).q)}</span><span class="x">${esc(spiritAns(i))}</span></li>`).join('');
-  $('trail').hidden=!S.picks.length;
+  const ws = S.status==='play' ? Array.from({length:S.round},(_,i)=>kAns(i)) : evidence().pos;
+  $('trailList').innerHTML=ws.map((w,i)=>`<span>${esc(show(i,w))}</span>`).join('');
+  $('trail').hidden=!ws.length;
 }
 
 /* ---------- Splash ---------- */
@@ -416,18 +500,18 @@ function renderSplash(){
   phase='idle';
   const rec=store.get(RKEY), done=rec&&rec.status!=='play', going=rec&&!done&&(rec.round>0||rec.t);
   $('splashBtns').innerHTML = done
-    ? `<button class="pill solid" id="sView" type="button">${rec.named!=null?'See stats':'Name the mark'}</button><button class="pill" id="sPractice" type="button">Practice</button>`
+    ? `<button class="pill solid" id="sView" type="button">${rec.named!=null?'See stats':'Guess the secret'}</button><button class="pill" id="sPractice" type="button">Practice</button>`
     : `<button class="pill solid" id="sPlay" type="button">${going?'Continue':'Play'}</button><button class="pill" id="sHelp" type="button">How to play</button>`;
   $('splashDate').innerHTML=`<b>${esc(longDate)}</b>No. ${NO}`;
   showView('splash');
 }
 
-/* ---------- Gates ---------- */
+/* ---------- Questions ---------- */
 function beginDaily(){
   newRun('daily','kasozi|'+TODAY,store.get(RKEY));
   showView('game');
   if(S.status!=='play') return showEnd(true);
-  if(!store.get('kasozi:v2:seen')){store.set('kasozi:v2:seen',1);openModal(helpHTML(),()=>ask(true))}
+  if(!store.get('kasozi:v3:seen')){store.set('kasozi:v3:seen',1);setClimb(S.round);mood('idle');say('','…');$('clock').hidden=true;$('playArea').hidden=true;openModal(helpHTML(),()=>ask(true))}
   else ask(true);
 }
 function beginPractice(){newRun('practice','practice|'+Date.now()+'|'+Math.random());showView('game');ask(false)}
@@ -435,15 +519,13 @@ function ask(resume){
   const g=G(S.round), secs=SECS[S.ans][S.round];
   phase='ask'; sel=null;
   $('playArea').hidden=false; $('unmask').hidden=true; $('chips').hidden=true;
-  renderAscent(); renderTrail();
-  $('gateTxt').innerHTML=`Gate ${S.round+1} of 7${S.mode==='practice'?' <span>· practice</span>':''}`;
-  $('q').textContent=g.q;
-  const tiles = S.ans==='tiles';
-  $('opts').hidden=!tiles; $('typed').hidden=tiles;
-  if(tiles) $('opts').innerHTML=g.tiles.map((w,i)=>`<button class="tile" type="button" data-i="${i}" aria-pressed="false">${esc(w)}</button>`).join('');
+  mood('idle'); setClimb(S.round); renderTrail();
+  say(`${S.round+1} of 7${S.mode==='practice'?' · practice':''}`, g.q);
+  const tl = S.ans==='tiles';
+  $('opts').hidden=!tl; $('typed').hidden=tl;
+  if(tl) $('opts').innerHTML=g.tiles.map((w,i)=>`<button class="tile" type="button" data-i="${i}" style="--i:${i}" aria-pressed="false">${esc(show(S.round,w))}</button>`).join('');
   else {$('ans').value='';$('ans').disabled=false;setTimeout(()=>$('ans').focus(),50)}
-  $('submit').hidden=false; $('submit').disabled=tiles; $('next').hidden=true;
-  $('msg').textContent=''; $('msg').className='';
+  $('submit').hidden=false; $('submit').disabled=true; $('next').hidden=true;
   let elapsed=0;
   if(resume&&S.t) elapsed=Date.now()-S.t; else {S.t=Date.now();save()}
   if(elapsed>=secs*1000) return timeout();
@@ -456,55 +538,54 @@ function select(i){
   tiles().forEach((t,k)=>{t.classList.toggle('on',k===sel);t.setAttribute('aria-pressed',k===sel)});
   $('submit').disabled = sel==null;
 }
-function flipTile(el,cls,label){el.classList.remove('on','fade');el.classList.add('flip');setTimeout(()=>{el.classList.add(cls);el.insertAdjacentHTML('beforeend',`<em>${label}</em>`)},250)}
+function flipTile(el,cls,label){el.style.animationDelay='0s';el.classList.remove('on','fade');el.classList.add('flip');setTimeout(()=>{el.classList.add(cls);el.insertAdjacentHTML('beforeend',`<em>${label}</em>`)},250)}
 function submit(){
   if(phase!=='ask') return;
   let word;
   if(S.ans==='tiles'){ if(sel==null) return; word=G(S.round).tiles[sel]; }
   else {
-    word = matchItem(QS[G(S.round).qid], $('ans').value);
-    if(!word){const el=$('ans');el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');toast($('ans').value.trim()?'Not on the list':'Type an answer');return}
+    word = matchItem(G(S.round).qid, $('ans').value);
+    if(!word){const el=$('ans');el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');toast($('ans').value.trim()?'Not an answer Kasozi knows':'Type an answer');return}
   }
   stopTimer(); phase='reveal';
-  const g=G(S.round), lost=forbids(mark(),word), sp=spiritAns(S.round);
+  const r=S.round, g=G(r), lost=forbids(mark(),word), k=kAns(r);
   S.picks.push(word);
   if(lost){S.status='lost';S.lostBy='pick'} else S.round++;
   if(!lost&&S.round===7) S.status='won';
   S.t=0; save(); if(S.status!=='play') finishStats();
-  $('submit').disabled=true;
-  if(S.ans==='tiles') tiles().forEach((t,k)=>{t.disabled=true;if(k!==sel)t.classList.add('fade')});
+  $('submit').disabled=true; $('clock').hidden=true;
+  if(S.ans==='tiles') tiles().forEach((t,i)=>{t.disabled=true;if(i!==sel)t.classList.add('fade')});
   else $('ans').disabled=true;
-  $('msg').textContent='The spirit reveals its answer'; $('msg').className='wait';
-  sfx.drum();
+  mood('think'); say('','Hmm…'); sfx.drum();
   setTimeout(()=>{
-    $('msg').className=''; $('msg').textContent='';
     if(S.ans==='tiles'){
-      const ts=tiles(), si=g.tiles.indexOf(sp);
-      flipTile(ts[si],'forb','Spirit’s answer');
-      if(sel!==si) setTimeout(()=>flipTile(ts[sel],lost?'forb':'safe',lost?'Forbidden':'Safe'),180);
+      const ts=tiles(), ki=g.tiles.indexOf(k);
+      if(lost) flipTile(ts[sel],'forb','Rejected');
+      else {flipTile(ts[sel],'safe','Safe');setTimeout(()=>flipTile(ts[ki],'forb','Kasozi rejects'),220)}
     } else {
       $('typed').hidden=true; $('chips').hidden=false;
-      $('chips').innerHTML=`<div class="chip ${lost?'forb':'safe'}">${esc(word)}<em>${lost?'Forbidden':'Safe'}</em></div>${word===sp?'':`<div class="chip forb">${esc(sp)}<em>Spirit’s answer</em></div>`}`;
+      $('chips').innerHTML=`<div class="chip ${lost?'forb':'safe'}">${esc(show(r,word))}<em>${lost?'Rejected':'Safe'}</em></div>${lost?'':`<div class="chip forb" style="animation-delay:.2s">${esc(show(r,k))}<em>Kasozi rejects</em></div>`}`;
     }
-    renderAscent();
-    if(lost){sfx.lose();toast('Forbidden');phase='over';setTimeout(()=>showEnd(false),1900)}
-    else {
-      sfx.safe(); renderTrail();
-      if(S.status==='won'){phase='over';toast('You reached the top');setTimeout(()=>showEnd(false),1900)}
-      else {phase='safe';$('submit').hidden=true;$('next').hidden=false;$('next').focus()}
+    if(lost){
+      mood('no'); rocks(); sfx.lose(); setClimb(0,true);
+      say('No.',`I reject ${show(r,word)}.`); phase='over'; setTimeout(()=>showEnd(false),2400);
+    } else {
+      sfx.safe(); setClimb(S.round); renderTrail();
+      if(S.status==='won'){phase='over';mood('beaten won');setTimeout(()=>setClimb(8),700);say('…','Well climbed.');setTimeout(()=>showEnd(false),2600)}
+      else {phase='safe';mood('grump');say(any(['Fine.','Hmph.','Lucky.','Go on, then.']),`But I reject ${show(r,k)}.`);$('submit').hidden=true;$('next').hidden=false;$('next').focus()}
     }
-  },1400);
+  },1300);
 }
 function timeout(){
   if(phase!=='ask') return;
   stopTimer(); phase='over';
-  const g=G(S.round), sp=spiritAns(S.round);
+  const r=S.round, g=G(r), k=kAns(r);
   S.picks.push(null); S.status='lost'; S.lostBy='time'; S.t=0; save(); finishStats();
-  $('submit').disabled=true;
-  if(S.ans==='tiles'){tiles().forEach(t=>{t.disabled=true;t.classList.add('fade')});flipTile(tiles()[g.tiles.indexOf(sp)],'forb','Spirit’s answer')}
-  else {$('ans').disabled=true;$('typed').hidden=true;$('chips').hidden=false;$('chips').innerHTML=`<div class="chip forb">${esc(sp)}<em>Spirit’s answer</em></div>`}
-  toast('Out of time'); sfx.lose(); renderAscent();
-  setTimeout(()=>showEnd(false),1900);
+  $('submit').disabled=true; $('clock').hidden=true;
+  if(S.ans==='tiles'){tiles().forEach(t=>{t.disabled=true;t.classList.add('fade')});flipTile(tiles()[g.tiles.indexOf(k)],'forb','Kasozi rejects')}
+  else {$('ans').disabled=true;$('typed').hidden=true;$('chips').hidden=false;$('chips').innerHTML=`<div class="chip forb">${esc(show(r,k))}<em>Kasozi rejects</em></div>`}
+  mood('smug'); sfx.lose(); setClimb(0,true); say('Too slow.',`I reject ${show(r,k)}.`);
+  setTimeout(()=>showEnd(false),2400);
 }
 function finishStats(){
   if(S.mode!=='daily') return;
@@ -514,41 +595,57 @@ function finishStats(){
   store.set(SKEY,st);
 }
 
-/* ---------- Naming the mark ---------- */
-function candidates(){ // the true mark plus five that also fit every spirit answer, where possible
-  const r=rng(hash(S.seed+'|names')), pos=S.picks.map((p,i)=>spiritAns(i)), neg=S.picks.filter((p,i)=>p&&(i<S.round));
-  const fitPos=MARKS.filter(m=>m.id!==S.climb.mark&&pos.every(w=>forbids(m,w)));
-  const caught=shuffle(fitPos.filter(m=>neg.some(w=>forbids(m,w))),r), rest=shuffle(MARKS.filter(m=>m.id!==S.climb.mark),r);
-  const pick=[...caught,...rest].filter((m,i,a)=>a.indexOf(m)===i).slice(0,5);
-  return shuffle([mark(),...pick],r);
+/* ---------- Guessing the secret ---------- */
+const evidence = () => { // words the player has seen rejected, and words that passed
+  const pos=S.picks.map((p,i)=>kAns(i)), neg=S.picks.filter((p,i)=>p&&i<S.round);
+  if(S.lostBy==='pick') pos[pos.length-1]=S.picks.at(-1);
+  return {pos,neg};
+};
+function candidates(){ // the true secret plus five others that fit what Kasozi rejected, where possible
+  const r=rng(hash(S.seed+'|names')), {pos,neg}=evidence(), me=S.climb.mark;
+  const fit=MARKS.filter(m=>m.id!==me&&pos.every(w=>forbids(m,w)));
+  const caught=shuffle(fit.filter(m=>neg.some(w=>forbids(m,w))),r), rest=shuffle(MARKS.filter(m=>m.id!==me),r);
+  return shuffle([mark(),...[...caught,...rest].filter((m,i,a)=>a.indexOf(m)===i).slice(0,5)],r);
+}
+function hl(word, text){ // highlight the letters that give the secret away
+  const hit=new Set(hitOf(mark(),word)||[]); let n=-1, out='', open=false;
+  for(const ch of text){const isL=/[a-z]/i.test(ch); if(isL) n++; const on=isL&&hit.has(n);
+    if(on&&!open){out+='<mark>';open=true} if(!on&&open&&isL){out+='</mark>';open=false} out+=esc(ch)}
+  return out+(open?'</mark>':'');
 }
 function showEnd(fromSplash){
   stopTimer(); phase='over';
-  renderAscent(); renderTrail();
+  const won=S.status==='won';
+  setClimb(won?8:0); renderTrail(); $('clock').hidden=true;
   $('playArea').hidden=true; $('unmask').hidden=false;
-  const lead = S.status==='won' ? 'You reached the top.' : S.lostBy==='time' ? `Time ran out at gate ${S.round+1}.` : `The spirit stopped you at gate ${S.round+1}.`;
+  const where = won ? 'You reached the top' : S.lostBy==='time' ? `Out of time on question ${S.round+1}` : `Rejected on question ${S.round+1}`;
   if(S.named==null){
-    if(S.nm==='choose') $('unmask').innerHTML=`<h2>${lead} What was the spirit’s mark?</h2><p>One guess. Every answer it forbids…</p>
-      <div class="spl">${candidates().map(m=>`<button class="sp" type="button" data-k="${esc(m.id)}"><strong>${esc(cap(m.d))}</strong></button>`).join('')}</div>`;
-    else $('unmask').innerHTML=`<h2>${lead} Now prove you know the mark.</h2><p>Write any two words the spirit would forbid and two it would let through. Get all four right to name it.</p>
-      <form class="prove" id="prove" autocomplete="off"><label>Forbidden</label><input id="p0" spellcheck="false"><input id="p1" spellcheck="false"><label>Allowed</label><input id="p2" spellcheck="false"><input id="p3" spellcheck="false"></form>
+    mood(won?'beaten won':'smug'); say(where,'So. What’s my secret?');
+    if(S.nm==='choose') $('unmask').innerHTML=`<p class="cap">One guess. Kasozi rejects any answer that…</p>
+      <div class="spl">${candidates().map((m,i)=>`<button class="sp" type="button" style="--i:${i}" data-k="${esc(m.id)}">…${esc(m.d)}</button>`).join('')}</div>`;
+    else $('unmask').innerHTML=`<p>Prove it. Write two words I would reject and two I would let pass.</p>
+      <form class="prove" id="prove" autocomplete="off"><label>Rejected</label><input id="p0" spellcheck="false"><input id="p1" spellcheck="false"><label>Allowed</label><input id="p2" spellcheck="false"><input id="p3" spellcheck="false"></form>
       <div class="actions"><button class="pill solid" id="proveBtn" type="button">Check</button></div>`;
   } else {
-    $('unmask').innerHTML=`<h2>${lead}</h2><p>${S.named?'You named the mark.':'The mark got away.'} Every answer the spirit forbade:</p><p class="mark">${esc(cap(mark().d))}.</p>
+    mood(S.named?'beaten'+(won?' won':''):'smug'); say(where, S.named?'You found me out.':'My secret stays mine.');
+    const {pos}=evidence();
+    $('unmask').innerHTML=`<p class="cap">Kasozi’s secret</p><p class="secret" style="color:inherit">It rejects any answer that ${esc(mark().d)}.</p>
+      <div class="proof">${pos.map((w,i)=>`<div style="--i:${i}">${hl(w,show(i,w))}</div>`).join('')}</div>
       <div class="actions"><button class="pill solid" id="openRes" type="button">${S.mode==='daily'?'See stats':'Play again'}</button></div>`;
-    if(fromSplash===true || S.justNamed) {S.justNamed=false; openModal(resultsHTML());}
+    $('trail').hidden=true;
+    if(fromSplash===true) openModal(resultsHTML());
   }
 }
 function settleName(ok){
-  S.named=ok; S.justNamed=true; save();
+  S.named=ok; save();
   if(S.mode==='daily'&&ok){const st=getStats();st.named++;store.set(SKEY,st)}
-  ok?sfx.safe():sfx.lose(); toast(ok?'Mark named':'Not quite');
+  ok?sfx.safe():sfx.lose();
 }
 function guess(id){ if(S.named!=null) return; S.guess=id; settleName(id===S.climb.mark); showEnd(false); }
 function prove(){
   if(S.named!=null) return;
   const ws=[0,1,2,3].map(i=>norm($('p'+i).value));
-  if(ws.some(w=>w.replace(/ /g,'').length<2)) return toast('Fill in all four words');
+  if(ws.some(w=>letters(w).length<2)) return toast('Fill in all four words');
   if(new Set(ws).size<4) return toast('Use four different words');
   const res=ws.map((w,i)=>forbids(mark(),w)===(i<2));
   res.forEach((ok,i)=>{const el=$('p'+i);el.classList.add(ok?'ok':'no');el.disabled=true});
@@ -559,46 +656,42 @@ function prove(){
 /* ---------- Modals ---------- */
 function shareText(){
   const row=[0,1,2,3,4,5,6].map(i=>i<S.round?'🟩':(i===S.round&&S.status==='lost')?'🟥':'⬜').join('');
-  return `Kasozi No. ${NO}\n${row}\n${S.status==='won'?'Reached the top':'Stopped at gate '+(S.round+1)}${S.named!=null?(S.named?' · named the mark':' · the mark got away'):''}`;
+  return `Kasozi No. ${NO}\n${row}\n${S.status==='won'?'Reached the top':'Rejected on question '+(S.round+1)}${S.named!=null?(S.named?' · found the secret':' · secret unsolved'):''}`;
 }
 function statsBlock(){
   const st=getStats(), mx=Math.max(1,...st.dist), mine=S&&S.mode==='daily'&&S.status!=='play'?(S.status==='won'?7:S.round):-1;
-  return `<h3>Statistics</h3><div class="stats">
+  return `<div class="stats">
     <div><b>${st.played}</b><span>Played</span></div><div><b>${st.played?Math.round(st.summits/st.played*100):0}</b><span>Win %</span></div>
-    <div><b>${st.streak}</b><span>Current streak</span></div><div><b>${st.maxStreak}</b><span>Max streak</span></div><div><b>${st.named}</b><span>Marks named</span></div></div>
-    <h3>Gates cleared</h3><div class="dist">${st.dist.map((n,k)=>`<div><span>${k}</span><i class="${k===mine?'me':''}" style="width:${Math.max(7,n/mx*100)}%">${n}</i></div>`).join('')}</div>`;
+    <div><b>${st.streak}</b><span>Current streak</span></div><div><b>${st.maxStreak}</b><span>Max streak</span></div><div><b>${st.named}</b><span>Secrets found</span></div></div>
+    <h3>Questions cleared</h3><div class="dist">${st.dist.map((n,k)=>`<div><span>${k}</span><i class="${k===mine?'me':''}" style="width:${Math.max(7,n/mx*100)}%">${n}</i></div>`).join('')}</div>`;
 }
 function resultsHTML(){
   const won=S.status==='won';
-  if(S.mode==='practice') return `<h2 id="mTitle">${won?'Top reached':'Climb over'}</h2><p class="sub">The mark: every answer that ${esc(mark().d)}.</p><div class="res"><button class="pill solid" id="again" type="button">Play again</button></div>`;
-  return `<h2 id="mTitle">${won?'You reached the top':'Good climb'}</h2>
-    <p class="sub">${won?'All seven gates cleared.':`You cleared ${S.round} of 7 gates.`}${S.named!=null?(S.named?' You named the mark.':' The mark got away.'):''}</p>
+  if(S.mode==='practice') return `<h2 id="mTitle">${won?'Top reached':'Climb over'}</h2><div class="res"><button class="pill solid" id="again" type="button">Play again</button></div>`;
+  return `<h2 id="mTitle">${won?'You beat Kasozi':'Kasozi wins today'}</h2>
     ${statsBlock()}
     <div class="res"><button class="pill solid" id="share" type="button">Share</button><button class="pill" id="again" type="button">Practice</button></div>
     <div class="cd">Next Kasozi<b class="cdv"></b></div>`;
 }
 function helpHTML(){
-  return `<h2 id="mTitle">How to play</h2><p class="sub">Climb seven gates without giving an answer the spirit forbids.</p>
-    <ul><li>Each day the spirit has a secret mark, something about the word itself: a letter, a length, how it starts or ends, or a mix of two. It forbids every answer that bears it.</li>
-    <li>Each gate asks a question. Give an answer without the mark.</li>
-    <li>After each gate the spirit shows you one answer it forbade. Use them to work out the mark.</li>
-    <li>The climb gets steeper: at gate 1 about a quarter of answers are forbidden, by gate 7 most are.</li>
-    <li>Answer before the flower drops all 8 petals. One forbidden answer ends the climb.</li>
-    <li>At the end, name the mark.</li></ul>
-    <h3>Example</h3><p class="small">The mark is “contains the letter N”. Name a fruit:</p>
-    <div class="ex"><span class="forb">Banana</span><span class="forb">Lemon</span><span class="safe">Apple</span><span class="safe">Kiwi</span></div>
-    <p class="small">A new mountain and a new mark every day at midnight.</p>`;
+  return `<h2 id="mTitle">How to play</h2>
+    <ol class="how"><li>Kasozi has a secret pattern. It rejects every answer that fits it.</li>
+    <li>Answer 7 questions without being rejected.</li>
+    <li>Each time, Kasozi shows you one answer it rejects. Work out the pattern.</li></ol>
+    <p class="small">If the secret were “hides an animal”:</p>
+    <div class="ex"><span class="forb" style="--i:0">GR<u>APE</u></span><span class="forb" style="--i:1">PL<u>ANT</u>AIN</span><span class="safe" style="--i:2">MANGO</span></div>
+    <p class="small">A new secret every day at midnight.</p>`;
 }
 function settingsHTML(){
   const live = S&&S.mode==='daily'&&S.status==='play';
-  return `<h2 id="mTitle">Settings</h2><p class="sub">Experiments. Try both and see which climb you prefer.</p>
+  return `<h2 id="mTitle">Settings</h2>
     <h3>How you answer</h3><div class="seg"><button type="button" data-p="answer:tiles" aria-pressed="${prefs.answer==='tiles'}">Tap tiles</button><button type="button" data-p="answer:type" aria-pressed="${prefs.answer==='type'}">Type your own</button></div>
-    <h3>How you name the mark</h3><div class="seg"><button type="button" data-p="name:choose" aria-pressed="${prefs.name==='choose'}">Choose from a list</button><button type="button" data-p="name:type" aria-pressed="${prefs.name==='type'}">Prove it in words</button></div>
-    ${live?'<p class="small">Changes apply from your next climb.</p>':''}`;
+    <h3>How you guess the secret</h3><div class="seg"><button type="button" data-p="name:choose" aria-pressed="${prefs.name==='choose'}">Choose from a list</button><button type="button" data-p="name:type" aria-pressed="${prefs.name==='type'}">Prove it in words</button></div>
+    ${live?'<p class="small" style="margin-top:10px">Changes apply from your next climb.</p>':''}`;
 }
 function openStats(){
   if(S&&S.mode==='daily'&&S.status!=='play'&&S.named!=null) return openModal(resultsHTML());
-  openModal(`<h2 id="mTitle">Your climbs</h2>${statsBlock()}<div class="cd">Next Kasozi<b class="cdv"></b></div>`);
+  openModal(`<h2 id="mTitle">Statistics</h2>${statsBlock()}<div class="cd">Next Kasozi<b class="cdv"></b></div>`);
 }
 function tickCountdown(){
   const now=new Date(),next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1),s=Math.max(0,Math.floor((next-now)/1000));
@@ -613,7 +706,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button'); if(!t) return;
   if(t.classList.contains('tile')) return select(+t.dataset.i);
   if(t.classList.contains('sp')) return guess(t.dataset.k);
-  if(t.dataset.p){const [k,v]=t.dataset.p.split(':');prefs[k]=v;store.set(PKEY,prefs);t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));if(S&&S.mode==='practice'&&S.status!=='play'){S.ans=prefs.answer;S.nm=prefs.name}return}
+  if(t.dataset.p){const [k,v]=t.dataset.p.split(':');prefs[k]=v;store.set(PKEY,prefs);t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
   switch(t.id){
     case 'sPlay': case 'sView': tone(1,.01,'sine',.0001); return beginDaily();
     case 'sHelp': case 'helpBtn': return openModal(helpHTML());
@@ -625,7 +718,7 @@ document.addEventListener('click',e=>{
     case 'setBtn': return openModal(settingsHTML());
     case 'proveBtn': return prove();
     case 'openRes': return S.mode==='daily'?openModal(resultsHTML()):beginPractice();
-    case 'toSplash': if(phase==='ask'||phase==='reveal'){toast('Finish this gate first');return} return renderSplash();
+    case 'toSplash': if(phase==='ask'||phase==='reveal'){toast('Finish this question first');return} return renderSplash();
     case 'share': try{navigator.clipboard.writeText(shareText()).then(()=>toast('Copied results to clipboard'),()=>toast('Copy failed'))}catch(err){toast('Copy failed')} return;
   }
 });

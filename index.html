@@ -5,41 +5,64 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kasozi</title>
 <meta name="description" content="Seven questions. One hidden pattern. A new game every day.">
-<meta name="claude:search" content="Kasozi is a daily trivia and wordplay game. Each day has one hidden spelling pattern, such as having a double letter. You answer seven list questions on geography, history, film, music, sport and more by typing any correct answer, and you lose if your answer has the pattern. After each question you see one answer that has the pattern, and at the end you guess what it was. Clean flat look with an animated mountain character, letter tiles, a petal timer and a stats panel.">
+<meta name="claude:search" content="Kasozi is a daily trivia game. Each day has one hidden pattern, either a fact about the answers, such as being landlocked or being a primary colour, or a spelling rule. You answer seven list questions on geography, film, TV, music, sport and more by typing any correct answer, and you lose if your answer has the pattern. After each question you see one answer that has the pattern, and at the end you guess what it was. A dusk mountain scene with an animated mountain character, chunky cards and buttons, a petal timer and a stats panel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#121213);--ink:light-dark(#121212,#f1f0ec);--muted:light-dark(#66655f,#a4a39c);--line:light-dark(#dcdbd4,#3a3a3c);
---tile:light-dark(#efede6,#2c2c2e);--sel:light-dark(#5a594e,#d9d7cc);--selink:light-dark(#ffffff,#121212);
---safe:light-dark(#3b7a57,#4e9a6f);--bad:light-dark(#c4502f,#e0663f);--splash:light-dark(#c3d9b8,#26352a);
---mtn:light-dark(#1f4a35,#2f6a4d);--mtn2:light-dark(#163826,#24543c);--sun:#f2b33d;--hl:light-dark(#ffe08a,#8a6a12);
---pill:light-dark(#121212,#f1f0ec);--pillink:light-dark(#ffffff,#121213);
---serif:'Newsreader',Georgia,'Times New Roman',serif;--sans:'Public Sans','Helvetica Neue',Arial,sans-serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* One visual world: a mountain at dusk. Sky scene on top, chunky paper cards
+   with an ink outline and a hard drop edge sitting on dark ground below. */
+:root{color-scheme:dark;
+--sky-top:#0e2137;--sky-mid:#21475c;--sky-low:#c9775a;--sky-glow:#f6b468;
+--ridge-far:#27535a;--ridge-near:#18393f;--ground:#0f272e;
+--paper:#fff4df;--ink:#13283a;--ink-deep:#081620;--muted:#5b6a73;--on-dark:#eaf1ee;--dim:#9fb6ba;
+--gold:#ffc247;--pink:#f47fa0;--safe:#25ab68;--bad:#ee5a3f;--bad-soft:#ffe1d8;
+--mtn:#2f8f6b;--mtn2:#1e6b52;
+--display:'Baloo 2',ui-rounded,'SF Pro Rounded','Arial Rounded MT Bold','Trebuchet MS',sans-serif;
+--body:'Nunito',ui-rounded,'SF Pro Rounded','Segoe UI',system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{background:var(--ground);color:var(--on-dark);font:600 16px/1.5 var(--body);overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
-button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 [hidden]{display:none!important}
-h1,h2,h3{margin:0}
-.pill{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:150px;padding:0 24px;border-radius:999px;font-weight:600;font-size:16px;border:1px solid var(--pill);transition:transform .12s}
-.pill:active:not(:disabled){transform:scale(.96)}
-.pill.solid{background:var(--pill);color:var(--pillink)}
-.pill:disabled{opacity:.35;cursor:default}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{text-wrap:balance}
+
+/* chunky buttons: an ink outline and a hard edge that squashes when pressed */
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:52px;min-width:150px;padding:0 26px;border-radius:999px;font:800 19px/1 var(--display);color:var(--ink);background:var(--paper);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink-deep);transition:transform .08s,box-shadow .08s,filter .15s}
+.pill.solid{background:var(--gold)}
+.pill:hover:not(:disabled){filter:brightness(1.05)}
+.pill:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--ink-deep)}
+.pill:disabled{opacity:.45;cursor:default}
+
+/* the scene */
+.scene{position:absolute;left:0;right:0;top:0;overflow:hidden;pointer-events:none;background:linear-gradient(var(--sky-top) 0,var(--sky-mid) 46%,var(--sky-low) 82%,var(--sky-glow) 100%)}
+.scene::before{content:'';position:absolute;inset:0 0 40% 0;opacity:.9;animation:twinkle 4s ease-in-out infinite alternate;background:
+ radial-gradient(1.6px 1.6px at 8% 22%,#fff 99%,transparent),radial-gradient(1.2px 1.2px at 19% 58%,#fff 99%,transparent),radial-gradient(1.8px 1.8px at 31% 14%,#fff 99%,transparent),
+ radial-gradient(1.2px 1.2px at 44% 40%,#fff 99%,transparent),radial-gradient(1.6px 1.6px at 63% 18%,#fff 99%,transparent),radial-gradient(1.2px 1.2px at 72% 52%,#fff 99%,transparent),
+ radial-gradient(1.8px 1.8px at 86% 26%,#fff 99%,transparent),radial-gradient(1.2px 1.2px at 94% 62%,#fff 99%,transparent),radial-gradient(1.4px 1.4px at 54% 8%,#fff 99%,transparent)}
+@keyframes twinkle{to{opacity:.45}}
+.scene .ridges{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:46%;display:block}
+.scene .far{fill:var(--ridge-far)}.scene .near{fill:var(--ridge-near)}.scene .floor{fill:var(--ground)}
+.drift{position:absolute;width:12px;height:16px;border-radius:85% 0 85% 0;background:var(--pink);opacity:.85;top:-20px;animation:fall linear infinite}
+.drift:nth-child(odd){background:#f9b5c6;width:9px;height:12px}
+@keyframes fall{to{transform:translate(var(--sx),105vh) rotate(540deg)}}
 
 /* Kasozi, the mountain */
 .kz{overflow:visible;display:block}
-.kz .body{fill:var(--mtn)}.kz .shade{fill:var(--mtn2)}.kz .snow{fill:#fff;stroke:var(--mtn2);stroke-width:2.5;stroke-linejoin:round}
-.kz .eye{fill:#fff}.kz .pupil{fill:#121212;transition:transform .35s}
+.kz .body{fill:var(--mtn);stroke:var(--ink);stroke-width:3.5;stroke-linejoin:round}
+.kz .shade{fill:var(--mtn2)}
+.kz .snow{fill:#fff;stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.kz .eye{fill:#fff;stroke:var(--ink);stroke-width:2.5}.kz .pupil{fill:var(--ink);transition:transform .35s}
+.kz .cheek{fill:var(--pink);opacity:.55}
 .kz .lid{fill:var(--mtn);transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:blink 5s infinite}
 .kz .lid.r{animation-delay:.04s}
 @keyframes blink{0%,94%,100%{transform:scaleY(0)}96%,98%{transform:scaleY(1)}}
-.kz .brow{stroke:#0f2a1d;stroke-width:5;stroke-linecap:round;fill:none;transform-box:fill-box;transform-origin:50% 50%;transition:transform .3s}
-.kz .mouth{stroke:#0f2a1d;stroke-width:4;stroke-linecap:round;fill:none}
-.kz .face{transition:transform .4s}
+.kz .brow{stroke:var(--ink);stroke-width:5.5;stroke-linecap:round;fill:none;transform-box:fill-box;transform-origin:50% 50%;transition:transform .3s}
+.kz .mouth{stroke:var(--ink);stroke-width:4.5;stroke-linecap:round;fill:none}
+.kz .whole{animation:breathe 4.5s ease-in-out infinite;transform-origin:50% 100%;transform-box:fill-box}
+@keyframes breathe{50%{transform:scaleY(1.018)}}
 .kz.think .lid{animation:none;transform:scaleY(1)}
 .kz.think .whole{animation:rumble .18s linear infinite}
 .kz.no .whole{animation:shake .45s}
@@ -51,173 +74,187 @@ h1,h2,h3{margin:0}
 .kz.beaten .brow.l{transform:rotate(-16deg)}.kz.beaten .brow.r{transform:rotate(16deg)}
 @keyframes rumble{0%{transform:translate(0,0)}25%{transform:translate(-1.5px,.8px)}50%{transform:translate(1.2px,-.6px)}75%{transform:translate(-.8px,-.8px)}100%{transform:translate(0,0)}}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
-.kz .step{fill:var(--bg);stroke:var(--mtn);stroke-width:3;transition:fill .4s}
-.kz .step.done{fill:var(--sun);stroke:#121212}
+.kz .step{fill:var(--paper);stroke:var(--ink);stroke-width:2.5;transition:fill .4s}
+.kz .step.done{fill:var(--gold)}
 .kz .climber{transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
 .kz .climber.fall{transition:transform 1.1s cubic-bezier(.5,0,.9,.5)}
-.kz .sunb{fill:var(--sun);transition:transform 1.6s cubic-bezier(.2,.8,.3,1);transform:translateY(70px)}
-.kz.won .sunb{transform:translateY(0)}
-.rock{fill:#8a8478;animation:tumble 1.1s cubic-bezier(.4,0,.9,.6) forwards}
+.kz .sunb{fill:var(--gold);transition:transform 1.6s cubic-bezier(.2,.8,.3,1);transform:translateY(64px)}
+.kz .halo{fill:var(--gold);opacity:.22;transition:transform 1.6s cubic-bezier(.2,.8,.3,1);transform:translateY(64px)}
+.kz.won .sunb,.kz.won .halo{transform:translateY(0)}
+.rock{fill:#9a968a;stroke:var(--ink);stroke-width:1.5;animation:tumble 1.1s cubic-bezier(.4,0,.9,.6) forwards}
 @keyframes tumble{to{transform:translate(var(--dx),150px) rotate(300deg);opacity:0}}
 
 /* splash */
-#splash{min-height:100%;background:var(--splash);display:grid;place-items:center;padding:40px 20px;text-align:center}
-#splash .in{display:grid;justify-items:center;gap:12px;max-width:420px}
-#splash .kz{width:200px;height:auto;--bg:var(--splash)}
-#splash h1{font:700 clamp(40px,8vw,52px)/1 var(--serif);letter-spacing:-.01em;margin-top:4px}
-#splash p.tag{font:500 clamp(22px,4.4vw,28px)/1.25 var(--serif);margin:0 0 10px}
-#splash .btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
-#splash .btns .pill{border-color:var(--ink)}
-#splash .btns .pill.solid{background:var(--ink);color:var(--splash)}
-#splash .date{margin-top:14px;font-size:15px;line-height:1.4}
-#splash .date b{display:block;font-weight:700}
-#splash .streak{font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--ink)}
+#splash{position:relative;min-height:100%;display:grid;place-items:center;padding:40px 20px;text-align:center;overflow:hidden}
+#splash .scene{bottom:0}
+#splash .in{position:relative;display:grid;justify-items:center;gap:10px;max-width:440px}
+#splash .kz{width:min(250px,64vw);height:auto}
+#splash h1{font:800 clamp(56px,15vw,76px)/.95 var(--display);color:var(--paper);text-shadow:0 5px 0 var(--ink-deep);letter-spacing:.01em;margin-top:2px}
+#splash p.tag{font:700 clamp(18px,4.6vw,21px)/1.3 var(--body);color:var(--on-dark);margin:0 0 14px;text-shadow:0 2px 0 rgba(8,22,32,.5)}
+#splash .btns{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+#splash .btns .pill.solid{min-width:190px;min-height:60px;font-size:24px}
+#splash .date{margin-top:18px;font-size:14px;line-height:1.35;color:var(--on-dark);background:rgba(8,22,32,.45);padding:8px 16px;border-radius:14px}
+#splash .date b{display:block;font-weight:800}
+#splash .streak{font:800 14px/1 var(--body);color:var(--ink);background:var(--gold);padding:8px 14px;border-radius:999px;border:2.5px solid var(--ink)}
 
 /* game */
-#game{min-height:100%;display:flex;flex-direction:column}
-.bar{display:flex;align-items:center;gap:6px;height:56px;padding:0 max(12px,calc(50% - 280px));border-bottom:1px solid var(--line)}
-.bar .name{font:700 24px/1 var(--serif);flex:1;text-align:left}
-.icon{width:44px;height:44px;display:grid;place-items:center;border-radius:6px}
-.icon{transition:transform .12s,background .15s}.icon:hover{background:var(--tile)}.icon:active{transform:scale(.9)}
-.icon svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#game{position:relative;min-height:100%;display:flex;flex-direction:column}
+#game .scene{height:330px}
+.bar{position:relative;display:flex;align-items:center;gap:8px;height:60px;padding:0 max(14px,calc(50% - 280px))}
+.bar .name{font:800 30px/1 var(--display);color:var(--paper);text-shadow:0 3px 0 var(--ink-deep);flex:1;text-align:left}
+.icon{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:rgba(8,22,32,.4);transition:transform .1s,background .15s}
+.icon:hover{background:rgba(8,22,32,.65)}.icon:active{transform:scale(.9)}
+.icon svg{width:21px;height:21px;fill:none;stroke:var(--paper);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #muteBtn .off,#muteBtn[aria-pressed=false] .on{display:none}#muteBtn[aria-pressed=false] .off{display:inline}
-main{width:100%;max-width:560px;margin:0 auto;padding:10px 16px 48px}
+main{position:relative;width:100%;max-width:560px;margin:0 auto;padding:0 16px 56px}
 .stage{display:grid;justify-items:center}
 #kzGame{width:100%;display:grid;justify-items:center}
-.stage .kz{width:min(300px,74%);height:auto}
-.bubble{position:relative;width:100%;margin-top:14px;padding:16px 18px;border:2px solid var(--ink);border-radius:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
-.bubble::before{content:'';position:absolute;left:50%;top:-11px;width:18px;height:18px;margin-left:-9px;background:var(--bg);border-left:2px solid var(--ink);border-top:2px solid var(--ink);transform:rotate(45deg)}
-.bubble.pop{animation:pop .28s cubic-bezier(.3,1.6,.5,1)}
+.stage .kz{width:min(280px,66%);height:auto}
+.bubble{position:relative;width:100%;margin-top:16px;padding:16px 18px 18px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink-deep);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.bubble::before{content:'';position:absolute;left:50%;top:-12px;width:20px;height:20px;margin-left:-10px;background:var(--paper);border-left:3px solid var(--ink);border-top:3px solid var(--ink);border-top-left-radius:5px;transform:rotate(45deg)}
+.bubble.pop{animation:pop .3s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.93);opacity:.5}}
+#q{font:800 clamp(23px,5.6vw,29px)/1.12 var(--display)}
+#q small{display:table;font:800 11px/1 var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--paper);background:var(--ink);padding:5px 10px 4px;border-radius:999px;margin-bottom:9px}
+.clock{display:grid;justify-items:center;gap:0;font:800 15px/1 var(--display);font-variant-numeric:tabular-nums}
+.clock.low{color:var(--bad)}
 .clock.low #lotus{animation:pulse .5s ease-in-out infinite alternate}
 @keyframes pulse{to{transform:scale(1.12)}}
-@keyframes pop{from{transform:scale(.94);opacity:.4}}
-#q{font:700 clamp(22px,4.8vw,28px)/1.18 var(--serif)}
-#q small{display:block;font:600 13px/1.2 var(--sans);color:var(--muted);margin-bottom:5px}
-.clock{display:grid;justify-items:center;gap:2px;font-variant-numeric:tabular-nums;font-weight:700;font-size:13px}
-.clock.low{color:var(--bad)}
-#lotus{width:42px;height:42px;overflow:visible}
-.pt{fill:#e98aa5;transform-box:fill-box;transform-origin:50% 100%}
+#lotus{width:54px;height:54px;overflow:visible}
+.pt{fill:var(--pink);stroke:var(--ink);stroke-width:2.5;transform-box:fill-box;transform-origin:50% 100%}
 .pt.gone{animation:drop 1s ease-in forwards}
 @keyframes drop{to{transform:translateY(26px) rotate(40deg);opacity:0}}
-#typed{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:8px}
-#typed input,.guessf input{width:100%;height:56px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:700 20px/1 var(--sans);padding:0 16px;text-transform:uppercase;letter-spacing:.03em;transition:border-color .15s,box-shadow .15s}
-#typed input::placeholder{font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted)}
-#typed input:focus,.guessf input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px light-dark(rgba(18,18,18,.08),rgba(241,240,236,.14))}
-#typed input.shake{animation:shake .35s;border-color:var(--bad)}
-.go{height:56px;border-radius:10px;background:var(--pill);display:grid;place-items:center;transition:transform .12s,opacity .15s}
-.go svg{width:24px;height:24px;fill:none;stroke:var(--pillink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
-.go:disabled{opacity:.25;cursor:default}
-.go:not(:disabled):hover svg{transform:translateX(2px)}
-.go:not(:disabled):active{transform:scale(.92)}
-.hint{min-height:44px;margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px;font-size:14px;color:var(--muted);text-align:center}
-.hint span{font-weight:600}
-.sg{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--ink);font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.02em;color:var(--ink);animation:rise .25s both;animation-delay:calc(var(--i)*60ms);transition:transform .12s,background .15s,color .15s}
-.sg:hover{background:var(--ink);color:var(--bg)}
-.sg:active{transform:scale(.95)}
+
+#typed{margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:10px}
+#typed input,.guessf input{width:100%;height:60px;border:3px solid var(--ink);border-radius:18px;background:var(--paper);color:var(--ink);font:800 22px/1 var(--display);padding:2px 18px 0;text-transform:uppercase;letter-spacing:.02em;box-shadow:inset 0 4px 0 rgba(19,40,58,.12),0 5px 0 var(--ink-deep)}
+#typed input::placeholder,.guessf input::placeholder{font:700 18px/1 var(--body);letter-spacing:0;text-transform:none;color:#8d989c}
+#typed input.shake{animation:shake .35s;background:var(--bad-soft)}
+.go{height:60px;border-radius:18px;background:var(--gold);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink-deep);display:grid;place-items:center;transition:transform .08s,box-shadow .08s,filter .15s}
+.go svg{width:28px;height:28px;fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.go:disabled{filter:saturate(.25) brightness(.8);cursor:default}
+.go:not(:disabled):active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink-deep)}
+.hint{min-height:48px;margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 8px;font-size:15px;font-weight:700;color:var(--dim);text-align:center}
+.sg{min-height:42px;padding:2px 16px 0;border-radius:999px;background:var(--paper);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink-deep);font:800 16px/1 var(--display);text-transform:uppercase;color:var(--ink);animation:rise .25s both;animation-delay:calc(var(--i)*60ms);transition:transform .08s,box-shadow .08s}
+.sg:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink-deep)}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
-/* answers as letter tiles */
-.rows{display:grid;gap:18px;margin-top:18px}
-.rl{display:flex;justify-content:center;align-items:baseline;gap:8px;font:700 12px/1 var(--sans);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 8px;min-height:12px}
-.rl b{font-weight:800;animation:rise .25s both}
-.row.ok .rl b{color:var(--safe)}.row.bad .rl b,.row.ex .rl{color:var(--bad)}
+
+/* an answer on a plaque */
+.rows{display:grid;gap:20px;margin-top:20px}
+.rl{font:800 12px/1 var(--body);text-transform:uppercase;letter-spacing:.09em;color:var(--dim);text-align:center;margin:0 0 9px}
+.plq{position:relative;display:block;width:fit-content;max-width:100%;margin:0 auto;padding:14px 24px 11px;border-radius:18px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:0 6px 0 var(--ink-deep);font:800 clamp(22px,6.4vw,32px)/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em;text-align:center;overflow-wrap:anywhere;animation:land .38s cubic-bezier(.2,1.5,.4,1) both;transition:background .2s,color .2s}
+@keyframes land{from{opacity:0;transform:translateY(-22px) rotate(-3deg) scale(.9)}}
+.plq .stamp{position:absolute;right:-14px;top:-14px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--ink);background:var(--paper);animation:stamp .32s cubic-bezier(.2,1.6,.4,1) both}
+.plq .stamp svg{width:20px;height:20px;fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+@keyframes stamp{from{opacity:0;transform:scale(2.4) rotate(-30deg)}}
+.row.ok .plq{background:var(--safe);color:#fff;animation:cheer .5s cubic-bezier(.3,1.6,.5,1)}
+.row.ok .stamp svg{stroke:var(--safe)}
+@keyframes cheer{30%{transform:translateY(-10px) rotate(1.5deg)}60%{transform:translateY(2px)}}
+.row.bad .plq{background:var(--bad);color:#fff;animation:shake .45s;transform:rotate(-2deg)}
+.row.bad .stamp svg{stroke:var(--bad)}
 .row.ex{animation:rise .35s both}
-.word{display:flex;flex-wrap:wrap;justify-content:center;gap:6px calc(var(--s)*.5)}
-.wd{display:flex;gap:3px;align-items:center}
-.wd i{display:grid;place-items:center;flex:none;width:var(--s);height:calc(var(--s)*1.14);border-radius:calc(var(--s)*.17);background:var(--tile);color:var(--ink);font:800 calc(var(--s)*.52)/1 var(--sans);text-transform:uppercase;animation:drop .34s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(var(--i)*30ms);transition:background .16s,color .16s,transform .3s}
-.wd b{font:800 calc(var(--s)*.5)/1 var(--sans);color:var(--muted)}
-@keyframes drop{from{opacity:0;transform:translateY(-16px) scale(.8)}}
-.row.ok .wd i{background:var(--safe);color:#fff;animation:hop .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i)*36ms);transition-delay:calc(var(--i)*36ms + 90ms)}
-@keyframes hop{35%{transform:translateY(-10px)}}
-.row.bad .word{animation:shake .45s}
-.row.bad .wd i{background:var(--bad);color:#fff;animation:none;transition-delay:calc(var(--i)*14ms)}
-.row.bad .wd i:nth-child(odd){transform:rotate(-4deg) translateY(2px)}
-.row.bad .wd i:nth-child(3n){transform:rotate(3deg) translateY(-1px)}
-.row.ex .wd i{background:transparent;color:var(--bad);box-shadow:inset 0 0 0 2px var(--bad)}
-.msg{text-align:center;font-size:15px;font-weight:600;margin:14px 0 0;animation:rise .3s .25s both}
-.actions{display:flex;justify-content:center;gap:10px;margin:18px 0 6px}
-.trail{margin-top:28px}
-.trail h3,.cap{font:700 12px/1 var(--sans);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 10px}
-.trail div{display:flex;flex-wrap:wrap;gap:6px}
-.trail span{padding:6px 10px;border-radius:6px;border:1.5px solid var(--bad);color:var(--bad);font-weight:700;font-size:13px;text-transform:uppercase;animation:rise .35s both}
-.unmask{margin-top:18px}
-.guessf{display:grid;gap:8px}.guessf label{font-weight:700;font-size:15px}.guessf input{text-transform:none;letter-spacing:0;font-weight:500;font-size:18px}
-.verdict{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 16px;font-size:15px;color:var(--muted)}
-.verdict b{font-weight:800;color:var(--bad)}.verdict b.y{color:var(--safe)}
-.secret{font:700 clamp(22px,4.6vw,26px)/1.2 var(--serif);margin:2px 0 16px}
-.proof{display:grid;gap:10px;margin:0 0 20px}
-.proof .word{justify-content:flex-start}
-.proof .wd i{animation-delay:calc(var(--r)*150ms + var(--i)*22ms)}
-.proof .wd i.hit{background:var(--sun);color:#121212;animation:gild .7s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(var(--r)*150ms + var(--i)*22ms)}
-@keyframes gild{0%{opacity:0;transform:translateY(-16px) scale(.8);background:var(--tile)}45%{opacity:1;transform:none;background:var(--tile)}72%{transform:scale(1.2);background:var(--sun)}100%{transform:none}}
-.link{font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:3px;min-height:48px;padding:0 12px;color:var(--muted)}
+.row.ex .rl{color:#ffb3a2}
+.row.ex .plq{background:var(--bad-soft);color:#b5361f;border-style:dashed;font-size:clamp(19px,5.4vw,26px);padding:11px 20px 8px;box-shadow:0 5px 0 var(--ink-deep)}
+.msg{text-align:center;font-size:16px;font-weight:700;color:var(--on-dark);margin:16px 0 0;animation:rise .3s .25s both}
+.actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin:22px 0 6px}
+
+.trail{margin-top:30px}
+.trail h3,.cap{font:800 12px/1 var(--body);text-transform:uppercase;letter-spacing:.09em;color:var(--dim);margin:0 0 10px}
+.trail div{display:flex;flex-wrap:wrap;gap:7px}
+.trail span{padding:6px 11px 5px;border-radius:10px;border:2px dashed var(--bad);background:rgba(238,90,63,.14);color:#ffb3a2;font:800 14px/1.1 var(--display);text-transform:uppercase;animation:rise .35s both}
+
+/* the end: guess and reveal, on a paper card */
+.unmask{margin-top:22px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink-deep);padding:20px 18px 14px;animation:rise .35s both}
+.unmask .cap{color:var(--muted)}
+.guessf{display:grid;gap:10px}.guessf label{font:800 17px/1.25 var(--display)}
+.guessf input{text-transform:none;letter-spacing:0;font:700 18px/1 var(--body);box-shadow:inset 0 4px 0 rgba(19,40,58,.12)}
+.verdict{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 14px;font-size:15px;color:var(--muted)}
+.verdict b{font:800 15px/1 var(--display);text-transform:uppercase;letter-spacing:.04em;color:#fff;background:var(--bad);padding:6px 10px 4px;border-radius:999px}.verdict b.y{background:var(--safe)}
+.secret{font:800 clamp(23px,5.4vw,28px)/1.15 var(--display);margin:2px 0 16px}
+.proof{display:grid;gap:8px;margin:0 0 6px;padding:0;list-style:none}
+.proof li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:9px 14px 7px;border-radius:12px;background:#f4e6c9;font:800 18px/1.15 var(--display);text-transform:uppercase;letter-spacing:.03em;animation:rise .4s both;animation-delay:calc(var(--r)*110ms + .1s)}
+.proof mark{background:var(--gold);color:inherit;border-radius:5px;padding:0 2px;margin:0 -1px;animation:glow .5s both;animation-delay:calc(var(--r)*110ms + .45s)}
+@keyframes glow{from{background:transparent}}
+.proof small{font:700 13px/1.2 var(--body);text-transform:none;letter-spacing:0;color:var(--muted)}
+.link{font:700 15px/1 var(--body);text-decoration:underline;text-underline-offset:3px;min-height:48px;padding:0 12px;color:var(--muted)}
+
 /* petals */
 #fx{position:fixed;inset:0;pointer-events:none;z-index:15;overflow:hidden}
 #fx i{position:absolute;width:11px;height:15px;border-radius:85% 0 85% 0;opacity:0;animation:burst var(--t) cubic-bezier(.2,.6,.4,1) var(--d) forwards}
 @keyframes burst{0%{opacity:1;transform:translate(0,0) rotate(0)}30%{opacity:1;transform:translate(calc(var(--dx)*.65),var(--up)) rotate(calc(var(--r)*.4))}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
 
 /* modals */
-.scrim{position:fixed;inset:0;background:light-dark(rgba(255,255,255,.6),rgba(0,0,0,.6));display:grid;place-items:center;padding:16px;z-index:10;animation:fadein .2s}
+.scrim{position:fixed;inset:0;background:rgba(6,16,24,.72);display:grid;place-items:center;padding:16px;z-index:10;animation:fadein .2s}
 @keyframes fadein{from{opacity:0}}
-.modal{position:relative;width:100%;max-width:480px;max-height:calc(100% - 32px);overflow-y:auto;background:var(--bg);border-radius:10px;box-shadow:0 4px 24px rgba(0,0,0,.18);padding:36px 28px 28px;border:1px solid var(--line);animation:up .28s cubic-bezier(.2,.9,.3,1.1)}
-@keyframes up{from{transform:translateY(24px);opacity:0}}
-.modal .x{position:absolute;right:10px;top:10px}
-.modal h2{font:700 28px/1.1 var(--serif);margin-bottom:14px}
-.modal .sub{font:500 19px/1.3 var(--serif);margin:-8px 0 18px}
-.modal h3{font:700 15px/1.3 var(--sans);margin:20px 0 8px}
-.how{display:grid;gap:12px;margin:0 0 18px;padding:0;list-style:none;counter-reset:n}
-.how li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;font-size:16px;line-height:1.4}
-.how li::before{counter-increment:n;content:counter(n);font:700 20px/1.2 var(--serif)}
-.exq{font:700 19px/1.2 var(--serif);margin:14px 0 12px}
-.exr{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 12px;margin:0 0 16px}
-.exr .word{justify-content:flex-start}
-.exr span{font-size:14px;font-weight:700}
-.exr .ok i{background:var(--safe);color:#fff}.exr .bad i{background:var(--bad);color:#fff}.exr .bad i.hit{background:var(--sun);color:#121212}
-.exr .ok+span{color:var(--safe)}.exr .bad+span{color:var(--bad)}
+.modal{position:relative;width:100%;max-width:480px;max-height:calc(100% - 32px);overflow-y:auto;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:24px;box-shadow:0 8px 0 var(--ink-deep);padding:30px 24px 26px;animation:up .3s cubic-bezier(.2,1.3,.4,1)}
+@keyframes up{from{transform:translateY(28px);opacity:0}}
+.modal .x{position:absolute;right:12px;top:12px;background:rgba(19,40,58,.08)}
+.modal .x:hover{background:rgba(19,40,58,.16)}
+.modal .x svg{stroke:var(--ink)}
+.modal h2{font:800 32px/1.05 var(--display);margin-bottom:14px;padding-right:44px}
+.modal h3{font:800 17px/1.3 var(--display);margin:20px 0 8px}
+.how{display:grid;gap:11px;margin:0 0 18px;padding:0;list-style:none;counter-reset:n}
+.how li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;font-size:16px;line-height:1.4;align-items:start}
+.how li::before{counter-increment:n;content:counter(n);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--paper);font:800 15px/1 var(--display);padding-top:2px}
+.exq{font:800 20px/1.2 var(--display);margin:12px 0 10px}
+.exr{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px 12px;margin:0 0 16px}
+.exr b{display:block;padding:9px 16px 6px;border-radius:12px;border:3px solid var(--ink);font:800 19px/1 var(--display);text-transform:uppercase;color:#fff}
+.exr .ok{background:var(--safe)}.exr .no{background:var(--bad)}
+.exr span{font-size:14px;font-weight:800}
 .small{font-size:14px;color:var(--muted);margin:0}
 .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center;margin:8px 0 6px}
-.stats b{display:block;font-size:30px;font-weight:500;line-height:1.1}
-.stats span{font-size:12px;line-height:1.2;display:block}
-.dist{display:grid;gap:4px;margin:4px 0 8px}
-.dist div{display:grid;grid-template-columns:16px minmax(0,1fr);gap:6px;align-items:center;font-size:13px}
-.dist i{display:block;background:var(--muted);color:#fff;font-style:normal;font-weight:700;font-size:12px;text-align:right;padding:1px 6px;min-width:22px;transform-origin:0 50%;animation:grow .5s cubic-bezier(.2,.8,.3,1) both}
+.stats b{display:block;font:800 32px/1.05 var(--display);font-variant-numeric:tabular-nums}
+.stats span{font-size:12px;font-weight:700;line-height:1.2;display:block;color:var(--muted)}
+.dist{display:grid;gap:5px;margin:4px 0 8px}
+.dist div{display:grid;grid-template-columns:16px minmax(0,1fr);gap:8px;align-items:center;font:800 14px/1 var(--display)}
+.dist i{display:block;background:#9aa7a6;color:#fff;font-style:normal;font-size:13px;text-align:right;padding:5px 8px 3px;min-width:28px;border-radius:7px;transform-origin:0 50%;animation:grow .5s cubic-bezier(.2,.8,.3,1) both}
 @keyframes grow{from{transform:scaleX(0)}}
 .dist i.me{background:var(--safe)}
-.res{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px}
-.cd{text-align:center;margin-top:16px;font-size:14px;color:var(--muted)}
-.cd b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
-.toast{position:fixed;left:50%;top:72px;translate:-50% 0;background:var(--pill);color:var(--pillink);font-weight:700;font-size:14px;padding:12px 16px;border-radius:6px;z-index:20;animation:up .2s}
-@media(max-width:420px){.modal{padding:32px 18px 22px}.stats b{font-size:24px}.stage .kz{width:min(210px,60%)}}
-@media(max-height:700px){.stage .kz{width:min(190px,54%)}}
-@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+.res{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:22px}
+.cd{text-align:center;margin-top:18px;font-size:14px;font-weight:700;color:var(--muted)}
+.cd b{display:block;font:800 26px/1.1 var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;top:74px;translate:-50% 0;background:var(--ink);color:var(--paper);border:2.5px solid var(--paper);font-weight:800;font-size:14px;padding:11px 16px;border-radius:14px;z-index:20;animation:up .2s}
+@media(max-width:420px){.modal{padding:28px 18px 22px}.stats b{font-size:26px}.stage .kz{width:min(214px,58%)}#game .scene{height:286px}}
+@media(max-height:700px){.stage .kz{width:min(190px,52%)}#game .scene{height:262px}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.drift{display:none}}
 </style>
 </head>
 <body>
+<body>
 <template id="kzT">
   <svg class="kz" viewBox="0 0 320 200" aria-hidden="true">
-    <circle class="sunb" cx="238" cy="52" r="26"/>
+    <circle class="halo" cx="238" cy="52" r="44"/><circle class="sunb" cx="238" cy="52" r="27"/>
     <g class="whole">
       <path class="body" d="M6 196 Q92 112 150 30 Q160 16 170 30 Q228 112 314 196Z"/>
-      <path class="shade" d="M160 20 Q160 16 170 30 Q228 112 314 196 L236 196 Q196 110 160 20Z"/>
+      <path class="shade" d="M172 33 Q228 112 311 194 L240 194 Q202 112 172 33Z"/>
       <path class="snow" d="M150 30 Q160 16 170 30 L186 54 L174 48 L165 60 L156 47 L146 57 L135 52Z"/>
       <g class="face">
         <path class="brow l" d="M118 92 L146 88"/><path class="brow r" d="M174 88 L202 92"/>
         <ellipse class="eye" cx="133" cy="112" rx="12" ry="14"/><ellipse class="eye" cx="187" cy="112" rx="12" ry="14"/>
         <circle class="pupil" cx="135" cy="114" r="5.5"/><circle class="pupil" cx="185" cy="114" r="5.5"/>
         <rect class="lid l" x="119" y="96" width="28" height="32"/><rect class="lid r" x="173" y="96" width="28" height="32"/>
+        <ellipse class="cheek" cx="112" cy="136" rx="10" ry="6"/><ellipse class="cheek" cx="208" cy="136" rx="10" ry="6"/>
         <path class="mouth" d="M148 144 Q160 147 172 144"/>
       </g>
     </g>
     <g class="steps"></g>
     <g class="rocks"></g>
-    <g class="climber"><path d="M0 0 V-22" stroke="#121212" stroke-width="3" stroke-linecap="round"/><path d="M1.5 -22 L17 -17 L1.5 -11Z" fill="#c4502f" stroke="#121212" stroke-width="1.5" stroke-linejoin="round"/><circle r="5" fill="#f2b33d" stroke="#121212" stroke-width="2"/></g>
+    <g class="climber"><path d="M0 0 V-24" stroke="#13283a" stroke-width="3.5" stroke-linecap="round"/><path d="M1.5 -24 L19 -18 L1.5 -12Z" fill="#ee5a3f" stroke="#13283a" stroke-width="2.5" stroke-linejoin="round"/><circle r="5.5" fill="#ffc247" stroke="#13283a" stroke-width="2.5"/></g>
+  </svg>
+</template>
+<template id="sceneT">
+  <svg class="ridges" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
+    <path class="far" d="M0 300 V170 L90 120 L170 160 L270 80 L360 150 L450 110 L560 170 L650 90 L760 160 L850 120 L960 60 L1060 140 L1140 100 L1200 130 V300Z"/>
+    <path class="near" d="M0 300 V230 L110 180 L210 225 L330 165 L450 230 L580 190 L700 240 L820 175 L940 230 L1060 185 L1200 235 V300Z"/>
+    <rect class="floor" y="278" width="1200" height="22"/>
   </svg>
 </template>
 
 <section id="splash">
+  <div class="scene" id="sceneSplash"></div>
   <div class="in">
     <div id="kzSplash"></div>
     <h1>Kasozi</h1>
-    <p class="tag">Seven questions. One hidden pattern. Don’t match it.</p>
+    <p class="tag">Seven questions. One hidden pattern.<br>Don’t match it.</p>
     <div class="btns" id="splashBtns"></div>
     <div class="streak" id="splashStreak" hidden></div>
     <div class="date" id="splashDate"></div>
@@ -225,6 +262,7 @@ main{width:100%;max-width:560px;margin:0 auto;padding:10px 16px 48px}
 </section>
 
 <section id="game" hidden>
+  <div class="scene" id="sceneGame"></div>
   <div class="bar">
     <button class="name" id="toSplash" type="button">Kasozi</button>
     <button class="icon" id="muteBtn" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
@@ -236,7 +274,7 @@ main{width:100%;max-width:560px;margin:0 auto;padding:10px 16px 48px}
       <div id="kzGame"></div>
       <div class="bubble" id="bubble">
         <h2 id="q" aria-live="polite"></h2>
-        <div class="clock" id="clock"><svg id="lotus" viewBox="-50 -50 100 100" aria-hidden="true"><g id="petals"></g><circle r="11" fill="#f2b33d"/></svg><span id="secs"></span></div>
+        <div class="clock" id="clock"><svg id="lotus" viewBox="-50 -50 100 100" aria-hidden="true"><g id="petals"></g><circle r="11" fill="#ffc247" stroke="#13283a" stroke-width="2.5"/></svg><span id="secs"></span></div>
       </div>
     </div>
     <div id="playArea">
@@ -261,126 +299,172 @@ main{width:100%;max-width:560px;margin:0 auto;padding:10px 16px 48px}
 /* Questions. Every list is a complete, closed set, so any correct answer is on it.
    Items are comma separated. "a=b" means b is another way to type a (it is judged as a).
    "a|b" means b is a second real spelling or name (it is judged as typed).
+   The code before each question is its topic, then its kind (C country, S state).
+   "#fp" after an item tags it for themed patterns: f female, p parent,
+   y primary colour, s southern hemisphere. "(red)" after the tags is a note.
    Typed plurals, a leading "the", accents and punctuation are handled by the matcher. */
 const BANK = [
  // geography
- ["g","Name a country in Africa","algeria,angola,benin,botswana,burkina faso,burundi,cameroon,cape verde|cabo verde,central african republic=car,chad,comoros,congo=republic of the congo=republic of congo=congo brazzaville,dr congo=democratic republic of the congo=democratic republic of congo=drc=congo kinshasa,djibouti,egypt,equatorial guinea,eritrea,eswatini|swaziland,ethiopia,gabon,gambia,ghana,guinea,guinea bissau,ivory coast|cote divoire,kenya,lesotho,liberia,libya,madagascar,malawi,mali,mauritania,mauritius,morocco,mozambique,namibia,niger,nigeria,rwanda,sao tome and principe=sao tome,senegal,seychelles,sierra leone,somalia,south africa,south sudan,sudan,tanzania,togo,tunisia,uganda,zambia,zimbabwe"],
- ["g","Name a country in West Africa","benin,burkina faso,cape verde|cabo verde,gambia,ghana,guinea,guinea bissau,ivory coast|cote divoire,liberia,mali,mauritania,niger,nigeria,senegal,sierra leone,togo"],
- ["g","Name a country in South America","argentina,bolivia,brazil,chile,colombia,ecuador,guyana,paraguay,peru,suriname,uruguay,venezuela"],
- ["g","Name a country in Central America","belize,costa rica,el salvador,guatemala,honduras,nicaragua,panama"],
- ["g","Name a country in the European Union","austria,belgium,bulgaria,croatia,cyprus,czech republic|czechia,denmark,estonia,finland,france,germany,greece,hungary,ireland,italy,latvia,lithuania,luxembourg,malta,netherlands|holland,poland,portugal,romania,slovakia,slovenia,spain,sweden"],
- ["g","Name the capital city of a European Union country","amsterdam,athens,berlin,bratislava,brussels,bucharest,budapest,copenhagen,dublin,helsinki,lisbon,ljubljana,luxembourg=luxembourg city,madrid,nicosia,paris,prague,riga,rome,sofia,stockholm,tallinn,valletta,vienna,vilnius,warsaw,zagreb"],
- ["g","Name a country in Southeast Asia","brunei,cambodia,indonesia,laos,malaysia,myanmar|burma,philippines,singapore,thailand,timor leste|east timor,vietnam"],
- ["g","Name a country in South Asia","afghanistan,bangladesh,bhutan,india,maldives,nepal,pakistan,sri lanka"],
- ["g","Name a country in Oceania","australia,fiji,kiribati,marshall islands,micronesia,nauru,new zealand,palau,papua new guinea,samoa,solomon islands,tonga,tuvalu,vanuatu"],
- ["g","Name a country on the Arabian Peninsula","bahrain,kuwait,oman,qatar,saudi arabia,united arab emirates=uae=emirates,yemen"],
- ["g","Name a country that borders China","afghanistan,bhutan,india,kazakhstan,kyrgyzstan,laos,mongolia,myanmar|burma,nepal,north korea,pakistan,russia,tajikistan,vietnam"],
- ["g","Name a country that borders Germany","austria,belgium,czech republic|czechia,denmark,france,luxembourg,netherlands|holland,poland,switzerland"],
- ["g","Name a country that borders Uganda","dr congo=democratic republic of the congo=drc=congo,kenya,rwanda,south sudan,tanzania"],
- ["g","Name a Nordic country","denmark,finland,iceland,norway,sweden"],
- ["g","Name a G7 country","canada,france,germany,italy,japan,united kingdom=uk=britain=great britain,united states=usa=us=america=united states of america"],
- ["g","Name one of the original five BRICS countries","brazil,russia,india,china,south africa"],
- ["g","Name one of the 10 largest countries by area","russia,canada,china,united states=usa=us=america=united states of america,brazil,australia,india,argentina,kazakhstan,algeria"],
- ["g","Name a US state","alabama,alaska,arizona,arkansas,california,colorado,connecticut,delaware,florida,georgia,hawaii,idaho,illinois,indiana,iowa,kansas,kentucky,louisiana,maine,maryland,massachusetts,michigan,minnesota,mississippi,missouri,montana,nebraska,nevada,new hampshire,new jersey,new mexico,new york,north carolina,north dakota,ohio,oklahoma,oregon,pennsylvania,rhode island,south carolina,south dakota,tennessee,texas,utah,vermont,virginia,washington,west virginia,wisconsin,wyoming"],
- ["g","Name a US state that borders Mexico","california,arizona,new mexico,texas"],
- ["g","Name a Canadian province or territory","alberta,british columbia=bc,manitoba,new brunswick,newfoundland and labrador|newfoundland,nova scotia,ontario,prince edward island=pei,quebec,saskatchewan,northwest territories,nunavut,yukon"],
- ["g","Name one of Australia's six states","new south wales=nsw,queensland,south australia,tasmania,victoria,western australia"],
- ["g","Name one of the Great Lakes","superior,michigan,huron,erie,ontario"],
- ["g","Name a continent","africa,antarctica,asia,australia|oceania,europe,north america,south america"],
- ["g","Name one of the five oceans","pacific,atlantic,indian,arctic,southern|antarctic"],
- ["g","Name a country of the United Kingdom","england,scotland,wales,northern ireland"],
- ["g","Name a borough of New York City","manhattan,brooklyn,queens,bronx,staten island"],
+ ["gC","Name a country in Africa","algeria,angola,benin,botswana,burkina faso,burundi,cameroon,cape verde|cabo verde,central african republic=car,chad,comoros,congo=republic of the congo=republic of congo=congo brazzaville,dr congo=democratic republic of the congo=democratic republic of congo=drc=congo kinshasa,djibouti,egypt,equatorial guinea,eritrea,eswatini|swaziland,ethiopia,gabon,gambia,ghana,guinea,guinea bissau,ivory coast|cote divoire,kenya,lesotho,liberia,libya,madagascar,malawi,mali,mauritania,mauritius,morocco,mozambique,namibia,niger,nigeria,rwanda,sao tome and principe=sao tome,senegal,seychelles,sierra leone,somalia,south africa,south sudan,sudan,tanzania,togo,tunisia,uganda,zambia,zimbabwe"],
+ ["gC","Name a country in West Africa","benin,burkina faso,cape verde|cabo verde,gambia,ghana,guinea,guinea bissau,ivory coast|cote divoire,liberia,mali,mauritania,niger,nigeria,senegal,sierra leone,togo"],
+ ["gC","Name a country in South America","argentina,bolivia,brazil,chile,colombia,ecuador,guyana,paraguay,peru,suriname,uruguay,venezuela"],
+ ["gC","Name a country in Central America","belize,costa rica,el salvador,guatemala,honduras,nicaragua,panama"],
+ ["gC","Name a country in the European Union","austria,belgium,bulgaria,croatia,cyprus,czech republic|czechia,denmark,estonia,finland,france,germany,greece,hungary,ireland,italy,latvia,lithuania,luxembourg,malta,netherlands|holland,poland,portugal,romania,slovakia,slovenia,spain,sweden"],
+ ["g-","Name the capital city of a European Union country","amsterdam,athens,berlin,bratislava,brussels,bucharest,budapest,copenhagen,dublin,helsinki,lisbon,ljubljana,luxembourg=luxembourg city,madrid,nicosia,paris,prague,riga,rome,sofia,stockholm,tallinn,valletta,vienna,vilnius,warsaw,zagreb"],
+ ["gC","Name a country in Southeast Asia","brunei,cambodia,indonesia,laos,malaysia,myanmar|burma,philippines,singapore,thailand,timor leste|east timor,vietnam"],
+ ["gC","Name a country in South Asia","afghanistan,bangladesh,bhutan,india,maldives,nepal,pakistan,sri lanka"],
+ ["gC","Name a country in Oceania","australia,fiji,kiribati,marshall islands,micronesia,nauru,new zealand,palau,papua new guinea,samoa,solomon islands,tonga,tuvalu,vanuatu"],
+ ["gC","Name a country on the Arabian Peninsula","bahrain,kuwait,oman,qatar,saudi arabia,united arab emirates=uae=emirates,yemen"],
+ ["gC","Name a country that borders China","afghanistan,bhutan,india,kazakhstan,kyrgyzstan,laos,mongolia,myanmar|burma,nepal,north korea,pakistan,russia,tajikistan,vietnam"],
+ ["gC","Name a country that borders Germany","austria,belgium,czech republic|czechia,denmark,france,luxembourg,netherlands|holland,poland,switzerland"],
+ ["gC","Name a country that borders Uganda","dr congo=democratic republic of the congo=drc=congo,kenya,rwanda,south sudan,tanzania"],
+ ["gC","Name a Nordic country","denmark,finland,iceland,norway,sweden"],
+ ["gC","Name a G7 country","canada,france,germany,italy,japan,united kingdom=uk=britain=great britain,united states=usa=us=america=united states of america"],
+ ["gC","Name one of the original five BRICS countries","brazil,russia,india,china,south africa"],
+ ["gC","Name one of the 10 largest countries by area","russia,canada,china,united states=usa=us=america=united states of america,brazil,australia,india,argentina,kazakhstan,algeria"],
+ ["gS","Name a US state","alabama,alaska,arizona,arkansas,california,colorado,connecticut,delaware,florida,georgia,hawaii,idaho,illinois,indiana,iowa,kansas,kentucky,louisiana,maine,maryland,massachusetts,michigan,minnesota,mississippi,missouri,montana,nebraska,nevada,new hampshire,new jersey,new mexico,new york,north carolina,north dakota,ohio,oklahoma,oregon,pennsylvania,rhode island,south carolina,south dakota,tennessee,texas,utah,vermont,virginia,washington,west virginia,wisconsin,wyoming"],
+ ["gS","Name a US state that borders Mexico","california,arizona,new mexico,texas"],
+ ["gS","Name a Canadian province or territory","alberta,british columbia=bc,manitoba,new brunswick,newfoundland and labrador|newfoundland,nova scotia,ontario,prince edward island=pei,quebec,saskatchewan,northwest territories,nunavut,yukon"],
+ ["g-","Name one of Australia's six states","new south wales=nsw,queensland,south australia,tasmania,victoria,western australia"],
+ ["g-","Name one of the Great Lakes","superior,michigan,huron,erie,ontario"],
+ ["g-","Name a continent","africa,antarctica#s,asia,australia=oceania=australasia#s,europe,north america,south america"],
+ ["g-","Name one of the five oceans","pacific,atlantic,indian,arctic,southern|antarctic#s"],
+ ["gC","Name a country of the United Kingdom","england,scotland,wales,northern ireland"],
+ ["g-","Name a borough of New York City","manhattan,brooklyn,queens,bronx,staten island"],
  // history and belief
- ["h","Name a US president (last name)","washington,adams,jefferson,madison,monroe,jackson,van buren,harrison,tyler,polk,taylor,fillmore,pierce,buchanan,lincoln,johnson=lbj,grant,hayes,garfield,arthur,cleveland,mckinley,roosevelt=fdr,taft,wilson,harding,coolidge,hoover,truman,eisenhower,kennedy=jfk,nixon,ford,carter,reagan,bush,clinton,obama,trump,biden"],
- ["h","Name a president on Mount Rushmore (last name)","washington,jefferson,roosevelt,lincoln"],
- ["h","Name one of the 13 original American colonies","connecticut,delaware,georgia,maryland,massachusetts,new hampshire,new jersey,new york,north carolina,pennsylvania,rhode island,south carolina,virginia"],
- ["h","Name one of the New Seven Wonders of the World","great wall of china|great wall,petra,christ the redeemer,machu picchu,chichen itza,colosseum=coliseum,taj mahal"],
- ["h","Name one of the 12 Olympian gods of Greek myth","zeus,hera,poseidon,demeter,athena,apollo,artemis,ares,aphrodite,hephaestus,hermes,hestia,dionysus"],
- ["h","Name one of the seven deadly sins","pride,greed|avarice,lust,envy,gluttony,wrath|anger,sloth"],
- ["h","Name one of the four Gospels","matthew,mark,luke,john"],
- ["h","Name one of the six founding countries of the European Union","belgium,france,italy,luxembourg,netherlands|holland,germany|west germany"],
+ ["h-","Name a US president (last name)","washington,adams,jefferson,madison,monroe,jackson,van buren,harrison,tyler,polk,taylor,fillmore,pierce,buchanan,lincoln,johnson=lbj,grant,hayes,garfield,arthur,cleveland,mckinley,roosevelt=fdr,taft,wilson,harding,coolidge,hoover,truman,eisenhower,kennedy=jfk,nixon,ford,carter,reagan,bush,clinton,obama,trump,biden"],
+ ["h-","Name a president on Mount Rushmore (last name)","washington,jefferson,roosevelt,lincoln"],
+ ["hS","Name one of the 13 original American colonies","connecticut,delaware,georgia,maryland,massachusetts,new hampshire,new jersey,new york,north carolina,pennsylvania,rhode island,south carolina,virginia"],
+ ["h-","Name one of the New Seven Wonders of the World","great wall of china|great wall,petra,christ the redeemer,machu picchu,chichen itza,colosseum=coliseum,taj mahal"],
+ ["h-","Name one of the 12 Olympian gods of Greek myth","zeus,hera#f,poseidon,demeter#f,athena#f,apollo,artemis#f,ares,aphrodite#f,hephaestus,hermes,hestia#f,dionysus"],
+ ["h-","Name one of the seven deadly sins","pride,greed|avarice,lust,envy,gluttony,wrath|anger,sloth"],
+ ["h-","Name one of the four Gospels","matthew,mark,luke,john"],
+ ["hC","Name one of the six founding countries of the European Union","belgium,france,italy,luxembourg,netherlands|holland,germany|west germany"],
  // science and nature
- ["s","Name a planet in the solar system","mercury,venus,earth,mars,jupiter,saturn,uranus,neptune"],
- ["s","Name a chemical element","hydrogen,helium,lithium,beryllium,boron,carbon,nitrogen,oxygen,fluorine,neon,sodium,magnesium,aluminium|aluminum,silicon,phosphorus,sulfur|sulphur,chlorine,argon,potassium,calcium,scandium,titanium,vanadium,chromium,manganese,iron,cobalt,nickel,copper,zinc,gallium,germanium,arsenic,selenium,bromine,krypton,rubidium,strontium,yttrium,zirconium,niobium,molybdenum,technetium,ruthenium,rhodium,palladium,silver,cadmium,indium,tin,antimony,tellurium,iodine,xenon,caesium|cesium,barium,lanthanum,cerium,praseodymium,neodymium,promethium,samarium,europium,gadolinium,terbium,dysprosium,holmium,erbium,thulium,ytterbium,lutetium,hafnium,tantalum,tungsten,rhenium,osmium,iridium,platinum,gold,mercury,thallium,lead,bismuth,polonium,astatine,radon,francium,radium,actinium,thorium,protactinium,uranium,neptunium,plutonium,americium,curium,berkelium,californium,einsteinium,fermium,mendelevium,nobelium,lawrencium,rutherfordium,dubnium,seaborgium,bohrium,hassium,meitnerium,darmstadtium,roentgenium,copernicium,nihonium,flerovium,moscovium,livermorium,tennessine,oganesson"],
- ["s","Name a noble gas","helium,neon,argon,krypton,xenon,radon,oganesson"],
- ["s","Name a colour of the rainbow","red,orange,yellow,green,blue,indigo,violet"],
- ["s","Name one of the five senses","sight|vision,hearing,smell,taste,touch"],
- ["s","Name one of Jupiter's four big moons","io,europa,ganymede,callisto"],
- ["s","Name one of the five big cats in the Panthera family","lion,tiger,leopard,jaguar,snow leopard"],
- ["s","Name one of Africa's Big Five animals","lion,leopard,elephant,rhino|rhinoceros,buffalo|cape buffalo"],
- ["s","Name a season","spring,summer,autumn|fall,winter"],
- ["s","Name one of the four classical elements","earth,air,fire,water"],
+ ["s-","Name a planet in the solar system","mercury,venus,earth,mars,jupiter,saturn,uranus,neptune"],
+ ["s-","Name a chemical element","hydrogen,helium,lithium,beryllium,boron,carbon,nitrogen,oxygen,fluorine,neon,sodium,magnesium,aluminium|aluminum,silicon,phosphorus,sulfur|sulphur,chlorine,argon,potassium,calcium,scandium,titanium,vanadium,chromium,manganese,iron,cobalt,nickel,copper,zinc,gallium,germanium,arsenic,selenium,bromine,krypton,rubidium,strontium,yttrium,zirconium,niobium,molybdenum,technetium,ruthenium,rhodium,palladium,silver,cadmium,indium,tin,antimony,tellurium,iodine,xenon,caesium|cesium,barium,lanthanum,cerium,praseodymium,neodymium,promethium,samarium,europium,gadolinium,terbium,dysprosium,holmium,erbium,thulium,ytterbium,lutetium,hafnium,tantalum,tungsten,rhenium,osmium,iridium,platinum,gold,mercury,thallium,lead,bismuth,polonium,astatine,radon,francium,radium,actinium,thorium,protactinium,uranium,neptunium,plutonium,americium,curium,berkelium,californium,einsteinium,fermium,mendelevium,nobelium,lawrencium,rutherfordium,dubnium,seaborgium,bohrium,hassium,meitnerium,darmstadtium,roentgenium,copernicium,nihonium,flerovium,moscovium,livermorium,tennessine,oganesson"],
+ ["s-","Name a noble gas","helium,neon,argon,krypton,xenon,radon,oganesson"],
+ ["s-","Name a colour of the rainbow","red#y,orange,yellow#y,green,blue#y,indigo,violet"],
+ ["s-","Name one of the five senses","sight|vision,hearing,smell,taste,touch"],
+ ["s-","Name one of Jupiter's four big moons","io,europa,ganymede,callisto"],
+ ["s-","Name one of the five big cats in the Panthera family","lion,tiger,leopard,jaguar,snow leopard"],
+ ["s-","Name one of Africa's Big Five animals","lion,leopard,elephant,rhino|rhinoceros,buffalo|cape buffalo"],
+ ["s-","Name a season","spring,summer,autumn|fall,winter"],
+ ["s-","Name one of the four classical elements","earth,air,fire,water"],
  // words and everyday
- ["x","Name a month of the year","january,february,march,april,may,june,july,august,september,october,november,december"],
- ["x","Name a sign of the zodiac","aries,taurus,gemini,cancer,leo,virgo,libra,scorpio,sagittarius,capricorn,aquarius,pisces"],
- ["x","Name an animal of the Chinese zodiac","rat,ox,tiger,rabbit,dragon,snake,horse,goat|sheep,monkey,rooster,dog,pig"],
- ["x","Name a letter of the Greek alphabet","alpha,beta,gamma,delta,epsilon,zeta,eta,theta,iota,kappa,lambda,mu,nu,xi,omicron,pi,rho,sigma,tau,upsilon,phi,chi,psi,omega"],
- ["x","Name a word from the NATO phonetic alphabet","alpha|alfa,bravo,charlie,delta,echo,foxtrot,golf,hotel,india,juliet|juliett,kilo,lima,mike,november,oscar,papa,quebec,romeo,sierra,tango,uniform,victor,whiskey|whisky,x ray,yankee,zulu"],
- ["x","Name one of the eight parts of speech","noun,pronoun,verb,adjective,adverb,preposition,conjunction,interjection"],
- ["x","Name a finger on a hand","thumb,index=forefinger=pointer,middle,ring,little|pinky=pinkie"],
- ["x","Name a suit in a deck of cards","hearts,diamonds,clubs,spades"],
- ["x","Name a chess piece","king,queen,rook|castle,bishop,knight,pawn"],
- ["x","Name one of the four main compass points","north,south,east,west"],
- ["x","Name a company in the FAANG acronym","facebook|meta,apple,amazon,netflix,google|alphabet"],
+ ["x-","Name a month of the year","january,february,march,april,may,june,july,august,september,october,november,december"],
+ ["x-","Name a sign of the zodiac","aries,taurus,gemini,cancer,leo,virgo,libra,scorpio,sagittarius,capricorn,aquarius,pisces"],
+ ["x-","Name an animal of the Chinese zodiac","rat,ox,tiger,rabbit,dragon,snake,horse,goat|sheep,monkey,rooster,dog,pig"],
+ ["x-","Name a letter of the Greek alphabet","alpha,beta,gamma,delta,epsilon,zeta,eta,theta,iota,kappa,lambda,mu,nu,xi,omicron,pi,rho,sigma,tau,upsilon,phi,chi,psi,omega"],
+ ["x-","Name a word from the NATO phonetic alphabet","alpha|alfa,bravo,charlie,delta,echo,foxtrot,golf,hotel,india,juliet|juliett,kilo,lima,mike,november,oscar,papa,quebec,romeo,sierra,tango,uniform,victor,whiskey|whisky,x ray,yankee,zulu"],
+ ["x-","Name one of the eight parts of speech","noun,pronoun,verb,adjective,adverb,preposition,conjunction,interjection"],
+ ["x-","Name a finger on a hand","thumb,index=forefinger=pointer,middle,ring,little|pinky=pinkie"],
+ ["x-","Name a suit in a deck of cards","hearts#y(red),diamonds#y(red),clubs,spades"],
+ ["x-","Name a chess piece","king,queen#f,rook|castle,bishop,knight,pawn"],
+ ["x-","Name one of the four main compass points","north,south,east,west"],
+ ["x-","Name a company in the FAANG acronym","facebook|meta,apple,amazon,netflix,google|alphabet"],
  // film and TV
- ["p","Name a Pixar feature film","toy story,a bugs life=bugs life,toy story 2,monsters inc=monsters incorporated,finding nemo,the incredibles,cars,ratatouille,wall e,up,toy story 3,cars 2,brave,monsters university,inside out,the good dinosaur,finding dory,cars 3,coco,incredibles 2,toy story 4,onward,soul,luca,turning red,lightyear,elemental,inside out 2,elio,hoppers,toy story 5"],
- ["p","Name one of the 13 official Disney Princesses","snow white,cinderella,aurora|sleeping beauty,ariel,belle,jasmine,pocahontas,mulan,tiana,rapunzel,merida,moana,raya"],
- ["p","Name one of the six main characters in Friends","rachel,monica,phoebe,joey,chandler,ross"],
- ["p","Name an actor cast as James Bond in the official film series (last name)","connery,lazenby,moore,dalton,brosnan,craig,pattinson"],
- ["p","Name a Harry Potter book (the part after “Harry Potter and the”)","philosophers stone|sorcerers stone,chamber of secrets,prisoner of azkaban,goblet of fire,order of the phoenix,half blood prince,deathly hallows"],
- ["p","Name a Hogwarts house","gryffindor,hufflepuff,ravenclaw,slytherin"],
- ["p","Name one of the nine Star Wars “Skywalker saga” films","the phantom menace,attack of the clones,revenge of the sith,a new hope=new hope|star wars,the empire strikes back=empire strikes back,return of the jedi,the force awakens,the last jedi,the rise of skywalker=rise of skywalker"],
- ["p","Name one of the six original Avengers from the 2012 film","iron man,captain america,thor,hulk,black widow,hawkeye"],
- ["p","Name one of Marvel's six Infinity Stones","space,mind,reality,power,time,soul"],
- ["p","Name one of Snow White's seven dwarfs","doc,grumpy,happy,sleepy,bashful,sneezy,dopey"],
- ["p","Name one of Santa's nine reindeer","dasher,dancer,prancer,vixen,comet,cupid,donner|donder,blitzen,rudolph"],
- ["p","Name a Teenage Mutant Ninja Turtle","leonardo=leo,michelangelo=mikey,donatello=donnie,raphael=raph"],
- ["p","Name a member of the Simpson family","homer,marge,bart,lisa,maggie"],
- ["p","Name a Pokémon type","normal,fire,water,grass,electric,ice,fighting,poison,ground,flying,psychic,bug,rock,ghost,dragon,dark,steel,fairy"],
- ["p","Name a Teletubby","tinky winky,dipsy,laa laa,po"],
- ["p","Name a member of the Fellowship of the Ring","frodo,sam|samwise,merry,pippin,gandalf,aragorn|strider,legolas,gimli,boromir"],
- ["p","Name one of the five Kardashian-Jenner sisters","kourtney,kim,khloe,kendall,kylie"],
- ["p","Name a member of the Scooby-Doo gang","scooby doo|scooby,shaggy,fred,daphne,velma"],
- ["p","Name one of the five emotions in the first Inside Out film","joy,sadness,anger,fear,disgust"],
- ["p","Name one of the four ghosts in Pac-Man","blinky,pinky,inky,clyde"],
- ["p","Name one of Dorothy's four companions in The Wizard of Oz","scarecrow,tin man|tin woodman,cowardly lion|lion,toto"],
+ ["p-","Name a Pixar feature film","toy story,a bugs life=bugs life,toy story 2,monsters inc=monsters incorporated,finding nemo,the incredibles,cars,ratatouille,wall e,up,toy story 3,cars 2,brave,monsters university,inside out,the good dinosaur,finding dory,cars 3,coco,incredibles 2,toy story 4,onward,soul,luca,turning red,lightyear,elemental,inside out 2,elio,hoppers,toy story 5"],
+ ["p-","Name one of the 13 official Disney Princesses","snow white,cinderella,aurora|sleeping beauty,ariel,belle,jasmine,pocahontas,mulan,tiana,rapunzel,merida,moana,raya"],
+ ["p-","Name one of the six main characters in Friends","rachel#f,monica#f,phoebe#f,joey,chandler,ross"],
+ ["p-","Name an actor cast as James Bond in the official film series (last name)","connery,lazenby,moore,dalton,brosnan,craig,pattinson"],
+ ["p-","Name a Harry Potter book (the part after “Harry Potter and the”)","philosophers stone|sorcerers stone,chamber of secrets,prisoner of azkaban,goblet of fire,order of the phoenix,half blood prince,deathly hallows"],
+ ["p-","Name a Hogwarts house","gryffindor#y(red),hufflepuff#y(yellow),ravenclaw#y(blue),slytherin"],
+ ["p-","Name one of the nine Star Wars “Skywalker saga” films","the phantom menace,attack of the clones,revenge of the sith,a new hope=new hope|star wars,the empire strikes back=empire strikes back,return of the jedi,the force awakens,the last jedi,the rise of skywalker=rise of skywalker"],
+ ["p-","Name one of the six original Avengers from the 2012 film","iron man,captain america,thor,hulk,black widow#f,hawkeye"],
+ ["p-","Name one of Marvel's six Infinity Stones","space#y(blue),mind#y(yellow),reality#y(red),power,time,soul"],
+ ["p-","Name one of Snow White's seven dwarfs","doc,grumpy,happy,sleepy,bashful,sneezy,dopey"],
+ ["p-","Name one of Santa's nine reindeer","dasher,dancer,prancer,vixen,comet,cupid,donner|donder,blitzen,rudolph"],
+ ["p-","Name a Teenage Mutant Ninja Turtle","leonardo=leo#y(blue mask),michelangelo=mikey,donatello=donnie,raphael=raph#y(red mask)"],
+ ["p-","Name a member of the Simpson family","homer#p,marge#fp,bart,lisa#f,maggie#f"],
+ ["p-","Name a Pokémon type","normal,fire,water,grass,electric,ice,fighting,poison,ground,flying,psychic,bug,rock,ghost,dragon,dark,steel,fairy"],
+ ["p-","Name a Teletubby","tinky winky,dipsy,laa laa#fy(yellow),po#fy(red)"],
+ ["p-","Name a member of the Fellowship of the Ring","frodo,sam|samwise,merry,pippin,gandalf,aragorn|strider,legolas,gimli,boromir"],
+ ["p-","Name one of the five Kardashian-Jenner sisters","kourtney,kim,khloe,kendall,kylie"],
+ ["p-","Name a member of the Scooby-Doo gang","scooby doo|scooby,shaggy,fred,daphne#f,velma#f"],
+ ["p-","Name one of the five emotions in the first Inside Out film","joy#fy(yellow),sadness#fy(blue),anger#y(red),fear,disgust#f"],
+ ["p-","Name one of the four ghosts in Pac-Man","blinky#y(red),pinky,inky,clyde"],
+ ["p-","Name one of the four friends on the Yellow Brick Road in The Wizard of Oz","dorothy#f,scarecrow,tin man|tin woodman,cowardly lion|lion"],
  // music
- ["m","Name a Beatle (first name)","john,paul,george,ringo"],
- ["m","Name a Beatles studio album","please please me,with the beatles,a hard days night=hard days night,beatles for sale,help,rubber soul,revolver,sgt peppers lonely hearts club band|sgt pepper=sgt peppers=sergeant pepper=sergeant peppers,magical mystery tour,white album=beatles,yellow submarine,abbey road,let it be"],
- ["m","Name a Taylor Swift studio album","taylor swift=debut,fearless,speak now,red,1989,reputation,lover,folklore,evermore,midnights,the tortured poets department=tortured poets department=ttpd=tortured poets,the life of a showgirl=life of a showgirl=showgirl"],
- ["m","Name a Spice Girl (nickname)","scary,sporty,baby,ginger,posh"],
- ["m","Name a member of One Direction (first name)","harry,niall,liam,louis,zayn"],
- ["m","Name one of the Jackson 5 (first name)","jackie,tito,jermaine,marlon,michael"],
- ["m","Name a member of BTS","rm,jin,suga,j hope,jimin,v,jungkook"],
- ["m","Name a member of Queen (last name)","mercury,may,taylor,deacon"],
- ["m","Name a Michael Jackson studio album from Off the Wall onwards","off the wall,thriller,bad,dangerous,history,invincible"],
- ["m","Name a note in do-re-mi","do,re,mi,fa,so|sol,la,ti"],
+ ["m-","Name a Beatle (first name)","john,paul,george,ringo"],
+ ["m-","Name a Beatles studio album","please please me,with the beatles,a hard days night=hard days night,beatles for sale,help,rubber soul,revolver,sgt peppers lonely hearts club band|sgt pepper=sgt peppers=sergeant pepper=sergeant peppers,magical mystery tour,white album=beatles,yellow submarine,abbey road,let it be"],
+ ["m-","Name a Taylor Swift studio album","taylor swift=debut,fearless,speak now,red,1989,reputation,lover,folklore,evermore,midnights,the tortured poets department=tortured poets department=ttpd=tortured poets,the life of a showgirl=life of a showgirl=showgirl"],
+ ["m-","Name a Spice Girl (nickname)","scary,sporty,baby,ginger,posh"],
+ ["m-","Name a member of One Direction (first name)","harry,niall,liam,louis,zayn"],
+ ["m-","Name one of the Jackson 5 (first name)","jackie,tito,jermaine,marlon,michael"],
+ ["m-","Name a member of BTS","rm,jin,suga,j hope,jimin,v,jungkook"],
+ ["m-","Name a member of Queen (last name)","mercury,may,taylor,deacon"],
+ ["m-","Name a Michael Jackson studio album from Off the Wall onwards","off the wall,thriller,bad,dangerous,history,invincible"],
+ ["m-","Name a note in do-re-mi","do,re,mi,fa,so|sol,la,ti"],
  // books and art
- ["a","Name one of Jane Austen's six novels","sense and sensibility,pride and prejudice,mansfield park,emma,northanger abbey,persuasion"],
- ["a","Name a book in The Chronicles of Narnia","the lion the witch and the wardrobe=lion witch and the wardrobe=lion the witch and the wardrobe,prince caspian,the voyage of the dawn treader=voyage of the dawn treader=dawn treader,the silver chair=silver chair,the horse and his boy=horse and his boy,the magicians nephew=magicians nephew,the last battle=last battle"],
- ["a","Name one of the Three Musketeers, or their friend","athos,porthos,aramis,dartagnan"],
+ ["a-","Name one of Jane Austen's six novels","sense and sensibility,pride and prejudice,mansfield park,emma,northanger abbey,persuasion"],
+ ["a-","Name a book in The Chronicles of Narnia","the lion the witch and the wardrobe=lion witch and the wardrobe=lion the witch and the wardrobe,prince caspian,the voyage of the dawn treader=voyage of the dawn treader=dawn treader,the silver chair=silver chair,the horse and his boy=horse and his boy,the magicians nephew=magicians nephew,the last battle=last battle"],
+ ["a-","Name one of the Three Musketeers, or their friend","athos,porthos,aramis,dartagnan"],
  // sport
- ["t","Name a country that has won the men's football World Cup","uruguay,italy,germany|west germany,brazil,england,argentina,france,spain"],
- ["t","Name a country that has hosted the men's football World Cup","uruguay,italy,france,brazil,switzerland,sweden,chile,england,mexico,germany|west germany,argentina,spain,united states=usa=us=america,south korea=korea,japan,south africa,russia,qatar,canada"],
- ["t","Name a country that has won the Africa Cup of Nations","egypt,cameroon,ghana,nigeria,ivory coast|cote divoire,algeria,dr congo=democratic republic of the congo=drc=zaire,zambia,tunisia,sudan,senegal,ethiopia,morocco,south africa,congo=republic of the congo"],
- ["t","Name a club that has won the Premier League","manchester united=man united=man utd,blackburn rovers|blackburn,arsenal,chelsea,manchester city=man city,leicester city|leicester,liverpool"],
- ["t","Name one of the Premier League's “Big Six” clubs","arsenal,chelsea,liverpool,manchester city=man city,manchester united=man united=man utd,tottenham hotspur|tottenham|spurs"],
- ["t","Name a city that has hosted the Summer Olympics","athens,paris,st louis=saint louis,london,stockholm,antwerp,amsterdam,los angeles=la,berlin,helsinki,melbourne,rome,tokyo,mexico city,munich,montreal,moscow,seoul,barcelona,atlanta,sydney,beijing,rio de janeiro|rio"],
- ["t","Name an NBA team (nickname)","hawks,celtics,nets,hornets,bulls,cavaliers=cavs,mavericks=mavs,nuggets,pistons,warriors,rockets,pacers,clippers,lakers,grizzlies,heat,bucks,timberwolves=wolves,pelicans,knicks,thunder,magic,76ers=sixers=seventy sixers,suns,trail blazers=blazers,kings,spurs,raptors,jazz,wizards"],
- ["t","Name an NFL team (nickname)","cardinals,falcons,ravens,bills,panthers,bears,bengals,browns,cowboys,broncos,lions,packers,texans,colts,jaguars,chiefs,raiders,chargers,rams,dolphins,vikings,patriots,saints,giants,jets,eagles,steelers,49ers=niners=forty niners,seahawks,buccaneers=bucs,titans,commanders"],
- ["t","Name one of tennis's four Grand Slam tournaments","australian open,french open|roland garros,wimbledon,us open"],
- ["t","Name one of the four Olympic swimming strokes","freestyle|front crawl,backstroke,breaststroke,butterfly"],
- ["t","Name a team in rugby's Six Nations","england,france,ireland,italy,scotland,wales"],
- ["t","Name a colour of the Olympic rings","blue,yellow,black,green,red"],
- ["t","Name a country that plays Test cricket","australia,england,south africa,west indies,new zealand,india,pakistan,sri lanka,zimbabwe,bangladesh,ireland,afghanistan"],
+ ["tC","Name a country that has won the men's football World Cup","uruguay,italy,germany|west germany,brazil,england,argentina,france,spain"],
+ ["tC","Name a country that has hosted the men's football World Cup","uruguay,italy,france,brazil,switzerland,sweden,chile,england,mexico,germany|west germany,argentina,spain,united states=usa=us=america,south korea=korea,japan,south africa,russia,qatar,canada"],
+ ["tC","Name a country that has won the Africa Cup of Nations","egypt,cameroon,ghana,nigeria,ivory coast|cote divoire,algeria,dr congo=democratic republic of the congo=drc=zaire,zambia,tunisia,sudan,senegal,ethiopia,morocco,south africa,congo=republic of the congo"],
+ ["t-","Name a club that has won the Premier League","manchester united=man united=man utd,blackburn rovers|blackburn,arsenal,chelsea,manchester city=man city,leicester city|leicester,liverpool"],
+ ["t-","Name one of the Premier League's “Big Six” clubs","arsenal,chelsea,liverpool,manchester city=man city,manchester united=man united=man utd,tottenham hotspur|tottenham|spurs"],
+ ["t-","Name a city that has hosted the Summer Olympics","athens,paris,st louis=saint louis,london,stockholm,antwerp,amsterdam,los angeles=la,berlin,helsinki,melbourne#s,rome,tokyo,mexico city,munich,montreal,moscow,seoul,barcelona,atlanta,sydney#s,beijing,rio de janeiro|rio#s"],
+ ["t-","Name an NBA team (nickname)","hawks,celtics,nets,hornets,bulls,cavaliers=cavs,mavericks=mavs,nuggets,pistons,warriors,rockets,pacers,clippers,lakers,grizzlies,heat,bucks,timberwolves=wolves,pelicans,knicks,thunder,magic,76ers=sixers=seventy sixers,suns,trail blazers=blazers,kings,spurs,raptors,jazz,wizards"],
+ ["t-","Name an NFL team (nickname)","cardinals,falcons,ravens,bills,panthers,bears,bengals,browns,cowboys,broncos,lions,packers,texans,colts,jaguars,chiefs,raiders,chargers,rams,dolphins,vikings,patriots,saints,giants,jets,eagles,steelers,49ers=niners=forty niners,seahawks,buccaneers=bucs,titans,commanders"],
+ ["t-","Name one of tennis's four Grand Slam tournaments","australian open#s,french open|roland garros,wimbledon,us open"],
+ ["t-","Name one of the four Olympic swimming strokes","freestyle|front crawl,backstroke,breaststroke,butterfly"],
+ ["tC","Name a team in rugby's Six Nations","england,france,ireland,italy,scotland,wales"],
+ ["t-","Name a colour of the Olympic rings","blue#y,yellow#y,black,green,red#y"],
+ ["tC","Name a country that plays Test cricket","australia,england,south africa,west indies,new zealand,india,pakistan,sri lanka,zimbabwe,bangladesh,ireland,afghanistan"],
+ // more geography
+ ["gC","Name a country that borders Tanzania","kenya,uganda,rwanda,burundi,dr congo=democratic republic of the congo=drc=congo kinshasa,zambia,malawi,mozambique"],
+ ["gC","Name a country that borders South Africa","namibia,botswana,zimbabwe,mozambique,eswatini|swaziland,lesotho"],
+ ["gC","Name a country that borders Kenya","ethiopia,somalia,south sudan,tanzania,uganda"],
+ ["gC","Name a country that borders Zambia","dr congo=democratic republic of the congo=drc=congo kinshasa,tanzania,malawi,mozambique,zimbabwe,botswana,namibia,angola"],
+ ["gC","Name a country that borders Nigeria","benin,niger,chad,cameroon"],
+ ["gC","Name a country that borders Ghana","ivory coast|cote divoire,burkina faso,togo"],
+ ["gC","Name a member of the East African Community","burundi,dr congo=democratic republic of the congo=drc=congo kinshasa,kenya,rwanda,somalia,south sudan,tanzania,uganda"],
+ ["gC","Name a country that borders Austria","germany,czech republic|czechia,slovakia,hungary,slovenia,italy,switzerland,liechtenstein"],
+ ["gC","Name a country that borders France","belgium,luxembourg,germany,switzerland,italy,monaco,spain,andorra"],
+ ["gC","Name a country that borders Switzerland","france,germany,austria,liechtenstein,italy"],
+ ["gC","Name a country that borders Italy","france,switzerland,austria,slovenia,san marino,vatican city=vatican"],
+ ["gC","Name a country that borders Poland","germany,czech republic|czechia,slovakia,ukraine,belarus,lithuania,russia"],
+ ["gC","Name a country that borders Russia","norway,finland,estonia,latvia,lithuania,poland,belarus,ukraine,georgia,azerbaijan,kazakhstan,china,mongolia,north korea"],
+ ["gC","Name a country that borders Argentina","chile,bolivia,paraguay,brazil,uruguay"],
+ ["gC","Name a country that borders Thailand","myanmar|burma,laos,cambodia,malaysia"],
+ ["gC","Name a country that borders Saudi Arabia","jordan,iraq,kuwait,qatar,united arab emirates=uae=emirates,oman,yemen"],
+ ["gC","Name a permanent member of the UN Security Council","china,france,russia,united kingdom=uk=britain=great britain,united states=usa=us=america=united states of america"],
+ ["gC","Name a G20 country","argentina,australia,brazil,canada,china,france,germany,india,indonesia,italy,japan,mexico,russia,saudi arabia,south africa,south korea=korea,turkey|turkiye,united kingdom=uk=britain=great britain,united states=usa=us=america=united states of america"],
+ ["gC","Name a founding member of NATO","belgium,canada,denmark,france,iceland,italy,luxembourg,netherlands|holland,norway,portugal,united kingdom=uk=britain=great britain,united states=usa=us=america=united states of america"],
+ // families and groups
+ ["p-","Name one of the four Pevensie children in Narnia","peter,susan#f,edmund,lucy#f"],
+ ["m-","Name a member of ABBA (first name)","agnetha#f,bjorn,benny,anni frid|frida#f"],
+ ["m-","Name a member of Fleetwood Mac's Rumours line-up (first name)","stevie#f,lindsey,christine#f,john,mick"],
+ ["p-","Name a member of the Belcher family in Bob's Burgers","bob#p,linda#fp,tina#f,gene,louise#f"],
+ ["p-","Name a member of the Griffin family in Family Guy","peter#p,lois#fp,meg#f,chris,stewie,brian"],
+ ["p-","Name a member of the Parr family in The Incredibles","bob=mr incredible#p,helen=elastigirl#fp,violet#f,dash,jack jack"],
+ ["p-","Name one of the six classic Cluedo suspects (last name)","scarlett=scarlet=miss scarlett=miss scarlet#fy(red),mustard=colonel mustard#y(yellow),white=mrs white#f,green=reverend green=mr green,peacock=mrs peacock#fy(blue),plum=professor plum"],
+ ["p-","Name one of the eight Bridgerton siblings","anthony,benedict,colin,daphne#f,eloise#f,francesca#f,gregory,hyacinth#f"],
+ ["p-","Name a member of the Heeler family in Bluey","bandit#p,chilli#fp,bluey#f,bingo#f"],
+ ["p-","Name a member of Peppa Pig's family","peppa#f,george,mummy pig=mummy=mommy pig=mommy#fp,daddy pig=daddy#p"],
+ ["p-","Name a member of the Rose family in Schitt's Creek","johnny#p,moira#fp,david,alexis#f"],
+ ["p-","Name a member of the Banks family in Mary Poppins","george#p,winifred#fp,jane#f,michael"],
+ ["p-","Name one of the nine Weasleys in Harry Potter","arthur#p,molly#fp,bill,charlie,percy,fred,george,ron,ginny#f"],
+ ["p-","Name a member of the Jetson family","george#p,jane#fp,judy#f,elroy"],
+ ["p-","Name one of the four Sopranos in Tony's household","tony#p,carmela#fp,meadow#f,aj=anthony jr=a j=anthony"],
+ ["p-","Name one of the four Roy siblings in Succession","connor,kendall,roman,shiv=siobhan#f"],
+ ["p-","Name one of the five Guardians of the Galaxy in the 2014 film","star lord=peter quill=quill=starlord,gamora#f,drax,rocket,groot"],
+ ["p-","Name a Powerpuff Girl","blossom,bubbles#y(blue),buttercup"],
+ ["x-","Name a colour on a Rubik's Cube","white,yellow#y,red#y,orange,blue#y,green"],
+ ["t-","Name a ball colour in snooker (not the white)","red#y,yellow#y,green,brown,blue#y,pink,black"],
 ];
 /* ---------- Words ---------- */
 const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim().replace(/^the /,'');
-const DISPLAY = {'wall e':'WALL-E','x ray':'X-Ray','j hope':'J-Hope','rm':'RM','dr congo':'DR Congo','guinea bissau':'Guinea-Bissau','timor leste':'Timor-Leste','cote divoire':"Côte d'Ivoire",'sao tome and principe':'São Tomé and Príncipe','mckinley':'McKinley','laa laa':'Laa-Laa','scooby doo':'Scooby-Doo','half blood prince':'Half-Blood Prince','dartagnan':"D'Artagnan",'khloe':'Khloé','us open':'US Open','st louis':'St. Louis','monsters inc':'Monsters, Inc.','a bugs life':"A Bug's Life",'a hard days night':"A Hard Day's Night",'sgt peppers lonely hearts club band':"Sgt. Pepper's Lonely Hearts Club Band",'sgt pepper':'Sgt. Pepper','philosophers stone':"Philosopher's Stone",'sorcerers stone':"Sorcerer's Stone",'magicians nephew':"Magician's Nephew",'lion the witch and the wardrobe':'Lion, the Witch and the Wardrobe','christ the redeemer':'Christ the Redeemer'};
+const DISPLAY = {'wall e':'WALL-E','x ray':'X-Ray','j hope':'J-Hope','rm':'RM','dr congo':'DR Congo','guinea bissau':'Guinea-Bissau','timor leste':'Timor-Leste','cote divoire':"Côte d'Ivoire",'sao tome and principe':'São Tomé and Príncipe','mckinley':'McKinley','laa laa':'Laa-Laa','scooby doo':'Scooby-Doo','half blood prince':'Half-Blood Prince','dartagnan':"D'Artagnan",'khloe':'Khloé','us open':'US Open','st louis':'St. Louis','monsters inc':'Monsters, Inc.','a bugs life':"A Bug's Life",'a hard days night':"A Hard Day's Night",'sgt peppers lonely hearts club band':"Sgt. Pepper's Lonely Hearts Club Band",'sgt pepper':'Sgt. Pepper','philosophers stone':"Philosopher's Stone",'sorcerers stone':"Sorcerer's Stone",'magicians nephew':"Magician's Nephew",'lion the witch and the wardrobe':'Lion, the Witch and the Wardrobe','christ the redeemer':'Christ the Redeemer','star lord':'Star-Lord','jack jack':'Jack-Jack','anni frid':'Anni-Frid','bjorn':'Björn','aj':'AJ','turkiye':'Türkiye','tinky winky':'Tinky Winky'};
 const title = s => DISPLAY[s] || s.replace(/(^|[ -])([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/ (Of|The|And|In|At|A|With|On|Is|To|Da|De|La|Du|His|For)(?= )/g,m=>m.toLowerCase());
-const QS = BANK.map(([cat,q,list],id)=>{
-  const items=[], seen=new Set();
-  for(const raw of list.split(',')){
+const QS = BANK.map(([code,q,list],id)=>{
+  const items=[], seen=new Set(), byWord=new Map();
+  for(let raw of list.split(',')){
+    let tags='', note='';
+    raw = raw.replace(/#([a-z]+)(?:\(([^)]*)\))?\s*$/,(m,t,n)=>{tags=t;note=n||'';return ''});
     const al=[]; let c=null;
     for(const v of raw.split('|')){
       const names=v.split('=').map(s=>s.trim().replace(/^the /,'')).filter(Boolean), w=names[0];
@@ -388,9 +472,10 @@ const QS = BANK.map(([cat,q,list],id)=>{
       for(const n of names) al.push({n:norm(n),w});
     }
     if(seen.has(c)) continue; seen.add(c);
-    items.push({c,al});
+    const it={c,al,tags,note}; items.push(it);
+    for(const x of al) byWord.set(x.w,it);
   }
-  return {id,cat,q,items};
+  return {id,cat:code[0],kind:code[1],q,items,byWord};
 });
 const letters = s => s.toLowerCase().replace(/[^a-z]/g,'');
 
@@ -461,43 +546,71 @@ const PLAY = [
   {id:'ar',d:'contains the letters AR together',ex:'AR in MARS',hit:rx(/ar/)},
   ...[['r','an R','R in FRANCE'],['s','an S','S in SPAIN'],['n','an N','N in CHINA'],['t','a T','T in ITALY'],['l','an L','L in CHILE'],['o','an O','O in TOGO']].map(([c,a,ex])=>({id:'has'+c,d:`contains ${a}`,ex,hit:rx(new RegExp(c))})),
 ];
-const ALL = [...HIDE,...PLAY];
+/* Themed patterns are about what an answer is, not how it is spelled. Each one
+   is a fact that is true of some answers. Facts about countries and states are
+   lists applied to every question of that kind; the rest are tags in the bank. */
+const fact = (id,d,o) => ({id,d,fact:true,tag:o.tag||'',kinds:o.kinds||'',set:new Set((o.list||'').split(',').map(s=>s.trim()).filter(Boolean))});
+const FACTS = [
+  fact('landlocked','is landlocked',{kinds:'CS',list:'botswana,burkina faso,burundi,central african republic,chad,eswatini,ethiopia,lesotho,malawi,mali,niger,rwanda,south sudan,uganda,zambia,zimbabwe,bolivia,paraguay,austria,czech republic,hungary,luxembourg,slovakia,switzerland,liechtenstein,andorra,san marino,vatican city,belarus,afghanistan,bhutan,kazakhstan,kyrgyzstan,laos,mongolia,nepal,tajikistan,azerbaijan,arizona,arkansas,colorado,idaho,illinois,indiana,iowa,kansas,kentucky,michigan,minnesota,missouri,montana,nebraska,nevada,new mexico,north dakota,ohio,oklahoma,pennsylvania,south dakota,tennessee,utah,vermont,west virginia,wisconsin,wyoming,alberta,saskatchewan'}),
+  fact('monarchy','has a king, queen or other monarch as its head of state',{kinds:'C',list:'united kingdom,england,scotland,wales,northern ireland,spain,sweden,norway,denmark,netherlands,belgium,luxembourg,liechtenstein,monaco,andorra,japan,thailand,cambodia,malaysia,brunei,bhutan,saudi arabia,oman,united arab emirates,qatar,bahrain,kuwait,jordan,morocco,lesotho,eswatini,tonga,australia,new zealand,papua new guinea,solomon islands,tuvalu,canada,belize'}),
+  fact('olympics','has hosted the Olympic Games',{kinds:'C',list:'greece,france,united states,united kingdom,england,sweden,belgium,netherlands,germany,finland,australia,italy,japan,mexico,canada,russia,south korea,spain,china,brazil,switzerland,norway,austria'}),
+  fact('left','is a place where traffic drives on the left',{kinds:'C',list:'united kingdom,england,scotland,wales,northern ireland,ireland,cyprus,malta,japan,india,pakistan,bangladesh,sri lanka,nepal,bhutan,maldives,thailand,malaysia,singapore,indonesia,brunei,timor leste,australia,new zealand,papua new guinea,fiji,kiribati,nauru,samoa,solomon islands,tonga,tuvalu,south africa,botswana,eswatini,kenya,lesotho,malawi,mauritius,mozambique,namibia,seychelles,tanzania,uganda,zambia,zimbabwe,guyana,suriname,west indies'}),
+  fact('south','lies entirely south of the Equator',{kinds:'C',tag:'s',list:'angola,botswana,burundi,comoros,eswatini,lesotho,madagascar,malawi,mauritius,mozambique,namibia,rwanda,seychelles,south africa,tanzania,zambia,zimbabwe,argentina,bolivia,chile,paraguay,peru,uruguay,australia,fiji,new zealand,papua new guinea,samoa,solomon islands,tonga,tuvalu,vanuatu,nauru,timor leste'}),
+  fact('pop100','has more than 100 million people',{kinds:'C',list:'india,china,united states,indonesia,pakistan,nigeria,brazil,bangladesh,russia,ethiopia,mexico,japan,philippines,egypt,dr congo,vietnam'}),
+  fact('female','is female',{tag:'f'}),
+  fact('parent','is a parent in that family',{tag:'p'}),
+  fact('primary','is red, yellow or blue, the primary colours',{tag:'y'}),
+];
+const ALL = [...FACTS,...HIDE,...PLAY];
 const markById = id => ALL.find(m=>m.id===id);
 const HITS = new Map();
-const hitOf = (m,s) => {const k=m.id+'|'+s;if(!HITS.has(k)){const l=letters(s);HITS.set(k,l?m.hit(l,s)||null:null)}return HITS.get(k)};
-const forbids = (m,s) => !!hitOf(m,s);
-const coverage = (m,q) => q.items.filter(it=>forbids(m,it.c)).length/q.items.length;
-const split = (m,q) => {const bad=q.items.filter(it=>forbids(m,it.c));return {q,bad,good:q.items.length-bad.length,cov:bad.length/q.items.length}};
+function hitOf(m,s,qid){ // letter positions that show the pattern ([] for a themed pattern), or null
+  if(m.fact){const q=QS[qid], it=q&&q.byWord.get(s); return it&&((m.tag&&it.tags.includes(m.tag))||(m.kinds.includes(q.kind)&&m.set.has(it.c)))?[]:null}
+  const k=m.id+'|'+s; if(!HITS.has(k)){const l=letters(s);HITS.set(k,l?m.hit(l,s)||null:null)} return HITS.get(k);
+}
+const forbids = (m,s,qid) => !!hitOf(m,s,qid);
+const split = (m,q) => {const bad=q.items.filter(it=>forbids(m,it.c,q.id));return {q,bad,good:q.items.length-bad.length,cov:bad.length/q.items.length}};
 
 /* ---------- Seeded randomness ---------- */
 const hash = s => {let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);return a>>>0};
 const rng = seed => {let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 
 /* ---------- Building a day ----------
-   The share of answers that have the pattern rises from about a quarter at
-   question 1 to most of them at question 7, and the first two questions have
-   long lists. A day is only used if answering at random would get through all
-   seven questions less than 5% of the time. */
+   Three days in five use a themed pattern and the rest a spelling pattern. The share of
+   answers that have the pattern rises through the seven questions. A day is
+   only used if answering at random would get through all seven questions less
+   than 5% of the time. */
 const TARGET = [.28,.36,.44,.52,.6,.68,.76];
-const LUCK = 0.05;
+const LUCK = 0.05, THEMED = 0.6; // THEMED is the share of themed games in practice
 /* A pattern is playable when enough questions split on it. */
 const MARKS = ALL.filter(m=>{
-  const s=QS.map(q=>split(m,q)).filter(x=>x.bad.length&&x.good).sort((a,b)=>b.cov-a.cov);
-  return s.length>=12 && s.slice(0,9).reduce((p,x,i)=>i<2?p:p*(1-x.cov),1) < LUCK;
+  const s=QS.map(q=>split(m,q)).filter(x=>x.bad.length&&x.good).sort((a,b)=>b.cov-a.cov), skip=Math.max(0,Math.min(2,s.length-7));
+  return s.length>=(m.fact?8:12) && s.slice(skip,skip+7).reduce((p,x)=>p*(1-x.cov),1) < LUCK;
 });
-function buildClimb(seed){
+const POOL = [MARKS.filter(m=>m.fact), MARKS.filter(m=>!m.fact)];
+/* The daily pattern comes from a fixed rotation, so nearby days never repeat one:
+   every block of five days has three themed days and two spelling days in a
+   shuffled order, and each kind works through its whole pool before reusing any. */
+const perm = (n,seed) => {const r=rng(hash(seed)),a=Array.from({length:n},(_,i)=>i);for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function dailyMark(no){
+  const d=Math.max(0,no-1), block=Math.floor(d/5), pos=d%5, kinds=perm(5,'kind|'+block).map(x=>x<3?0:1), t=kinds[pos];
+  const k=block*(t?2:3)+kinds.slice(0,pos).filter(x=>x===t).length, pool=POOL[t], n=pool.length, cyc=Math.floor(k/n), order=perm(n,'order|'+t+'|'+cyc);
+  if(cyc>0&&order[0]===perm(n,'order|'+t+'|'+(cyc-1))[n-1]) [order[0],order[2]]=[order[2],order[0]];
+  return pool[order[k%n]].id;
+}
+function buildClimb(seed,markId){
   const r = rng(hash(seed));
-  for(let tries=0;tries<800;tries++){
-    const mark = MARKS[Math.floor(r()*MARKS.length)];
+  for(let tries=0;tries<1200;tries++){
+    const from = POOL[r()<THEMED?0:1], mark = markId?markById(markId):from[Math.floor(r()*from.length)];
     const used = new Set(), cats = {}, gates = [];
     const pool = QS.map(q=>({...split(mark,q),j:r()*.16})).filter(x=>x.bad.length&&x.good);
     for(let k=0;k<7;k++){
-      const ok = pool.filter(x=>!used.has(x.q.id)&&(cats[x.q.cat]||0)<2&&(k>1||x.q.items.length>=8))
+      const ok = pool.filter(x=>!used.has(x.q.id)&&(mark.fact||((cats[x.q.cat]||0)<2&&(k>1||x.q.items.length>=8))))
         .sort((a,b)=>Math.abs(a.cov-TARGET[k])+a.j-Math.abs(b.cov-TARGET[k])-b.j);
       if(!ok.length) break;
       const x = ok[Math.floor(r()*Math.min(3,ok.length))];
       used.add(x.q.id); cats[x.q.cat]=(cats[x.q.cat]||0)+1;
-      gates.push({qid:x.q.id, q:x.q.q, n:x.q.items.length, cov:x.cov, kWord:x.bad[Math.floor(r()*x.bad.length)].c});
+      gates.push({qid:x.q.id, q:x.q.q, cov:x.cov, kWord:x.bad[Math.floor(r()*x.bad.length)].c});
     }
     if(gates.length===7 && gates.reduce((p,g)=>p*(1-g.cov),1)<=LUCK){
       const head=gates.slice(0,2), rest=gates.slice(2).sort((a,b)=>a.cov-b.cov); // harder as it goes
@@ -559,7 +672,7 @@ const today = new Date(), TODAY = dayKey(today);
 const NO = Math.round((Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())-EPOCH)/864e5)+1;
 const yest = dayKey(new Date(today.getFullYear(),today.getMonth(),today.getDate()-1));
 const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const RKEY = 'kasozi:v4:'+TODAY, SKEY = 'kasozi:v3:stats', MKEY = 'kasozi:v3:mute';
+const RKEY = 'kasozi:v5:'+TODAY, SKEY = 'kasozi:v3:stats', MKEY = 'kasozi:v3:mute';
 const getStats = () => Object.assign({played:0,summits:0,streak:0,maxStreak:0,named:0,last:null,lastWin:null,dist:[0,0,0,0,0,0,0,0]}, store.get(SKEY)||{});
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -590,17 +703,18 @@ function openModal(html,after){$('mBody').innerHTML=html;$('scrim').hidden=false
 function closeModal(){if($('scrim').hidden)return;$('scrim').hidden=true;const f=onModalClose;onModalClose=null;f&&f()}
 const longDate = today.toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
 
-/* An answer drawn as letter tiles. hits marks the letters that show the pattern. */
-function tiles(text, hits, maxSize){
-  const words = text.split(' '), isL = ch => /[a-z]/i.test(ch.normalize('NFD')[0]), isT = ch => isL(ch)||/[0-9]/.test(ch);
-  const longest = Math.max(1,...words.map(w=>[...w].length)), total = [...text].filter(isT).length;
-  const W = Math.min(528,innerWidth-32), cap = Math.min(maxSize||44, total>24?26:total>15?32:44);
-  const s = Math.max(15,Math.min(cap,Math.floor((W-(longest-1)*3)/longest)));
-  let n=-1, i=0;
-  return `<div class="word" style="--s:${s}px" role="img" aria-label="${esc(text)}">`+words.map(w=>`<span class="wd">${[...w].map(ch=>{
-    if(isL(ch)){n++;return `<i style="--i:${i++}"${hits&&hits.has(n)?' class="hit"':''}>${esc(ch)}</i>`}
-    return isT(ch)?`<i style="--i:${i++}">${ch}</i>`:`<b>${esc(ch)}</b>`}).join('')}</span>`).join('')+`</div>`;
+/* An answer as text, with the letters that show a spelling pattern marked. */
+function marked(text, hits){
+  let n=-1, out='', open=false;
+  for(const ch of text){
+    const isL=/[a-z]/i.test(ch.normalize('NFD')[0]); if(isL) n++;
+    const on=isL&&hits.has(n);
+    if(on&&!open){out+='<mark>';open=true} else if(!on&&open&&isL){out+='</mark>';open=false}
+    out+=esc(ch);
+  }
+  return out+(open?'</mark>':'');
 }
+const STAMP = {ok:'<span class="stamp"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>',bad:'<span class="stamp"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span>'};
 
 /* Petals: a small burst from a point, or a shower across the screen. */
 const PETAL = ['#e98aa5','#f2b33d','#f4b6c6','#e98aa5'];
@@ -627,6 +741,8 @@ function makeKz(host){
   return svg;
 }
 const kzSplash = makeKz($('kzSplash')), kz = makeKz($('kzGame'));
+for(const id of ['sceneSplash','sceneGame']) $(id).appendChild($('sceneT').content.cloneNode(true));
+if(!calm) $('sceneSplash').insertAdjacentHTML('beforeend',[7,19,33,48,61,76,90].map((x,i)=>`<i class="drift" style="left:${x}%;--sx:${i%2?-70:90}px;animation-duration:${11+i*1.7}s;animation-delay:${-i*2.3}s"></i>`).join(''));
 kzSplash.querySelector('.climber').remove(); kzSplash.querySelector('.steps').remove();
 function mood(m){kz.setAttribute('class','kz'+(m&&m!=='idle'?' '+m:''));kz.querySelector('.mouth').setAttribute('d',MOUTH[(m||'idle').split(' ')[0]]||MOUTH.idle)}
 function setClimb(k,fall){ // k: 0 base, 1..7 questions passed, 8 top
@@ -668,12 +784,13 @@ function tick(now){
 let S=null, phase='idle';
 function save(){if(S&&S.mode==='daily')store.set(RKEY,{round:S.round,picks:S.picks,status:S.status,lostBy:S.lostBy,t:S.t,named:S.named,guess:S.guess})}
 function newRun(mode,seed,rec){
-  S={mode,seed,climb:buildClimb(seed),round:0,picks:[],status:'play',lostBy:null,t:0,named:null,guess:null};
+  S={mode,seed,climb:buildClimb(seed,mode==='daily'?dailyMark(NO):null),round:0,picks:[],status:'play',lostBy:null,t:0,named:null,guess:null};
   if(rec) for(const k of ['round','picks','status','lostBy','t','named','guess']) if(rec[k]!=null) S[k]=rec[k];
 }
 const G = i => S.climb.gates[i];
 const mark = () => markById(S.climb.mark);
-const hitSet = w => new Set(hitOf(mark(),w)||[]);
+const hitSet = (w,i) => new Set(hitOf(mark(),w,G(i).qid)||[]);
+const noteOf = (w,i) => {const it=QS[G(i).qid].byWord.get(w);return it?it.note:''};
 function showView(v){$('splash').hidden=v!=='splash';$('game').hidden=v!=='game';window.scrollTo(0,0)}
 const evidence = () => { // every answer the player has seen that has the pattern
   const pos=S.picks.map((p,i)=>G(i).kWord);
@@ -704,7 +821,7 @@ function beginDaily(){
   newRun('daily','kasozi|'+TODAY,store.get(RKEY));
   showView('game');
   if(S.status!=='play') return showEnd(true);
-  if(!store.get('kasozi:v4:seen')){store.set('kasozi:v4:seen',1);setClimb(S.round);mood('idle');say('','Kasozi');$('clock').hidden=true;$('playArea').hidden=true;openModal(helpHTML(),()=>ask(true))}
+  if(!store.get('kasozi:v5:seen')){store.set('kasozi:v5:seen',1);setClimb(S.round);mood('idle');say('','Kasozi');$('clock').hidden=true;$('playArea').hidden=true;openModal(helpHTML(),()=>ask(true))}
   else ask(true);
 }
 function beginPractice(){newRun('practice','practice|'+Date.now()+'|'+Math.random());showView('game');ask(false)}
@@ -713,7 +830,7 @@ function ask(resume){
   phase='ask';
   $('playArea').hidden=false; $('unmask').hidden=true; $('rows').hidden=true; $('rows').innerHTML=''; $('hint').innerHTML=''; $('hint').hidden=false;
   mood('idle'); setClimb(S.round); renderTrail();
-  say(`Question ${S.round+1} of 7${S.mode==='practice'?' · practice':''} · ${g.n} possible answers`, g.q);
+  say(`Question ${S.round+1} of 7${S.mode==='practice'?' · practice':''}`, g.q);
   $('typed').hidden=false; $('ans').value=''; $('ans').disabled=false; $('submit').disabled=true; $('next').hidden=true;
   $('ans').focus({preventScroll:true});
   let elapsed=0;
@@ -731,35 +848,34 @@ function submit(){
   const res=checkAnswer(G(S.round).qid,raw);
   if(res.word) return judge(res.word);
   if(res.sug.length){grace(7000);nope(`<span>Did you mean</span>${res.sug.map((w,i)=>`<button class="sg" type="button" style="--i:${i}" data-w="${esc(w)}">${esc(title(w))}</button>`).join('')}`)}
-  else nope(`<span>Not one of the ${G(S.round).n} answers. Check the spelling, or try another.</span>`);
+  else nope(`<span>That is not on the list. Check the spelling, or try another answer.</span>`);
 }
-function row(cls,label,word,max){return `<div class="row ${cls}"><p class="rl">${esc(label)}</p>${tiles(title(word),null,max)}</div>`}
-const sizeOf = el => parseFloat(el.querySelector('.word').style.getPropertyValue('--s'))||44;
+function row(cls,label,word){return `<div class="row ${cls}"><p class="rl">${esc(label)}</p><div class="plq">${esc(title(word))}</div></div>`}
 function judge(word){
   stopTimer(); phase='reveal';
-  const r=S.round, g=G(r), lost=forbids(mark(),word);
+  const r=S.round, g=G(r), lost=forbids(mark(),word,g.qid);
   S.picks.push(word);
   if(lost){S.status='lost';S.lostBy='pick'} else S.round++;
   if(!lost&&S.round===7) S.status='won';
   S.t=0; save(); if(S.status!=='play') finishStats();
   $('clock').hidden=true; $('ans').disabled=true; $('ans').blur(); $('typed').hidden=true; $('hint').hidden=true;
-  $('rows').hidden=false; $('rows').innerHTML=row('mine','Your answer',word,40);
+  $('rows').hidden=false; $('rows').innerHTML=row('mine','Your answer',word);
   mood('think'); sfx.drum();
   setTimeout(()=>{
-    const mine=$('rows').firstElementChild, n=letters(word).length;
+    const mine=$('rows').firstElementChild, plq=mine.querySelector('.plq');
     if(lost){
-      mine.classList.add('bad'); mine.querySelector('.rl').innerHTML='Your answer <b>Has the pattern</b>';
+      mine.classList.add('bad'); mine.querySelector('.rl').textContent='Your answer has the pattern'; plq.insertAdjacentHTML('beforeend',STAMP.bad);
       $('rows').insertAdjacentHTML('beforeend',`<p class="msg">${esc(title(word))} is a correct answer, but it has the hidden pattern. Game over.</p>`);
       mood('no'); rocks(); sfx.lose(); setClimb(0,true); phase='over'; nextBtn('See the pattern',900);
     } else {
-      mine.classList.add('ok'); mine.querySelector('.rl').innerHTML='Your answer <b>Safe</b>';
-      sfx.safe(n); setClimb(S.round); setTimeout(()=>burstAt(mine.querySelector('.word'),S.status==='won'?0:14),120);
+      mine.classList.add('ok'); mine.querySelector('.rl').textContent='Your answer is safe'; plq.insertAdjacentHTML('beforeend',STAMP.ok);
+      sfx.safe(Math.min(8,Math.max(3,letters(word).length))); setClimb(S.round); setTimeout(()=>burstAt(plq,S.status==='won'?0:14),120);
       if(S.status==='won'){
         phase='over'; mood('beaten won'); setTimeout(()=>{setClimb(8);sfx.win();petals(80,0,0,true)},650);
         $('rows').insertAdjacentHTML('beforeend',`<p class="msg">You got through all 7 questions. You win.</p>`); nextBtn('Guess the pattern',1500);
       } else {
         phase='safe'; mood('grump');
-        setTimeout(()=>{$('rows').insertAdjacentHTML('beforeend',row('ex','This answer has the pattern',g.kWord,sizeOf(mine)))},550); nextBtn('Next question',850);
+        setTimeout(()=>{$('rows').insertAdjacentHTML('beforeend',row('ex','This answer has the pattern',g.kWord))},550); nextBtn('Next question',850);
       }
     }
   },1000);
@@ -772,7 +888,7 @@ function timeout(){
   S.picks.push(null); S.status='lost'; S.lostBy='time'; S.t=0; save(); finishStats();
   $('clock').hidden=true; $('ans').disabled=true; $('ans').blur(); $('typed').hidden=true; $('hint').hidden=true;
   $('rows').hidden=false;
-  $('rows').innerHTML=`<p class="msg" style="margin:0">Time ran out. Game over.</p>`+row('ex','This answer has the pattern',g.kWord,40);
+  $('rows').innerHTML=`<p class="msg" style="margin:0">Time ran out. Game over.</p>`+row('ex','This answer has the pattern',g.kWord);
   mood('smug'); sfx.lose(); setClimb(0,true); nextBtn('See the pattern',900);
 }
 function finishStats(){
@@ -792,7 +908,7 @@ function showEnd(fromSplash){
   const where = won ? 'You got through all 7' : S.lostBy==='time' ? `Out of time on question ${S.round+1}` : `Out on question ${S.round+1}`;
   if(S.named==null){
     mood(won?'beaten won':'smug'); say(where,'What was the pattern?');
-    $('unmask').innerHTML=`<form class="guessf" id="guessf" autocomplete="off"><label for="gz">One guess. Every answer with the pattern…</label><input id="gz" type="text" maxlength="120" placeholder="e.g. has a double letter" autocapitalize="off" spellcheck="false" enterkeyhint="go"></form>
+    $('unmask').innerHTML=`<form class="guessf" id="guessf" autocomplete="off"><label for="gz">One guess. Every answer with the pattern…</label><input id="gz" type="text" maxlength="120" placeholder="e.g. is an island" autocapitalize="off" spellcheck="false" enterkeyhint="go"></form>
       <div class="actions"><button class="pill solid" id="guessBtn" type="button">Guess</button><button class="link" id="giveUp" type="button">Just show me</button></div>`;
     if(fromSplash!==true) $('gz').focus({preventScroll:true});
   } else {
@@ -800,7 +916,7 @@ function showEnd(fromSplash){
     const pos=evidence();
     $('unmask').innerHTML=`${S.guess?`<p class="verdict"><b class="${S.named?'y':''}">${S.named?'Correct':'Not it'}</b><span>You guessed “${esc(S.guess)}”</span></p>`:''}
       <p class="cap">${S.mode==='daily'?'Today’s pattern':'The pattern'}</p><p class="secret">An answer loses if it ${esc(mark().d)}.</p>
-      <div class="proof">${pos.map((w,i)=>`<div style="--r:${i}">${tiles(title(w),hitSet(w),30)}</div>`).join('')}</div>
+      <ul class="proof">${pos.map((w,i)=>`<li style="--r:${i}"><span>${marked(title(w),hitSet(w,i))}</span>${noteOf(w,i)?`<small>${esc(noteOf(w,i))}</small>`:''}</li>`).join('')}</ul>
       <div class="actions"><button class="pill solid" id="openRes" type="button">${S.mode==='daily'?'See results':'Play again'}</button></div>`;
     $('trail').hidden=true;
     if(fromSplash===true) openModal(resultsHTML());
@@ -810,7 +926,7 @@ function showEnd(fromSplash){
    One stray extra idea is forgiven; a list of everything is not. */
 const startRe = '(start|begin|first|initial|open)', endRe = '(\\bend|last|final|finish)', NOT = '(no|not|without|lacks?|missing|never|doesnt|dont|zero|none)';
 const KW = {animal:/animal|creature|beast/,body:/body|anatom/,colour:/colou?r/,note:/\bnotes?\b|do.?re.?mi|solf|music|scale/,pronoun:/pronoun/,name:/\bnames?\b|nickname/,
-  family:/famil|relative|parent|\bmum|\bmom|\bdad/,drink:/drink|beverage|alcohol/,sound:/sound|noise|exclam|interject/,prep:/preposition/,be:/to be\b|\bverb/,
+  family:/(contain|hid|inside|has|have|letters|spell|word)[^,;]*(famil|relative|\bmum|\bmom|\bdad|\bma\b|\bpa\b)|famil[^,;]*(word|member)/,drink:/drink|beverage|alcohol/,sound:/sound|noise|exclam|interject/,prep:/preposition/,be:/to be\b|\bverb/,
   metal:/metal/,time:/\btime|\bunits?\b|period/,home:/sleep|\blive|home|hous|\bbed/,number:/number|digit|\bcount/,vehicle:/vehicle|transport|\bcars?\b/,
   person:/\bman\b|\bmen\b|person|people|\bboy|human/,greek:/greek/,month:/month|calendar/,day:/\bdays?\b|week/,greet:/greet|hello|\bhi\b/,tree:/\btrees?\b|wood/,food:/food|\beat|edible/,conj:/conjunction|connective|joining|linking|\band\b.*\bor\b|\bor\b.*\band\b/,
   dbl:/double|twice in a row|repeated letter|two of the same|same letter (twice|next|side|back)|letter twice|two identical/,
@@ -839,6 +955,17 @@ const KW = {animal:/animal|creature|beast/,body:/body|anatom/,colour:/colou?r/,n
   v3:/(three|3|four|4|several|many|multiple|lots of|most|different)[^,;]*vowels|vowels[^,;]*(three|3|different|variety)/,
   er:/\ber\b|\be (then|followed by|next to|before) (an )?r\b|\be r\b/,ar:/\bar\b|\ba (then|followed by|next to|before) (an )?r\b|\ba r\b/,
 };
+Object.assign(KW,{
+  landlocked:/land ?lock|\bno (sea|coast|ocean|beach|shore|coastline)|without (a |an |any )?(sea|coast|ocean|beach|coastline)|not (on|by|near|touching) the (sea|coast|ocean)|inland|doesnt (touch|border|have|reach)[^,;]*(sea|ocean|coast)|surrounded by (land|other)|no access to the sea/,
+  monarchy:/monarch|\bkings?\b|queen|royal|emperor|sultan|\bemir|crown|throne|kingdom/,
+  olympics:/olympi/,
+  left:/\bleft\b|right.?hand drive|wrong side of the road/,
+  south:/south(ern)? (hemisphere|of the equator|half)|(below|under|beneath) the equator|southern hem/,
+  pop100:/100 ?m|hundred million|100000000|population|populous|populated|many people|lots of people|most people/,
+  female:/female|wom[ae]n|\bgirls?\b|\bshe\b|lad(y|ies)|feminine|not (male|men|a man|boys)|daughter|sister/,
+  parent:/parent|mother|father|\bmums?\b|\bmoms?\b|\bdads?\b|has (kids|children|a child)|grown ?ups?|adults?/,
+  primary:/primary|red[^a-z]+(and |or )?(yellow|blue)|(yellow|blue)[^a-z]+(and |or )?red|blue[^a-z]+(and |or )?yellow|yellow[^a-z]+(and |or )?blue/,
+});
 KW.no = {test:t=>/negative|opposite of yes|\bn o\b/.test(t)||(/\bno\b/.test(t)&&!/\bno (letter|vowel|consonant|double|repeat|space|e|a|es|as|more|other)\b/.test(t))};
 for(const c of 'rsntlo') KW['has'+c] = new RegExp(`\\b(an?|the|letter|letters|contains?|has|have|with|includes?|uses?) ${c}s?\\b|^ ?${c}s? ?$|\\b${c}s? (in|inside|somewhere|anywhere)\\b`);
 function grade(text){
@@ -883,13 +1010,13 @@ function resultsHTML(){
 }
 function helpHTML(){
   return `<h2 id="mTitle">How to play</h2>
-    <ol class="how"><li>Every day there is one hidden pattern. It is a rule about how an answer is spelled.</li>
+    <ol class="how"><li>Every day there is one hidden pattern. It can be a fact about the answer, or something about how it is spelled.</li>
     <li>You get 7 questions. Type any correct answer. If it has the pattern, you lose.</li>
     <li>After each question you are shown one answer that has the pattern. Use these to work out what to avoid.</li>
     <li>Pass all 7 questions to win. At the end, guess the pattern.</li></ol>
-    <p class="small">Example. The pattern is “has a double letter”.</p>
+    <p class="small">Example. The pattern is “is an island”.</p>
     <p class="exq">Name a US state</p>
-    <div class="exr"><div class="ok">${tiles('Texas',null,30)}</div><span>Safe</span><div class="bad">${tiles('Hawaii',new Set([4,5]),30)}</div><span>Has the pattern</span></div>
+    <div class="exr"><b class="ok">Texas</b><span>Safe</span><b class="no">Hawaii</b><span>Has the pattern</span></div>
     <p class="small">Each question is timed. A new game starts at midnight.</p>`;
 }
 function openStats(){

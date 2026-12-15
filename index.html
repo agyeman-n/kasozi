@@ -191,6 +191,34 @@ mark{background:var(--butter);color:inherit;padding:0 1px}
 .trio b{display:block;font-family:var(--mono);font-weight:600;font-size:1.5rem;line-height:1.15}
 .trio span{font-size:.8rem;font-weight:600}
 #end .cta{margin-top:26px}
+/* ---------- Today's climbers ---------- */
+.crowd{margin-top:30px;padding-top:22px;border-top:2px solid var(--ink)}
+.crowd .cap{display:block;margin-top:24px}
+.crowd .cap:first-child{margin-top:0}
+.rank{margin-top:8px;font-size:1.05rem;line-height:1.4}
+.rank b{font-family:var(--mono);font-weight:600;font-size:1.25em}
+.climb{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;height:150px;margin-top:14px;align-items:end;border-bottom:2px solid var(--ink)}
+.climb div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.climb i{display:block;width:100%;border:2px solid var(--ink);border-bottom:0;border-radius:2px 2px 0 0;background:var(--sage);transform-origin:bottom;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}
+.climb .me i{background:var(--green)}
+.climb b{font-family:var(--mono);font-weight:500;font-size:.72rem}
+.climbx{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:5px;text-align:center;font-family:var(--mono);font-size:.82rem;font-weight:600}
+.climbx .me{background:var(--butter);outline:2px solid var(--ink)}
+.axis{margin-top:4px;text-align:center;font-size:.78rem;font-weight:600;color:var(--mute)}
+@keyframes grow{from{transform:scaleY(0)}}
+.toll{list-style:none;margin-top:10px;display:grid;gap:6px;padding:0}
+.toll li{display:grid;grid-template-columns:18px 1fr 44px;gap:10px;align-items:center;font-family:var(--mono);font-size:.85rem;font-weight:600}
+.toll i{display:block;height:14px;border:2px solid var(--ink);border-radius:2px;background:var(--sheet);overflow:hidden}
+.toll em{display:block;height:100%;background:var(--blue)}
+.toll li.me em{background:var(--butter)}
+.toll b{font-weight:500;font-size:.75rem;text-align:right}
+.prints{justify-content:flex-start;margin-top:9px}
+.prints span{display:inline-flex;align-items:baseline;gap:7px;animation:rise .4s both;animation-delay:calc(.35s + var(--r)*55ms)}
+.prints span.rare{background:var(--butter);color:var(--ink);border-color:var(--ink)}
+.prints small{font-family:var(--mono);font-weight:500;font-size:.72rem}
+.note{margin-top:8px;font-size:.85rem;color:var(--mute)}
+.deadly{margin-top:16px;font-size:.98rem;line-height:1.4}
+.deadly b{padding:1px 7px;border:2px solid var(--ink);border-radius:2px;background:var(--ink);color:var(--paper)}
 .cd{margin-top:16px;font-size:.95rem;color:var(--mute)}
 .cd b{font-family:var(--mono);font-weight:500;color:var(--ink);margin-left:.5em}
 .endArt{position:relative;flex:1;min-height:250px;margin:14px -24px 0;animation:rise .9s .1s cubic-bezier(.2,.8,.2,1) both}
@@ -379,409 +407,29 @@ body[data-view=end] #tools{top:18px;bottom:auto;left:auto;right:76px;transform:n
 <div id="fx" aria-hidden="true"></div>
 <script>
 {
-/* Questions. Every list is a complete, closed set, so any correct answer is on it.
-   Items are comma separated. "a=b" means b is another way to type a (it is judged as a).
-   "a|b" means b is a second real spelling or name (it is judged as typed).
-   Typed plurals, a leading "the", accents and punctuation are handled by the matcher. */
-const BANK = [
- // geography
- ["g","Name a country in Africa","algeria,angola,benin,botswana,burkina faso,burundi,cameroon,cape verde|cabo verde,central african republic=car,chad,comoros,congo=republic of the congo=republic of congo=congo brazzaville,dr congo=democratic republic of the congo=democratic republic of congo=drc=congo kinshasa,djibouti,egypt,equatorial guinea,eritrea,eswatini|swaziland,ethiopia,gabon,gambia,ghana,guinea,guinea bissau,ivory coast|cote divoire,kenya,lesotho,liberia,libya,madagascar,malawi,mali,mauritania,mauritius,morocco,mozambique,namibia,niger,nigeria,rwanda,sao tome and principe=sao tome,senegal,seychelles,sierra leone,somalia,south africa,south sudan,sudan,tanzania,togo,tunisia,uganda,zambia,zimbabwe"],
- ["g","Name a country in West Africa","benin,burkina faso,cape verde|cabo verde,gambia,ghana,guinea,guinea bissau,ivory coast|cote divoire,liberia,mali,mauritania,niger,nigeria,senegal,sierra leone,togo"],
- ["g","Name a country in South America","argentina,bolivia,brazil,chile,colombia,ecuador,guyana,paraguay,peru,suriname,uruguay,venezuela"],
- ["g","Name a country in Central America","belize,costa rica,el salvador,guatemala,honduras,nicaragua,panama"],
- ["g","Name a country in the European Union","austria,belgium,bulgaria,croatia,cyprus,czech republic|czechia,denmark,estonia,finland,france,germany,greece,hungary,ireland,italy,latvia,lithuania,luxembourg,malta,netherlands|holland,poland,portugal,romania,slovakia,slovenia,spain,sweden"],
- ["g","Name the capital city of a European Union country","amsterdam,athens,berlin,bratislava,brussels,bucharest,budapest,copenhagen,dublin,helsinki,lisbon,ljubljana,luxembourg=luxembourg city,madrid,nicosia,paris,prague,riga,rome,sofia,stockholm,tallinn,valletta,vienna,vilnius,warsaw,zagreb"],
- ["g","Name a country in Southeast Asia","brunei,cambodia,indonesia,laos,malaysia,myanmar|burma,philippines,singapore,thailand,timor leste|east timor,vietnam"],
- ["g","Name a country in South Asia","afghanistan,bangladesh,bhutan,india,maldives,nepal,pakistan,sri lanka"],
- ["g","Name a country in Oceania","australia,fiji,kiribati,marshall islands,micronesia,nauru,new zealand,palau,papua new guinea,samoa,solomon islands,tonga,tuvalu,vanuatu"],
- ["g","Name a country on the Arabian Peninsula","bahrain,kuwait,oman,qatar,saudi arabia,united arab emirates=uae=emirates,yemen"],
- ["g","Name a country that borders China","afghanistan,bhutan,india,kazakhstan,kyrgyzstan,laos,mongolia,myanmar|burma,nepal,north korea,pakistan,russia,tajikistan,vietnam"],
- ["g","Name a country that borders Germany","austria,belgium,czech republic|czechia,denmark,france,luxembourg,netherlands|holland,poland,switzerland"],
- ["g","Name a country that borders Uganda","dr congo=democratic republic of the congo=drc=congo,kenya,rwanda,south sudan,tanzania"],
- ["g","Name a Nordic country","denmark,finland,iceland,norway,sweden"],
- ["g","Name a G7 country","canada,france,germany,italy,japan,united kingdom=uk=britain=great britain,united states=usa=us=america=united states of america"],
- ["g","Name one of the original five BRICS countries","brazil,russia,india,china,south africa"],
- ["g","Name one of the 10 largest countries by area","russia,canada,china,united states=usa=us=america=united states of america,brazil,australia,india,argentina,kazakhstan,algeria"],
- ["g","Name a US state","alabama,alaska,arizona,arkansas,california,colorado,connecticut,delaware,florida,georgia,hawaii,idaho,illinois,indiana,iowa,kansas,kentucky,louisiana,maine,maryland,massachusetts,michigan,minnesota,mississippi,missouri,montana,nebraska,nevada,new hampshire,new jersey,new mexico,new york,north carolina,north dakota,ohio,oklahoma,oregon,pennsylvania,rhode island,south carolina,south dakota,tennessee,texas,utah,vermont,virginia,washington,west virginia,wisconsin,wyoming"],
- ["g","Name a US state that borders Mexico","california,arizona,new mexico,texas"],
- ["g","Name a Canadian province or territory","alberta,british columbia=bc,manitoba,new brunswick,newfoundland and labrador|newfoundland,nova scotia,ontario,prince edward island=pei,quebec,saskatchewan,northwest territories,nunavut,yukon"],
- ["g","Name one of Australia's six states","new south wales=nsw,queensland,south australia,tasmania,victoria,western australia"],
- ["g","Name one of the Great Lakes","superior,michigan,huron,erie,ontario"],
- ["g","Name a continent","africa,antarctica,asia,australia|oceania,europe,north america,south america"],
- ["g","Name one of the five oceans","pacific,atlantic,indian,arctic,southern|antarctic"],
- ["g","Name a country of the United Kingdom","england,scotland,wales,northern ireland"],
- ["g","Name a borough of New York City","manhattan,brooklyn,queens,bronx,staten island"],
- // history and belief
- ["h","Name a US president (last name)","washington,adams,jefferson,madison,monroe,jackson,van buren,harrison,tyler,polk,taylor,fillmore,pierce,buchanan,lincoln,johnson=lbj,grant,hayes,garfield,arthur,cleveland,mckinley,roosevelt=fdr,taft,wilson,harding,coolidge,hoover,truman,eisenhower,kennedy=jfk,nixon,ford,carter,reagan,bush,clinton,obama,trump,biden"],
- ["h","Name a president on Mount Rushmore (last name)","washington,jefferson,roosevelt,lincoln"],
- ["h","Name one of the 13 original American colonies","connecticut,delaware,georgia,maryland,massachusetts,new hampshire,new jersey,new york,north carolina,pennsylvania,rhode island,south carolina,virginia"],
- ["h","Name one of the New Seven Wonders of the World","great wall of china|great wall,petra,christ the redeemer,machu picchu,chichen itza,colosseum=coliseum,taj mahal"],
- ["h","Name one of the 12 Olympian gods of Greek myth","zeus,hera,poseidon,demeter,athena,apollo,artemis,ares,aphrodite,hephaestus,hermes,hestia,dionysus"],
- ["h","Name one of the seven deadly sins","pride,greed|avarice,lust,envy,gluttony,wrath|anger,sloth"],
- ["h","Name one of the four Gospels","matthew,mark,luke,john"],
- ["h","Name one of the six founding countries of the European Union","belgium,france,italy,luxembourg,netherlands|holland,germany|west germany"],
- // science and nature
- ["s","Name a planet in the solar system","mercury,venus,earth,mars,jupiter,saturn,uranus,neptune"],
- ["s","Name a chemical element","hydrogen,helium,lithium,beryllium,boron,carbon,nitrogen,oxygen,fluorine,neon,sodium,magnesium,aluminium|aluminum,silicon,phosphorus,sulfur|sulphur,chlorine,argon,potassium,calcium,scandium,titanium,vanadium,chromium,manganese,iron,cobalt,nickel,copper,zinc,gallium,germanium,arsenic,selenium,bromine,krypton,rubidium,strontium,yttrium,zirconium,niobium,molybdenum,technetium,ruthenium,rhodium,palladium,silver,cadmium,indium,tin,antimony,tellurium,iodine,xenon,caesium|cesium,barium,lanthanum,cerium,praseodymium,neodymium,promethium,samarium,europium,gadolinium,terbium,dysprosium,holmium,erbium,thulium,ytterbium,lutetium,hafnium,tantalum,tungsten,rhenium,osmium,iridium,platinum,gold,mercury,thallium,lead,bismuth,polonium,astatine,radon,francium,radium,actinium,thorium,protactinium,uranium,neptunium,plutonium,americium,curium,berkelium,californium,einsteinium,fermium,mendelevium,nobelium,lawrencium,rutherfordium,dubnium,seaborgium,bohrium,hassium,meitnerium,darmstadtium,roentgenium,copernicium,nihonium,flerovium,moscovium,livermorium,tennessine,oganesson"],
- ["s","Name a noble gas","helium,neon,argon,krypton,xenon,radon,oganesson"],
- ["s","Name a colour of the rainbow","red,orange,yellow,green,blue,indigo,violet"],
- ["s","Name one of the five senses","sight|vision,hearing,smell,taste,touch"],
- ["s","Name one of Jupiter's four big moons","io,europa,ganymede,callisto"],
- ["s","Name one of the five big cats in the Panthera family","lion,tiger,leopard,jaguar,snow leopard"],
- ["s","Name one of Africa's Big Five animals","lion,leopard,elephant,rhino|rhinoceros,buffalo|cape buffalo"],
- ["s","Name a season","spring,summer,autumn|fall,winter"],
- ["s","Name one of the four classical elements","earth,air,fire,water"],
- // words and everyday
- ["x","Name a month of the year","january,february,march,april,may,june,july,august,september,october,november,december"],
- ["x","Name a sign of the zodiac","aries,taurus,gemini,cancer,leo,virgo,libra,scorpio,sagittarius,capricorn,aquarius,pisces"],
- ["x","Name an animal of the Chinese zodiac","rat,ox,tiger,rabbit,dragon,snake,horse,goat|sheep,monkey,rooster,dog,pig"],
- ["x","Name a letter of the Greek alphabet","alpha,beta,gamma,delta,epsilon,zeta,eta,theta,iota,kappa,lambda,mu,nu,xi,omicron,pi,rho,sigma,tau,upsilon,phi,chi,psi,omega"],
- ["x","Name a word from the NATO phonetic alphabet","alpha|alfa,bravo,charlie,delta,echo,foxtrot,golf,hotel,india,juliet|juliett,kilo,lima,mike,november,oscar,papa,quebec,romeo,sierra,tango,uniform,victor,whiskey|whisky,x ray,yankee,zulu"],
- ["x","Name one of the eight parts of speech","noun,pronoun,verb,adjective,adverb,preposition,conjunction,interjection"],
- ["x","Name a finger on a hand","thumb,index=forefinger=pointer,middle,ring,little|pinky=pinkie"],
- ["x","Name a suit in a deck of cards","hearts,diamonds,clubs,spades"],
- ["x","Name a chess piece","king,queen,rook|castle,bishop,knight,pawn"],
- ["x","Name one of the four main compass points","north,south,east,west"],
- ["x","Name a company in the FAANG acronym","facebook|meta,apple,amazon,netflix,google|alphabet"],
- // film and TV
- ["f","Name a Pixar feature film","toy story,a bugs life=bugs life,toy story 2,monsters inc=monsters incorporated,finding nemo,the incredibles,cars,ratatouille,wall e,up,toy story 3,cars 2,brave,monsters university,inside out,the good dinosaur,finding dory,cars 3,coco,incredibles 2,toy story 4,onward,soul,luca,turning red,lightyear,elemental,inside out 2,elio,hoppers,toy story 5"],
- ["f","Name one of the 13 official Disney Princesses","snow white,cinderella,aurora|sleeping beauty,ariel,belle,jasmine,pocahontas,mulan,tiana,rapunzel,merida,moana,raya"],
- ["v","Name one of the six main characters in Friends","rachel,monica,phoebe,joey,chandler,ross"],
- ["f","Name an actor cast as James Bond in the official film series (last name)","connery,lazenby,moore,dalton,brosnan,craig,pattinson"],
- ["a","Name a Harry Potter book (the part after “Harry Potter and the”)","philosophers stone|sorcerers stone,chamber of secrets,prisoner of azkaban,goblet of fire,order of the phoenix,half blood prince,deathly hallows"],
- ["a","Name a Hogwarts house","gryffindor,hufflepuff,ravenclaw,slytherin"],
- ["f","Name one of the nine Star Wars “Skywalker saga” films","the phantom menace,attack of the clones,revenge of the sith,a new hope=new hope|star wars,the empire strikes back=empire strikes back,return of the jedi,the force awakens,the last jedi,the rise of skywalker=rise of skywalker"],
- ["f","Name one of the six original Avengers from the 2012 film","iron man,captain america,thor,hulk,black widow,hawkeye"],
- ["f","Name one of Marvel's six Infinity Stones","space,mind,reality,power,time,soul"],
- ["f","Name one of Snow White's seven dwarfs","doc,grumpy,happy,sleepy,bashful,sneezy,dopey"],
- ["p","Name one of Santa's nine reindeer","dasher,dancer,prancer,vixen,comet,cupid,donner|donder,blitzen,rudolph"],
- ["v","Name a Teenage Mutant Ninja Turtle","leonardo=leo,michelangelo=mikey,donatello=donnie,raphael=raph"],
- ["v","Name a member of the Simpson family","homer,marge,bart,lisa,maggie"],
- ["p","Name a Pokémon type","normal,fire,water,grass,electric,ice,fighting,poison,ground,flying,psychic,bug,rock,ghost,dragon,dark,steel,fairy"],
- ["v","Name a Teletubby","tinky winky,dipsy,laa laa,po"],
- ["a","Name a member of the Fellowship of the Ring","frodo,sam|samwise,merry,pippin,gandalf,aragorn|strider,legolas,gimli,boromir"],
- ["p","Name one of the five Kardashian-Jenner sisters","kourtney,kim,khloe,kendall,kylie"],
- ["v","Name a member of the Scooby-Doo gang","scooby doo|scooby,shaggy,fred,daphne,velma"],
- ["f","Name one of the five emotions in the first Inside Out film","joy,sadness,anger,fear,disgust"],
- ["p","Name one of the four ghosts in Pac-Man","blinky,pinky,inky,clyde"],
- ["f","Name one of Dorothy's four companions in The Wizard of Oz","scarecrow,tin man|tin woodman,cowardly lion|lion,toto"],
- // music
- ["m","Name a Beatle (first name)","john,paul,george,ringo"],
- ["m","Name a Beatles studio album","please please me,with the beatles,a hard days night=hard days night,beatles for sale,help,rubber soul,revolver,sgt peppers lonely hearts club band|sgt pepper=sgt peppers=sergeant pepper=sergeant peppers,magical mystery tour,white album=beatles,yellow submarine,abbey road,let it be"],
- ["m","Name a Taylor Swift studio album","taylor swift=debut,fearless,speak now,red,1989,reputation,lover,folklore,evermore,midnights,the tortured poets department=tortured poets department=ttpd=tortured poets,the life of a showgirl=life of a showgirl=showgirl"],
- ["m","Name a Spice Girl (nickname)","scary,sporty,baby,ginger,posh"],
- ["m","Name a member of One Direction (first name)","harry,niall,liam,louis,zayn"],
- ["m","Name one of the Jackson 5 (first name)","jackie,tito,jermaine,marlon,michael"],
- ["m","Name a member of BTS","rm,jin,suga,j hope,jimin,v,jungkook"],
- ["m","Name a member of Queen (last name)","mercury,may,taylor,deacon"],
- ["m","Name a Michael Jackson studio album from Off the Wall onwards","off the wall,thriller,bad,dangerous,history,invincible"],
- ["m","Name a note in do-re-mi","do,re,mi,fa,so|sol,la,ti"],
- // books and art
- ["a","Name one of Jane Austen's six novels","sense and sensibility,pride and prejudice,mansfield park,emma,northanger abbey,persuasion"],
- ["a","Name a book in The Chronicles of Narnia","the lion the witch and the wardrobe=lion witch and the wardrobe=lion the witch and the wardrobe,prince caspian,the voyage of the dawn treader=voyage of the dawn treader=dawn treader,the silver chair=silver chair,the horse and his boy=horse and his boy,the magicians nephew=magicians nephew,the last battle=last battle"],
- ["a","Name one of the Three Musketeers, or their friend","athos,porthos,aramis,dartagnan"],
- // sport
- ["t","Name a country that has won the men's football World Cup","uruguay,italy,germany|west germany,brazil,england,argentina,france,spain"],
- ["t","Name a country that has hosted the men's football World Cup","uruguay,italy,france,brazil,switzerland,sweden,chile,england,mexico,germany|west germany,argentina,spain,united states=usa=us=america,south korea=korea,japan,south africa,russia,qatar,canada"],
- ["t","Name a country that has won the Africa Cup of Nations","egypt,cameroon,ghana,nigeria,ivory coast|cote divoire,algeria,dr congo=democratic republic of the congo=drc=zaire,zambia,tunisia,sudan,senegal,ethiopia,morocco,south africa,congo=republic of the congo"],
- ["t","Name a club that has won the Premier League","manchester united=man united=man utd,blackburn rovers|blackburn,arsenal,chelsea,manchester city=man city,leicester city|leicester,liverpool"],
- ["t","Name one of the Premier League's “Big Six” clubs","arsenal,chelsea,liverpool,manchester city=man city,manchester united=man united=man utd,tottenham hotspur|tottenham|spurs"],
- ["t","Name a city that has hosted the Summer Olympics","athens,paris,st louis=saint louis,london,stockholm,antwerp,amsterdam,los angeles=la,berlin,helsinki,melbourne,rome,tokyo,mexico city,munich,montreal,moscow,seoul,barcelona,atlanta,sydney,beijing,rio de janeiro|rio"],
- ["t","Name an NBA team (nickname)","hawks,celtics,nets,hornets,bulls,cavaliers=cavs,mavericks=mavs,nuggets,pistons,warriors,rockets,pacers,clippers,lakers,grizzlies,heat,bucks,timberwolves=wolves,pelicans,knicks,thunder,magic,76ers=sixers=seventy sixers,suns,trail blazers=blazers,kings,spurs,raptors,jazz,wizards"],
- ["t","Name an NFL team (nickname)","cardinals,falcons,ravens,bills,panthers,bears,bengals,browns,cowboys,broncos,lions,packers,texans,colts,jaguars,chiefs,raiders,chargers,rams,dolphins,vikings,patriots,saints,giants,jets,eagles,steelers,49ers=niners=forty niners,seahawks,buccaneers=bucs,titans,commanders"],
- ["t","Name one of tennis's four Grand Slam tournaments","australian open,french open|roland garros,wimbledon,us open"],
- ["t","Name one of the four Olympic swimming strokes","freestyle|front crawl,backstroke,breaststroke,butterfly"],
- ["t","Name a team in rugby's Six Nations","england,france,ireland,italy,scotland,wales"],
- ["t","Name a colour of the Olympic rings","blue,yellow,black,green,red"],
- ["t","Name a country that plays Test cricket","australia,england,south africa,west indies,new zealand,india,pakistan,sri lanka,zimbabwe,bangladesh,ireland,afghanistan"],
- // families and groups
- ["a","Name one of the four Pevensie children in Narnia","peter,susan,edmund,lucy"],
- ["m","Name a member of ABBA (first name)","agnetha,bjorn,benny,anni frid|frida"],
- ["m","Name a member of Fleetwood Mac's Rumours line-up (first name)","stevie,lindsey,christine,john,mick"],
- ["v","Name a member of the Belcher family in Bob's Burgers","bob,linda,tina,gene,louise"],
- ["v","Name a member of the Griffin family in Family Guy","peter,lois,meg,chris,stewie,brian"],
- ["f","Name a member of the Parr family in The Incredibles","bob=mr incredible,helen=elastigirl,violet,dash,jack jack"],
- ["p","Name one of the six classic Cluedo suspects (last name)","scarlett=scarlet=miss scarlett=miss scarlet,mustard=colonel mustard,white=mrs white,green=reverend green=mr green,peacock=mrs peacock,plum=professor plum"],
- ["v","Name one of the eight Bridgerton siblings","anthony,benedict,colin,daphne,eloise,francesca,gregory,hyacinth"],
- ["v","Name a member of the Heeler family in Bluey","bandit,chilli,bluey,bingo"],
- ["v","Name a member of Peppa Pig's family","peppa,george,mummy pig=mummy=mommy pig=mommy,daddy pig=daddy"],
- ["v","Name a member of the Rose family in Schitt's Creek","johnny,moira,david,alexis"],
- ["f","Name a member of the Banks family in Mary Poppins","george,winifred,jane,michael"],
- ["a","Name one of the nine Weasleys in Harry Potter","arthur,molly,bill,charlie,percy,fred,george,ron,ginny"],
- ["v","Name a member of the Jetson family","george,jane,judy,elroy"],
- ["v","Name one of the four Sopranos in Tony's household","tony,carmela,meadow,aj=anthony jr=a j=anthony"],
- ["v","Name one of the four Roy siblings in Succession","connor,kendall,roman,shiv=siobhan"],
- ["f","Name one of the five Guardians of the Galaxy in the 2014 film","star lord=peter quill=quill=starlord,gamora,drax,rocket,groot"],
- ["v","Name a Powerpuff Girl","blossom,bubbles,buttercup"],
- ["x","Name a colour on a Rubik's Cube","white,yellow,red,orange,blue,green"],
- ["t","Name a ball colour in snooker (not the white)","red,yellow,green,brown,blue,pink,black"],
-];
-/* Patterns that are a fact about an answer rather than its spelling.
-   Each one lists, question by question, the answers that have it. A question
-   that is not listed is never asked on that pattern's day. */
-/* The bank lists these in their usual order: by position, by date, or in sequence. */
-const IN_ORDER = [
- "Name a planet in the solar system","Name a colour of the rainbow","Name a noble gas","Name a chemical element","Name one of Jupiter's four big moons",
- "Name a month of the year","Name a sign of the zodiac","Name an animal of the Chinese zodiac","Name a letter of the Greek alphabet","Name a word from the NATO phonetic alphabet","Name a finger on a hand",
- "Name a note in do-re-mi","Name a Beatles studio album","Name a Taylor Swift studio album","Name a Michael Jackson studio album from Off the Wall onwards",
- "Name a Harry Potter book (the part after “Harry Potter and the”)","Name one of Jane Austen's six novels",
- "Name an actor cast as James Bond in the official film series (last name)","Name a Pixar feature film",
- "Name one of the four Gospels","Name a ball colour in snooker (not the white)",
-];
-/* Red, orange or yellow: the thing itself, or the colour it is always shown in. */
-const WARM = {
- "Name a colour of the rainbow":"red,orange,yellow",
- "Name a colour on a Rubik's Cube":"red,orange,yellow",
- "Name a suit in a deck of cards":"hearts,diamonds",
- "Name a ball colour in snooker (not the white)":"red,yellow",
- "Name a colour of the Olympic rings":"red,yellow",
- "Name one of Marvel's six Infinity Stones":"mind,reality,soul",
- "Name one of the five emotions in the first Inside Out film":"joy,anger",
- "Name a Teenage Mutant Ninja Turtle":"raphael,michelangelo",
- "Name a Teletubby":"laa laa,po",
- "Name one of the four ghosts in Pac-Man":"blinky,clyde",
- "Name one of the six classic Cluedo suspects (last name)":"scarlett,mustard",
- "Name a Hogwarts house":"gryffindor,hufflepuff",
-};
-/* Green, blue or purple, judged the same way. Indigo and violet count. */
-const COOL = {
- "Name a colour of the rainbow":"green,blue,indigo,violet",
- "Name a colour on a Rubik's Cube":"blue,green",
- "Name a ball colour in snooker (not the white)":"green,blue",
- "Name a colour of the Olympic rings":"blue,green",
- "Name one of Marvel's six Infinity Stones":"space,power,time",
- "Name one of the five emotions in the first Inside Out film":"sadness,fear,disgust",
- "Name a Teenage Mutant Ninja Turtle":"leonardo,donatello",
- "Name a Teletubby":"tinky winky,dipsy",
- "Name one of the six classic Cluedo suspects (last name)":"green,peacock,plum",
- "Name a Hogwarts house":"ravenclaw,slytherin",
- "Name a Powerpuff Girl":"bubbles,buttercup",
-};
-/* Women, girls and female characters. */
-const FEMALE = {
- "Name one of the 12 Olympian gods of Greek myth":"hera,demeter,athena,artemis,aphrodite,hestia",
- "Name one of the six main characters in Friends":"rachel,monica,phoebe",
- "Name a member of the Simpson family":"marge,lisa,maggie",
- "Name a Teletubby":"laa laa,po",
- "Name a member of the Scooby-Doo gang":"daphne,velma",
- "Name one of the five emotions in the first Inside Out film":"joy,sadness,disgust",
- "Name one of the four Pevensie children in Narnia":"susan,lucy",
- "Name a member of ABBA (first name)":"agnetha,anni frid",
- "Name a member of Fleetwood Mac's Rumours line-up (first name)":"stevie,christine",
- "Name a member of the Belcher family in Bob's Burgers":"linda,tina,louise",
- "Name a member of the Griffin family in Family Guy":"lois,meg",
- "Name a member of the Parr family in The Incredibles":"helen,violet",
- "Name one of the six classic Cluedo suspects (last name)":"scarlett,white,peacock",
- "Name one of the eight Bridgerton siblings":"daphne,eloise,francesca,hyacinth",
- "Name a member of the Heeler family in Bluey":"chilli,bluey,bingo",
- "Name a member of Peppa Pig's family":"peppa,mummy pig",
- "Name a member of the Rose family in Schitt's Creek":"moira,alexis",
- "Name a member of the Banks family in Mary Poppins":"winifred,jane",
- "Name one of the nine Weasleys in Harry Potter":"molly,ginny",
- "Name a member of the Jetson family":"jane,judy",
- "Name one of the four Sopranos in Tony's household":"carmela,meadow",
-};
-/* ---------- Words ---------- */
-const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim().replace(/^the /,'');
-const DISPLAY = {'wall e':'WALL-E','x ray':'X-Ray','j hope':'J-Hope','rm':'RM','dr congo':'DR Congo','guinea bissau':'Guinea-Bissau','timor leste':'Timor-Leste','cote divoire':"Côte d'Ivoire",'sao tome and principe':'São Tomé and Príncipe','mckinley':'McKinley','laa laa':'Laa-Laa','scooby doo':'Scooby-Doo','half blood prince':'Half-Blood Prince','dartagnan':"D'Artagnan",'khloe':'Khloé','us open':'US Open','st louis':'St. Louis','monsters inc':'Monsters, Inc.','a bugs life':"A Bug's Life",'a hard days night':"A Hard Day's Night",'sgt peppers lonely hearts club band':"Sgt. Pepper's Lonely Hearts Club Band",'sgt pepper':'Sgt. Pepper','philosophers stone':"Philosopher's Stone",'sorcerers stone':"Sorcerer's Stone",'magicians nephew':"Magician's Nephew",'lion the witch and the wardrobe':'Lion, the Witch and the Wardrobe','christ the redeemer':'Christ the Redeemer','star lord':'Star-Lord','jack jack':'Jack-Jack','anni frid':'Anni-Frid','bjorn':'Björn','aj':'AJ','tinky winky':'Tinky Winky'};
-const title = s => DISPLAY[s] || s.replace(/(^|[ -])([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/ (Of|The|And|In|At|A|With|On|Is|To|Da|De|La|Du|His|For)(?= )/g,m=>m.toLowerCase());
-const QS = BANK.map(([cat,q,list],id)=>{
-  const items=[], seen=new Set();
-  for(const raw of list.split(',')){
-    const al=[]; let c=null;
-    for(const v of raw.split('|')){
-      const names=v.split('=').map(s=>s.trim().replace(/^the /,'')).filter(Boolean), w=names[0];
-      if(c==null) c=w;
-      for(const n of names) al.push({n:norm(n),w});
-    }
-    if(seen.has(c)) continue; seen.add(c);
-    items.push({c,al});
+/* ---------- Talking to Kasozi ----------
+   The questions, the answer lists and the day's pattern live on the Kasozi
+   server. The page sends what the player typed and gets back only whether it
+   was safe; the pattern arrives after the climb is over. */
+const API = (()=>{const o=new URLSearchParams(location.search).get('api');return o&&/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)?o:'https://kasozi-api.REPLACE-ME.workers.dev'})();
+const PID = (()=>{let id=null;try{id=localStorage.getItem('kasozi:pid');if(!id){id=crypto.randomUUID();localStorage.setItem('kasozi:pid',id)}}catch(e){}return id||crypto.randomUUID()})();
+async function api(path,body){ // the server's answer, or null when it cannot be reached
+  for(let tries=0;tries<2;tries++){
+    try{
+      const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),8000);
+      const r=await fetch(`${API}/v1/${path}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl.signal});
+      clearTimeout(t);
+      if(r.ok) return await r.json();
+      if(r.status<500&&r.status!==429) break;
+    }catch(e){}
+    await new Promise(r=>setTimeout(r,700));
   }
-  return {id,cat,q,items};
-});
+  toast('Kasozi is lost in the mist. Check your connection and try again.',3200);
+  return null;
+}
 const letters = s => s.toLowerCase().replace(/[^a-z]/g,'');
 
-/* ---------- The hidden pattern ----------
-   Each day has one pattern: a single rule about how an answer is spelled,
-   or a single fact about it (those are built further down).
-   An answer that has the pattern loses. hit() returns the letter positions
-   that show the pattern, or null when the answer does not have it. */
-const span = (i,n) => Array.from({length:n},(_,k)=>i+k);
-const all = l => span(0,l.length);
-const VOW = 'aeiou';
-const HIDE = [
-  ['animal','contains a hidden animal','CAT in CATALOG','cat rat ant bee owl hen eel ape cow pig dog emu yak elk ram ewe fox bat gnu asp boa cod koi doe hog lion bear deer goat hare mole seal swan toad wolf crab'],
-  ['body','contains a hidden body part','EAR in PEAR','arm leg ear eye lip toe hip rib shin chin knee hand nose jaw gum neck foot heel palm nail lung hair skin back'],
-  ['colour','contains a hidden colour','RED in CREDIT','red tan pink gold blue grey gray rose jade teal plum navy lime ruby rust'],
-  ['note','contains a note from do-re-mi','LA in ATLAS','do re mi fa so la ti'],
-  ['pronoun','contains a hidden pronoun','HER in OTHER','he she her him his me we us you our it its they them my'],
-  ['name','contains a short first name','AL in ITALY','al ed bob tom ann eve ian ron sam tim dan ben leo max amy kim mia ada lee ray ali ken jon joe jim pat sue liz eli'],
-  ['family','contains a family member','MA in MALI','ma pa mom mum dad son sis bro kin aunt nan gran'],
-  ['drink','contains a hidden drink','TEA in STEAM','tea ale rum gin cola wine beer milk soda sake'],
-  ['sound','contains a sound you make','AH in SAHARA','ha ah oh aha boo moo baa ow um hm ooh shh'],
-  ['prep','contains a two-letter preposition','ON in LONDON','in on at to of by up'],
-  ['be','contains a form of “to be”','AM in HAMLET','is am are be was'],
-  ['metal','contains a hidden metal','TIN in MARTIN','tin gold iron lead zinc'],
-  ['time','contains a unit of time','ERA in OPERA','day era age eon hour year week'],
-  ['home','contains somewhere to sleep','INN in WINNER','bed cot inn den hut tent nest lair'],
-  ['number','contains a hidden number','TEN in KITTEN','one two six ten nine'],
-  ['vehicle','contains a hidden vehicle','CAR in SCARF','car van bus cab ship tram jet ark raft'],
-  ['person','contains a hidden person','MAN in GERMANY','man men boy lad guy kid sir king'],
-  ['no','contains the word NO','NO in NORWAY','no'],
-  ['greek','contains a Greek letter','PI in SPIN','pi mu nu xi eta rho tau phi chi psi'],
-  ['month','contains a three-letter month','MAR in MARS','jan feb mar apr may jun jul aug sep oct nov dec'],
-  ['day','contains a three-letter day of the week','SUN in SUNDAE','mon tue wed thu fri sat sun'],
-  ['greet','contains a greeting','HI in CHINA','hi hey yo hello bye'],
-  ['tree','contains a hidden tree','ASH in CASH','ash oak elm fir yew pine'],
-  ['food','contains something to eat','PIE in PIER','pea ham egg pie nut rice oat bun jam yam fig'],
-  ['conj','contains AND, OR, BUT, IF or SO','OR in FORK','and or but if so'],
-].map(([id,d,ex,ws])=>{const list=ws.split(' ');return {id,d,ex,hit:l=>{let best=null;for(const w of list){const i=l.indexOf(w);if(i>=0&&(!best||i<best[0]||(i===best[0]&&w.length>best[1])))best=[i,w.length]}return best&&span(best[0],best[1])}}});
-const KAS = 'kasozi';
-const rx = (re,n) => l => {const m=re.exec(l);return m&&span(m.index,n||m[0].length)};
-const PLAY = [
-  {id:'dbl',d:'has a double letter',ex:'LL in HELLO',hit:rx(/(.)\1/)},
-  {id:'ends',d:'starts and ends with the same letter',ex:'ALASKA',hit:l=>l.length>1&&l[0]===l.at(-1)?[0,l.length-1]:null},
-  {id:'abc',d:'has two alphabet neighbours side by side',ex:'ST in WEST',hit:l=>{for(let i=0;i<l.length-1;i++)if(l.charCodeAt(i+1)-l.charCodeAt(i)===1)return [i,i+1];return null}},
-  {id:'aba',d:'has the same letter on both sides of another',ex:'ANA in BANANA',hit:rx(/(.)(?!\1).\1/)},
-  {id:'tri',d:'uses one letter three times',ex:'the three Es in TENNESSEE',hit:l=>{for(const c of new Set(l)){const ix=[...l].map((x,i)=>x===c?i:-1).filter(i=>i>=0);if(ix.length>=3)return ix.slice(0,3)}return null}},
-  {id:'kfirst',d:'starts with a letter from KASOZI',ex:'S in SPAIN',hit:l=>KAS.includes(l[0])?[0]:null},
-  {id:'klast',d:'ends with a letter from KASOZI',ex:'K in YORK',hit:l=>KAS.includes(l.at(-1))?[l.length-1]:null},
-  {id:'endv',d:'ends with a vowel',ex:'O in TOKYO',hit:l=>VOW.includes(l.at(-1))?[l.length-1]:null},
-  {id:'vv',d:'has two vowels side by side',ex:'EA in PEAR',hit:rx(/[aeiou]{2}/,2)},
-  {id:'rare',d:'contains a J, Q, V, X or Z',ex:'Z in BRAZIL',hit:rx(/[jqvxz]/)},
-  {id:'noe',d:'has no letter E',ex:'LONDON',hit:l=>l.includes('e')?null:all(l)},
-  {id:'onev',d:'uses only one of the vowels A, E, I, O, U',ex:'the As in CANADA',hit:l=>{const v=[...l].map((c,i)=>VOW.includes(c)?i:-1).filter(i=>i>=0);return v.length&&new Set(v.map(i=>l[i])).size===1?v:null}},
-  {id:'iso',d:'never repeats a letter',ex:'DENMARK',hit:l=>l.length>1&&new Set(l).size===l.length?all(l):null},
-  {id:'alt',d:'alternates between consonants and vowels',ex:'CANADA',hit:l=>l.length>3&&!/[aeiou]{2}|[^aeiou]{2}/.test(l)?all(l):null},
-  {id:'nz',d:'starts with a letter from N to Z',ex:'P in PARIS',hit:l=>l[0]>='n'?[0]:null},
-  {id:'two',d:'is more than one word',ex:'NEW YORK',hit:(l,s)=>{const w=s.trim().split(/[ -]+/).map(letters).filter(Boolean);if(w.length<2)return null;const o=[];let n=0;for(const x of w){o.push(n);n+=x.length}return o}},
-  {id:'odd',d:'has an odd number of letters',ex:'PARIS has 5',hit:l=>l.length%2?all(l):null},
-  {id:'even',d:'has an even number of letters',ex:'LONDON has 6',hit:l=>l.length%2?null:all(l)},
-  {id:'long',d:'has 9 or more letters',ex:'AUSTRALIA has 9',hit:l=>l.length>=9?all(l):null},
-  {id:'short',d:'has 5 letters or fewer',ex:'CHAD has 4',hit:l=>l.length<=5?all(l):null},
-  {id:'roman',d:'has two Roman numeral letters side by side',ex:'XI in MEXICO',hit:rx(/[ivxlcdm]{2}/,2)},
-  {id:'cc3',d:'has three consonants in a row',ex:'NGL in ENGLAND',hit:rx(/[^aeiou]{3}/,3)},
-  {id:'ae',d:'contains both an A and an E',ex:'A and E in KENYA',hit:l=>l.includes('a')&&l.includes('e')?[l.indexOf('a'),l.indexOf('e')].sort((a,b)=>a-b):null},
-  {id:'noa',d:'has no letter A',ex:'MEXICO',hit:l=>l.includes('a')?null:all(l)},
-  {id:'v2',d:'has a vowel as its second letter',ex:'E in PERU',hit:l=>l.length>1&&VOW.includes(l[1])?[1]:null},
-  {id:'v3',d:'uses three or more different vowels',ex:'O, A and I in BOLIVIA',hit:l=>{const o=[];for(const v of VOW){const i=l.indexOf(v);if(i>=0)o.push(i)}return o.length>=3?o.sort((a,b)=>a-b):null}},
-  {id:'er',d:'contains the letters ER together',ex:'ER in GERMANY',hit:rx(/er/)},
-  {id:'ar',d:'contains the letters AR together',ex:'AR in MARS',hit:rx(/ar/)},
-  ...[['r','an R','R in FRANCE'],['s','an S','S in SPAIN'],['n','an N','N in CHINA'],['t','a T','T in ITALY'],['l','an L','L in CHILE'],['o','an O','O in TOGO']].map(([c,a,ex])=>({id:'has'+c,d:`contains ${a}`,ex,hit:rx(new RegExp(c))})),
-];
-/* Fact patterns, built from the lists in the facts file. */
-const qByText = new Map(QS.map(q=>[q.q,q]));
-const factMark = (id,d,ex,sets) => {const by=new Map();for(const [text,list] of Object.entries(sets)){const q=qByText.get(text);if(q)by.set(q.id,new Set(list))}return {id,d,ex,fact:true,by}};
-const lists = o => Object.fromEntries(Object.entries(o).map(([k,v])=>[k,v.split(',')]));
-const halves = {early:{},late:{}};
-for(const text of IN_ORDER){const q=qByText.get(text);if(!q)continue;const c=q.items.map(it=>it.c),h=Math.floor(c.length/2);halves.early[text]=c.slice(0,h);halves.late[text]=c.slice(-h)}
-const FACTS = [
-  factMark('early','comes in the first half of its list, in the usual order','JANUARY among the months',halves.early),
-  factMark('late','comes in the second half of its list, in the usual order','DECEMBER among the months',halves.late),
-  factMark('warm','is red, orange or yellow','HEARTS among the card suits',lists(WARM)),
-  factMark('cool','is green, blue or purple','SLYTHERIN among the Hogwarts houses',lists(COOL)),
-  factMark('female','is female','ATHENA among the Olympian gods',lists(FEMALE)),
-];
-const ALL = [...HIDE,...PLAY,...FACTS];
-const markById = id => ALL.find(m=>m.id===id);
-const HITS = new Map();
-const hitOf = (m,s,qid) => {if(m.fact){const set=m.by.get(qid);return set&&set.has(s)?[]:null}const k=m.id+'|'+s;if(!HITS.has(k)){const l=letters(s);HITS.set(k,l?m.hit(l,s)||null:null)}return HITS.get(k)};
-const forbids = (m,s,qid) => !!hitOf(m,s,qid);
-const split = (m,q) => {const bad=q.items.filter(it=>forbids(m,it.c,q.id));return {q,bad,good:q.items.length-bad.length,cov:bad.length/q.items.length}};
-
-/* ---------- Seeded randomness ---------- */
-const hash = s => {let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);return a>>>0};
-const rng = seed => {let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
-
-/* ---------- Building a day ----------
-   The share of answers that have the pattern rises from about a quarter at
-   question 1 to most of them at question 7, and the first two questions have
-   long lists. A day is only used if answering at random would get through all
-   seven questions less than 5% of the time. */
-const TARGET = [.28,.36,.44,.52,.6,.68,.76];
-const LUCK = 0.05;
-/* A pattern is playable when enough questions split on it. */
-const SPELLED = [...HIDE,...PLAY].filter(m=>{
-  const s=QS.map(q=>split(m,q)).filter(x=>x.bad.length&&x.good).sort((a,b)=>b.cov-a.cov);
-  return s.length>=12 && s.slice(0,9).reduce((p,x,i)=>i<2?p:p*(1-x.cov),1) < LUCK;
-});
-/* The daily pattern comes from a fixed rotation: the whole pool is used once,
-   in a shuffled order, before any pattern comes round again. */
-const perm = (n,seed) => {const r=rng(hash(seed)),a=Array.from({length:n},(_,i)=>i);for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function dailyMark(no){
-  const k=Math.max(0,no-1), n=MARKS.length, cyc=Math.floor(k/n), order=perm(n,'order|'+cyc);
-  if(cyc>0&&order[0]===perm(n,'order|'+(cyc-1))[n-1]) [order[0],order[2]]=[order[2],order[0]];
-  return MARKS[order[k%n]].id;
-}
-function buildClimb(seed,markId){
-  const r = rng(hash(seed));
-  for(let tries=0;tries<800;tries++){
-    const mark = markId?markById(markId):MARKS[Math.floor(r()*MARKS.length)], first = mark.fact?6:8; // a fact pattern has shorter lists
-    const used = new Set(), cats = {}, gates = [];
-    const pool = QS.map(q=>({...split(mark,q),j:r()*.16})).filter(x=>x.bad.length&&x.good);
-    for(let k=0;k<7;k++){
-      const ok = pool.filter(x=>!used.has(x.q.id)&&(cats[x.q.cat]||0)<2&&(k>1||x.q.items.length>=first))
-        .sort((a,b)=>Math.abs(a.cov-TARGET[k])+a.j-Math.abs(b.cov-TARGET[k])-b.j);
-      if(!ok.length) break;
-      const x = ok[Math.floor(r()*Math.min(3,ok.length))];
-      used.add(x.q.id); cats[x.q.cat]=(cats[x.q.cat]||0)+1;
-      gates.push({qid:x.q.id, q:x.q.q, cat:x.q.cat, cov:x.cov, kWord:x.bad[Math.floor(r()*x.bad.length)].c});
-    }
-    if(gates.length===7 && gates.reduce((p,g)=>p*(1-g.cov),1)<=LUCK){
-      const head=gates.slice(0,2), rest=gates.slice(2).sort((a,b)=>a.cov-b.cov); // harder as it goes
-      return {mark:mark.id, gates:[...head.sort((a,b)=>a.cov-b.cov),...rest]};
-    }
-  }
-  throw new Error('no climb');
-}
-/* A fact pattern is playable when a full day can be built from its questions. */
-const MARKS = [...SPELLED,...FACTS.filter(m=>{try{buildClimb('check|'+m.id,m.id);return true}catch(e){return false}})];
-
-/* ---------- Checking a typed answer ----------
-   An exact match (ignoring case, accents, punctuation, spacing, plurals and a
-   leading "the") is accepted. So is a longer entry that ends or starts with
-   exactly one answer, such as a full name for a last name. Anything else is
-   never corrected silently, because spelling decides the game: close matches
-   come back as suggestions for the player to pick. */
-const squash = s => s.replace(/ /g,'');
-function edits(a,b,max){ // Damerau-Levenshtein distance, capped at max+1
-  if(Math.abs(a.length-b.length)>max) return max+1;
-  let p2=null, p=Array.from({length:b.length+1},(_,j)=>j);
-  for(let i=1;i<=a.length;i++){
-    const c=[i]; let low=i;
-    for(let j=1;j<=b.length;j++){
-      let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));
-      if(p2&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]) v=Math.min(v,p2[j-2]+1);
-      c.push(v); if(v<low) low=v;
-    }
-    if(low>max) return max+1;
-    p2=p; p=c;
-  }
-  return p[b.length];
-}
-const sound = s => s.replace(/ph/g,'f').replace(/ck/g,'k').replace(/([a-z])\1/g,'$1').replace(/y/g,'i').replace(/[sc](?=[ei])/g,'s').replace(/c/g,'k').replace(/z/g,'s');
-function checkAnswer(qid, input){ // {word} when accepted, else {sug:[words]} (possibly empty)
-  const s = norm(input), q = QS[qid]; if(!s) return {sug:[]};
-  const forms = new Set([s, squash(s), s.replace(/ies$/,'y'), s.replace(/es$/,''), s.replace(/s$/,''), s+'s', s.replace(/^an? /,''), s.replace(/\bsaint\b/g,'st'), s.replace(/\bmount\b/g,'mt'), s.replace(/ and /g,' ')]);
-  for(const it of q.items) for(const a of it.al) if(forms.has(a.n)||forms.has(squash(a.n))||forms.has(a.n.replace(/ and /g,' '))) return {word:a.w};
-  const hold = new Map(); // longer entries that contain exactly one answer as whole words
-  for(const it of q.items) for(const a of it.al) if(a.n.length>2&&(s.endsWith(' '+a.n)||s.startsWith(a.n+' '))) hold.set(it.c,a.w);
-  if(hold.size===1) return {word:[...hold.values()][0]};
-  const z = squash(s), zs = sound(z), found = new Map();
-  const note = (it,a,score) => {const cur=found.get(it.c); if(!cur||score<cur.score) found.set(it.c,{w:a.w,score})};
-  for(const it of q.items) for(const a of it.al){
-    const n = squash(a.n), L = Math.min(n.length,z.length);
-    if(hold.has(it.c)) note(it,a,0);
-    if(z.length>=2&&(' '+a.n+' ').includes(' '+s+' ')) note(it,a,.05);        // a whole word of the answer
-    else if(z.length>=3&&n.startsWith(z)) note(it,a,.1+(n.length-z.length)/100); // the start of the answer
-    if(L<4) continue;
-    const max = n.length<=5?1:n.length<=8?2:3, d = Math.min(edits(z,n,max), edits(zs,sound(n),max)+.5);
-    if(d<=max) note(it,a,.2+d/n.length);
-  }
-  return {sug:[...found.values()].sort((a,b)=>a.score-b.score).slice(0,3).map(x=>x.w)};
-}
 /* ---------- Dates, storage ---------- */
-const SECS = [30,28,26,24,22,20,18];
 const EPOCH = Date.UTC(2026,11,14);
 const pad = n => String(n).padStart(2,'0');
 const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -789,7 +437,7 @@ const today = new Date(), TODAY = dayKey(today);
 const NO = Math.round((Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())-EPOCH)/864e5)+1;
 const yest = dayKey(new Date(today.getFullYear(),today.getMonth(),today.getDate()-1));
 const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const RKEY = 'kasozi:v8:'+TODAY, SKEY = 'kasozi:v3:stats', MKEY = 'kasozi:v3:mute';
+const RKEY = 'kasozi:v9:'+TODAY, SKEY = 'kasozi:v3:stats', MKEY = 'kasozi:v3:mute';
 const getStats = () => Object.assign({played:0,summits:0,streak:0,maxStreak:0,named:0,last:null,lastWin:null,dist:[0,0,0,0,0,0,0,0]}, store.get(SKEY)||{});
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -902,7 +550,7 @@ document.addEventListener('pointermove',e=>{ // the eyes follow the pointer
 let raf=0,t0=0,dur=0,onOut=null,lastSec=0;
 function startTimer(sec,elapsed,cb){dur=sec*1000;t0=performance.now()-(elapsed||0);lastSec=99;onOut=cb;$('clock').hidden=false;cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
 function stopTimer(){cancelAnimationFrame(raf);raf=0}
-function grace(ms){const now=performance.now();if(raf&&dur-(now-t0)<ms){t0=now-(dur-ms);if(S&&S.t)S.t=Date.now()-(dur-ms)}} // time to read a suggestion
+function grace(ms){const now=performance.now();if(raf&&dur-(now-t0)<ms)t0=now-(dur-ms)} // time to read a suggestion; the server allows it too
 function tick(now){
   const e=now-t0,f=Math.min(1,e/dur),left=Math.max(0,Math.ceil((dur-e)/1000));
   if(left!==lastSec){
@@ -916,16 +564,16 @@ function tick(now){
 }
 
 /* ---------- State ---------- */
-let S=null, phase='idle', view='splash';
-const KEEP = ['round','picks','status','lostBy','t','named','guess','times'];
-function save(){if(S&&S.mode==='daily')store.set(RKEY,Object.fromEntries(KEEP.map(k=>[k,S[k]])))}
-function newRun(mode,seed,rec){
-  S={mode,seed,climb:buildClimb(seed,mode==='daily'?dailyMark(NO):null),round:0,picks:[],status:'play',lostBy:null,t:0,named:null,guess:null,times:[]};
-  if(rec) for(const k of KEEP) if(rec[k]!=null) S[k]=rec[k];
+let S=null, R=null, phase='idle', view='splash', busy=false;
+/* S is the server's view of the climb: run, mode, round, status, lostBy, picks
+   ({w,t} or null for a timeout), times, named, guess, and ask (the open question).
+   R is the end-of-climb result: the pattern, proof and today's stats. */
+function take(v){
+  if(!v||!v.run) return false;
+  S=v; if(S.run!==(R&&R.run)) R=null;
+  if(S.mode==='daily') store.set(RKEY,{run:S.run,round:S.round,status:S.status,named:S.named,asked:!!S.ask});
+  return true;
 }
-const G = i => S.climb.gates[i];
-const mark = () => markById(S.climb.mark);
-const hitSet = (w,i) => new Set(hitOf(mark(),w,G(i).qid)||[]);
 function showView(v){
   view=v; document.body.dataset.view=v; if(v!=='game') document.body.dataset.tone='light';
   for(const id of ['splash','game','end']) $(id).hidden=id!==v;
@@ -945,26 +593,17 @@ function setProg(n,lit,outAt){ // the "n / 7" count and its seven dots
   $('dots').innerHTML=[0,1,2,3,4,5,6].map(i=>`<i class="${i===outAt?'out':i<lit?'on':''}"></i>`).join('');
   $('dots').setAttribute('aria-label',`Question ${n} of 7`);
 }
-const clues = () => { // four forbidden words shown before the guess: the player's own if there is one, then one per question in turn
-  const at=S.picks.length-1, mine=S.lostBy==='pick', out=mine?[{w:S.picks[at],i:at,mine:true}]:[];
-  for(let i=0;i<7&&out.length<4;i++) if(!(mine&&i===at)&&!out.some(o=>o.w===G(i).kWord)) out.push({w:G(i).kWord,i});
-  return out;
-};
-const evidence = () => { // forbidden words for the results: the clues, then one for every other question the player reached
-  const out=clues();
-  S.picks.forEach((p,i)=>{const w=G(i).kWord;if(!(S.lostBy==='pick'&&i===S.picks.length-1)&&!out.some(o=>o.w===w))out.push({w,i})});
-  return out;
-};
-function renderTrail(words,heading,bad){ // the player's own answers; bad is the one that had the pattern
+function renderTrail(picks,heading,bad){ // the player's own answers; bad is the one that had the pattern
+  const ws=picks.filter(Boolean);
   $('trailH').textContent=heading||'';
-  $('trailList').innerHTML=words.filter(Boolean).map(w=>`<span${w===bad?' class="bad"':''}>${esc(title(w))}</span>`).join('');
-  $('trail').hidden=!words.filter(Boolean).length;
+  $('trailList').innerHTML=ws.map(p=>`<span${p.w===bad?' class="bad"':''}>${esc(p.t)}</span>`).join('');
+  $('trail').hidden=!ws.length;
 }
 
 /* ---------- Home ---------- */
 function renderSplash(){
   phase='idle';
-  const rec=store.get(RKEY), done=rec&&rec.status!=='play', going=rec&&!done&&(rec.round>0||rec.t), st=getStats();
+  const rec=store.get(RKEY), done=rec&&rec.status!=='play', going=rec&&!done&&(rec.round>0||rec.asked), st=getStats();
   $('splashBtns').innerHTML = done
     ? `<button class="btn go" id="sView" type="button">${rec.named!=null?'See results':'Guess the pattern'} ${ARROW}</button><button class="btn" id="sPractice" type="button">Practice</button>`
     : `<button class="btn go" id="sPlay" type="button">${going?'Continue':'Play'} ${ARROW}</button><button class="text" id="sHelp" type="button">How to play</button>`;
@@ -974,36 +613,48 @@ function renderSplash(){
 }
 
 /* ---------- Questions ---------- */
-function beginDaily(){
-  newRun('daily','kasozi|'+TODAY,store.get(RKEY));
-  if(S.status!=='play') return showEnd(true);
+async function beginDaily(){
+  if(busy) return; busy=true;
+  const v=await api('start',{mode:'daily',day:NO,pid:PID}); busy=false;
+  if(!take(v)) return;
+  if(S.status!=='play'){finishStats();return showEnd(true)}
   showView('game');
-  if(!store.get('kasozi:v5:seen')){store.set('kasozi:v5:seen',1);setState('idle');setProg(S.round+1,S.round+1);mood('');plant(kz,S.round);renderTrail([]);openModal(helpHTML(),()=>ask(true))}
-  else ask(true);
+  if(!store.get('kasozi:v5:seen')){store.set('kasozi:v5:seen',1);setState('idle');setProg(S.round+1,S.round+1);mood('');plant(kz,S.round);renderTrail([]);openModal(helpHTML(),()=>ask())}
+  else ask();
 }
-function beginPractice(){newRun('practice','practice|'+Date.now()+'|'+Math.random());showView('game');ask(false)}
-function ask(resume){
-  const g=G(S.round), secs=SECS[S.round];
-  phase='ask'; setState('ask'); setProg(S.round+1,S.round+1); mood(''); plant(kz,S.round); renderTrail(S.picks,'Your safe answers');
-  $('q').textContent=g.q; $('hint').innerHTML='';
-  $('ans').value=''; $('ans').disabled=false; $('submit').disabled=true;
-  $('ans').focus({preventScroll:true});
-  let elapsed=0;
-  if(resume&&S.t) elapsed=Date.now()-S.t; else {S.t=Date.now();save()}
-  if(elapsed>=secs*1000) return timeout();
-  startTimer(secs,elapsed,timeout);
+async function beginPractice(){
+  if(busy) return; busy=true;
+  const v=await api('start',{mode:'practice',pid:PID}); busy=false;
+  if(!take(v)) return;
+  showView('game'); ask();
+}
+async function ask(){ // shows the open question; the server starts its clock
+  phase='wait'; setState('ask'); setProg(S.round+1,S.round+1); mood(''); plant(kz,S.round); renderTrail(S.picks,'Your safe answers');
+  $('q').textContent='…'; $('hint').innerHTML='';
+  $('ans').value=''; $('ans').disabled=true; $('submit').disabled=true;
+  const v=await api('ask',{run:S.run});
+  if(!take(v)){$('q').textContent='';$('hint').innerHTML=`<button class="sg" id="retry" type="button">Try again</button>`;return}
+  if(S.status!=='play') return timesUp();
+  const a=S.ask; phase='ask';
+  $('q').textContent=a.q; $('ans').disabled=false; $('ans').focus({preventScroll:true});
+  startTimer(a.secs,a.secs*1000-a.left,timeout);
 }
 function nope(html){
   const el=$('ans'); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
   $('hint').innerHTML=html; sfx.nope();
 }
-function submit(){
-  if(phase!=='ask') return;
-  const raw=$('ans').value.trim(); if(!raw) return;
-  const res=checkAnswer(G(S.round).qid,raw);
-  if(res.word) return judge(res.word);
-  if(res.sug.length){grace(7000);nope(`<span>Did you mean</span>${res.sug.map((w,i)=>`<button class="sg" type="button" style="--i:${i}" data-w="${esc(w)}">${esc(title(w))}</button>`).join('')}`)}
-  else nope(`<span class="warn">That is not on the list. Check the spelling, or try another answer.</span>`);
+let sending=false, lateClock=false;
+async function submit(text){
+  if(phase!=='ask'||sending) return;
+  const raw=(text??$('ans').value).trim(); if(!raw) return;
+  sending=true; $('submit').disabled=true;
+  const res=await api('answer',{run:S.run,text:raw});
+  sending=false; $('submit').disabled=!$('ans').value.trim();
+  if(res&&res.word){take(res);return judge(res)}
+  if(res&&res.timeout){take(res);return timesUp()}
+  if(res&&res.sug&&res.sug.length){grace(res.left);nope(`<span>Did you mean</span>${res.sug.map((p,i)=>`<button class="sg" type="button" style="--i:${i}" data-w="${esc(p.w)}">${esc(p.t)}</button>`).join('')}`)}
+  else if(res) nope(`<span class="warn">That is not on the list. Check the spelling, or try another answer.</span>`);
+  if(lateClock){lateClock=false;if(!res||!res.sug||!res.sug.length)timeout();else startTimer(dur/1000,Math.max(0,dur-res.left),timeout)}
 }
 function feedback(state,eyes,head,sub,cls){
   setState(state);
@@ -1012,24 +663,21 @@ function feedback(state,eyes,head,sub,cls){
   $('fbS').innerHTML=sub; $('next').hidden=true;
 }
 function nextBtn(label,wait){const b=$('next');b.innerHTML=`${label} ${ARROW}`;setTimeout(()=>{b.hidden=false;b.focus({preventScroll:true})},wait)}
-function judge(word){
+function judge(res){
   stopTimer(); phase='reveal';
-  const r=S.round, g=G(r), lost=forbids(mark(),word,g.qid);
-  S.picks.push(word); S.times.push(S.t?Math.max(0,Date.now()-S.t):0);
-  if(lost){S.status='lost';S.lostBy='pick'} else S.round++;
-  if(!lost&&S.round===7) S.status='won';
-  S.t=0; save(); if(S.status!=='play') finishStats();
+  const lost=!res.safe, r=lost?S.round:S.round-1, word=res.word;
+  if(S.status!=='play') finishStats();
   $('ans').disabled=true; $('ans').blur();
-  feedback('think','think',title(word),'Checking…','word'); renderTrail([]); sfx.drum();
+  feedback('think','think',word.t,'Checking…','word'); renderTrail([]); sfx.drum();
   setTimeout(()=>{
-    const name=`<b>${esc(title(word))}</b>`;
+    const name=`<b>${esc(word.t)}</b>`;
     if(lost){
       phase='over'; setProg(r+1,r,r);
       feedback('lost','smug','Game over',`${name} is a forbidden word.`);
       plant(kz,0,true); sfx.lose(); nextBtn('Guess the pattern',700);
     } else {
       setProg(S.round,S.round); const d=$('dots').children[S.round-1]; d&&d.classList.add('pop');
-      sfx.safe(Math.min(8,Math.max(3,letters(word).length)));
+      sfx.safe(Math.min(8,Math.max(3,letters(word.w).length)));
       if(S.status==='won'){
         phase='over'; feedback('safe','beaten','You win!','You passed all 7 questions and beat Kasozi.'); plant(kz,7);
         setTimeout(()=>{sfx.win();petals(90,0,0,true)},350); nextBtn('Guess the pattern',1100);
@@ -1040,13 +688,21 @@ function judge(word){
     }
   },1000);
 }
-function timeout(){
+async function timeout(){ // the clock ran out here; the server has the final say
   if(phase!=='ask') return;
+  if(sending){lateClock=true;return}
+  stopTimer(); phase='reveal'; $('ans').disabled=true; $('ans').blur();
+  const v=await api('timeout',{run:S.run});
+  if(v&&v.early&&take(v)&&S.ask){phase='ask';$('ans').disabled=false;$('ans').focus({preventScroll:true});return startTimer(S.ask.secs,S.ask.secs*1000-S.ask.left,timeout)}
+  if(!take(v)){S.picks.push(null);S.status='lost';S.lostBy='time'} // offline: the server will agree once it hears from us
+  timesUp();
+}
+function timesUp(){
   stopTimer(); phase='over';
-  const r=S.round, g=G(r);
-  S.picks.push(null); S.status='lost'; S.lostBy='time'; S.t=0; save(); finishStats();
+  const r=S.round;
+  finishStats();
   $('ans').disabled=true; $('ans').blur();
-  setProg(r+1,r,r);
+  showView('game'); setProg(r+1,r,r);
   feedback('lost','smug','Time’s up',`You ran out of time on question ${r+1}.`);
   renderTrail([]); plant(kz,0,true); sfx.lose(); nextBtn('Guess the pattern',700);
 }
@@ -1059,89 +715,71 @@ function finishStats(){
 }
 
 /* ---------- Guessing the pattern, then the results ---------- */
-function showEnd(fromSplash){
+async function showEnd(fromSplash){
   stopTimer(); phase='over';
-  if(S.named!=null) return renderEnd();
+  if(S.named!=null){
+    if(!R){const v=await api('result',{run:S.run});if(!v)return renderSplash();R=v;take(v)}
+    return renderEnd();
+  }
   const won=S.status==='won';
   showView('game'); setState('guess');
-  const cl=clues();
+  const cl=S.clues||[], own=cl[0]&&cl[0].mine;
   setProg(won?7:S.round+1,S.round,won?-1:S.round); mood(won?'beaten':'smug'); plant(kz,won?7:0);
-  $('cluesH').textContent=cl[0].mine?'Kasozi forbids these. The first was yours':'Kasozi forbids these';
-  $('clueList').innerHTML=cl.map((o,k)=>`<span class="${o.mine?'mine':''}" style="--r:${k}">${esc(title(o.w))}</span>`).join('');
-  renderTrail(S.picks.filter((p,i)=>!(cl[0].mine&&i===cl[0].i)),'Your safe answers');
+  $('cluesH').textContent=own?'Kasozi forbids these. The first was yours':'Kasozi forbids these';
+  $('clueList').innerHTML=cl.map((o,k)=>`<span class="${o.mine?'mine':''}" style="--r:${k}">${esc(o.t)}</span>`).join('');
+  renderTrail(S.picks.filter((p,i)=>!(own&&i===cl[0].i)),'Your safe answers');
   $('gzS').textContent='Here are four forbidden words. You get one guess at what they share.';
   $('gz').value='';
   if(fromSplash!==true) $('gz').focus({preventScroll:true});
 }
+const pct = x => x==null?'–':x>0&&x<.01?'<1%':Math.round(x*100)+'%';
+function crowdHTML(c){ // how this climb compares with everyone else's today
+  if(!c||!c.players) return '';
+  const mx=Math.max(1,...c.dist), others=c.players-1;
+  const same=c.dist[c.mine]-1, pl=n=>`${n.toLocaleString()} other climber${n===1?'':'s'}`;
+  const rank = others<1 ? 'You are the first climber to finish today.'
+    : c.beat===0 ? `Nobody fell sooner today. ${same?`Kasozi also took ${pl(same)} at question ${c.mine+1}.`:''}`
+    : `You climbed higher than <b>${pct(c.beat)}</b> of the ${pl(others)} today.`;
+  const out=S.status==='won'?-1:S.round;
+  const toll=c.gates.map((g,k)=>g.reached?`<li class="${k===out?'me':''}"><span>${k+1}</span><i><em style="width:${(g.fell/g.reached*100).toFixed(1)}%"></em></i><b>${pct(g.fell/g.reached)}</b></li>`:'').join('');
+  const deadly=c.deadly.slice().sort((a,b)=>b.n-a.n)[0];
+  return `<div class="crowd">
+    <span class="cap">Today’s climbers</span>
+    <p class="rank">${rank}</p>
+    <div class="climb" role="img" aria-label="How many climbers passed each number of questions today">${c.dist.map((n,k)=>`<div class="${k===c.mine?'me':''}"><b>${n}</b><i style="height:${Math.max(3,n/mx*82).toFixed(1)}%"></i></div>`).join('')}</div>
+    <div class="climbx" aria-hidden="true">${c.dist.map((n,k)=>`<span class="${k===c.mine?'me':''}">${k}</span>`).join('')}</div>
+    <p class="axis">Questions passed</p>
+    <span class="cap">The toll at each gate</span>
+    <ol class="toll" aria-label="Share of climbers who fell at each question">${toll}</ol>
+    ${c.prints.length?`<span class="cap">Your footprints</span><div class="chips prints">${c.prints.map((p,i)=>`<span style="--r:${i}"${p.rarest?' class="rare"':''}>${esc(p.t)}<small>${pct(p.share)}${p.rarest?' · rarest':''}</small></span>`).join('')}</div><p class="note">How many climbers gave the same answer to the same question.</p>`:''}
+    ${deadly?`<p class="deadly"><b>${esc(deadly.t)}</b> was the deadliest word today. It took ${pct(deadly.share)} of those who fell at question ${deadly.gate}.</p>`:''}
+  </div>`;
+}
 function renderEnd(){
-  const won=S.status==='won', daily=S.mode==='daily', st=getStats(), pos=evidence();
+  const won=S.status==='won', daily=S.mode==='daily', st=getStats();
   const tm=(S.times||[]).filter(Boolean), avg=tm.length?(tm.reduce((a,b)=>a+b,0)/tm.length/1000).toFixed(1)+'s':'–';
   const lead = won ? 'You passed all 7 questions. ' : S.lostBy==='time' ? `You ran out of time on question ${S.round+1}. ` : `You went out on question ${S.round+1}. `;
   $('endCol').innerHTML=`<h1 class="d">${won?'You beat Kasozi!':'You lost'}</h1>
     <p class="lead">${lead}Here’s the hidden pattern:</p>
-    <div class="patt d">${esc(cap(mark().d))}</div>
+    <div class="patt d">${esc(R.pattern)}</div>
     <p class="yours"><b class="${S.named?'y':''}">${S.named?'Bonus earned':'No bonus'}</b><span>${S.guess?`You guessed “${esc(S.guess)}”`:'You did not guess'}</span></p>
-    <div class="proof"><span class="cap">Some answers that had it</span><div class="chips">${pos.map((o,k)=>`<span style="--r:${k}">${marked(title(o.w),hitSet(o.w,o.i))}</span>`).join('')}</div></div>
+    <div class="proof"><span class="cap">Some answers that had it</span><div class="chips">${R.proof.map((p,i)=>`<span style="--r:${i}">${marked(p.t,new Set(p.h))}</span>`).join('')}</div></div>
     <div class="trio"><div><b>${won?7:S.round} / 7</b><span>Questions</span></div><div><b>${avg}</b><span>Avg. time</span></div>${daily?`<div><b>${st.named}</b><span>Bonuses</span></div>`:''}</div>
+    ${daily?crowdHTML(R.stats):''}
     <div class="cta"><button class="btn alt" id="again" type="button">${daily?'Practice':'Play again'} ${ARROW}</button>${daily?'<button class="text" id="endStats" type="button">Statistics</button>':'<button class="text" id="endHome" type="button">Home</button>'}</div>
     ${daily?'<p class="cd">Next game in<b class="cdv"></b></p>':''}`;
   $('endArt').setAttribute('class','look'+(won?' won':' lost')+(S.named?' found':''));
   const ke=$('kzEnd'); ke.setAttribute('class','kz'+(won?' beaten':'')); plant(ke,7); ke.querySelector('.flag').classList.toggle('off',!won);
   showView('end'); tickCountdown();
 }
-/* The guess is free text. Each pattern has words that count as naming it.
-   One stray extra idea is forgiven; a list of everything is not. */
-const startRe = '(start|begin|first|initial|open)', endRe = '(\\bend|last|final|finish)', NOT = '(no|not|without|lacks?|missing|never|doesnt|dont|zero|none)';
-const KW = {animal:/animal|creature|beast/,body:/body|anatom/,colour:/colou?r/,note:/\bnotes?\b|do.?re.?mi|solf|music|scale/,pronoun:/pronoun/,name:/\bnames?\b|nickname/,
-  family:/(contain|hid|inside|has|have|letters|spell|word)[^,;]*(famil|relative|\bmum|\bmom|\bdad|\bma\b|\bpa\b)|famil[^,;]*(word|member)/,drink:/drink|beverage|alcohol/,sound:/sound|noise|exclam|interject/,prep:/preposition/,be:/to be\b|\bverb/,
-  metal:/metal/,time:/\btime|\bunits?\b|period/,home:/sleep|\blive|home|hous|\bbed/,number:/number|digit|\bcount/,vehicle:/vehicle|transport|\bcars?\b/,
-  person:/\bman\b|\bmen\b|person|people|\bboy|human/,greek:/greek/,month:/month|calendar/,day:/\bdays?\b|week/,greet:/greet|hello|\bhi\b/,tree:/\btrees?\b|wood/,food:/food|\beat|edible/,conj:/conjunction|connective|joining|linking|\band\b.*\bor\b|\bor\b.*\band\b/,
-  dbl:/double|twice in a row|repeated letter|two of the same|same letter (twice|next|side|back)|letter twice|two identical/,
-  ends:new RegExp(`${startRe}\\w*( letter)? (and|as|or) (the )?${endRe}|${startRe}\\w* and ends? with the same|same ${startRe}\\w* and ${endRe}`),
-  abc:/alphabet\w* (neighbou?r|order|next|adjacent)|consecutive letters|neighbou?r|next to each other in the alphabet|alphabetical|letters in (a )?(row|order|sequence)/,
-  aba:/sandwich|palindrom|\baba\b|either side|both sides|around (a|another|one) letter|same letter[^,;]*(apart|gap|between)|letter between/,
-  tri:/(three|3|thrice|triple)[^,;]*(times|same|identical|of (a|one) letter)|letter[^,;]*(three|3) times|thrice|triple letter|three of a|(three|3) [a-z]s\b/,
-  kfirst:new RegExp(`${startRe}[^,;]*kasozi|kasozi[^,;]*${startRe}`),klast:new RegExp(`${endRe}[^,;]*kasozi|kasozi[^,;]*${endRe}`),
-  endv:new RegExp(`${endRe}[^,;]*vowel|vowel[^,;]*(at|on) the end|vowel ${endRe}`),
-  vv:/(two|2|double|pair|adjacent|consecutive|back to back)[^,;]*vowel|vowels? (together|side by side|in a row|next to|twice|pair|adjacent|back to back)/,
-  rare:/rare|scrabble|uncommon|unusual letter|high.?scor|\b[jqvx]\b|(?<!(to|through|thru|and|n) )\bz\b/,
-  noe:new RegExp(`\\b${NOT}\\b[^,;]*\\b(e|es)\\b|\\b(e|es)\\b[^,;]*(missing|absent)|lipogram`),
-  noa:new RegExp(`\\b${NOT}\\b[^,;]*\\b(a|as)\\b(?! (letter|vowel|double|repeat|single|space|word|consonant))|lipogram`),
-  onev:/(one|1|single|same|only one) (kind of |type of |unique |distinct |different )?vowel|only (uses?|has|have|contains?) (the )?(one|1|a single) vowel|vowels? (are|is) (all )?(the )?same|no other vowel|univocal|only one of the vowels/,
-  iso:new RegExp(`\\b${NOT}\\b[^,;]*(repeat|twice|double|same letter|duplicate|more than once|used again)|(all|every|each)[^,;]*(different|unique|distinct|once)|isogram|unique letters|different letters|appears? (only )?once|never repeat`),
-  alt:/alternat|every other|consonant vowel consonant|vowel consonant vowel|take turns|cvcv|vcvc/,
-  nz:/(second|latter|last|back) half[^,;]*(alphabet|letters)|(end|late|later|second part) (of|in) the alphabet|\bn (to|through|thru|and|or later) z|after m\b|\bn z\b|last 13|m or later|n or later/,
-  two:/(two|2|multiple|more than one|several|many|three|3) words?|\bspace|multi.?word|not (one|a single) word|more than a word/,
-  odd:/\bodd\b/,even:/\beven\b/,
-  long:/\blong|at least \w+ letters|more than \w+ letters|\w+ or more letters|\w+ letters or more|many letters|lots of letters|over \w+ letters/,
-  short:/\bshort(?! (first )?name)|\w+ letters or (fewer|less)|\w+ or (fewer|less) letters|(fewer|less) than \w+ letters|at most \w+ letters|under \w+ letters|few letters|up to \w+ letters/,
-  roman:/roman/,
-  cc3:/(three|3|triple|multiple|several|many|cluster|bunch|string|row|run)[^,;]*consonant|consonants? (in a row|together|cluster|side by side|next to|back to back)/,
-  ae:/\b(a|as) (and|plus|with|then) (an? )?(e|es)\b|\b(e|es) (and|plus|with|then) (an? )?(a|as)\b|\ba e\b|\ban a and an e\b|both a and e/,
-  v2:/(second|2nd)[^,;]*vowel|vowel[^,;]*(second|2nd)/,
-  v3:/(three|3|four|4|several|many|multiple|lots of|most|different)[^,;]*vowels|vowels[^,;]*(three|3|different|variety)/,
-  er:/\ber\b|\be (then|followed by|next to|before) (an )?r\b|\be r\b/,ar:/\bar\b|\ba (then|followed by|next to|before) (an )?r\b|\ba r\b/,
-};
-Object.assign(KW,{
-  early:/first half|earl(y|ier|iest)|beginning|(start|front|top) (half|part|of (the|its|their) (list|order|sequence))|comes? first|before the (middle|half)/,
-  late:/(second|last|latter|back) half(?![^,;]*alphabet)|\blate(r|st)?\b|(end|bottom) (half|part|of (the|its|their) (list|order|sequence))|comes? last|after the (middle|half)/,
-  cool:/\bcool|cold colou?r|green[^a-z]+(and |or )?(blue|purple|violet|indigo)|blue[^a-z]+(and |or )?(green|purple|violet|indigo)|(purple|violet)[^a-z]+(and |or )?(green|blue)/,
-  female:/female|wom[ae]n|\bgirls?\b|\bshe\b|lad(y|ies)|feminine|not (male|men|a man|boys)|daughters?|sisters?/,
-  warm:/warm|red[^a-z]+(and |or )?(orange|yellow)|(orange|yellow)[^a-z]+(and |or )?red|orange[^a-z]+(and |or )?yellow|yellow[^a-z]+(and |or )?orange|(hot|fire|sunset|autumn) colou?r/,
-});
-KW.no = {test:t=>/negative|opposite of yes|\bn o\b/.test(t)||(/\bno\b/.test(t)&&!/\bno (letter|vowel|consonant|double|repeat|space|e|a|es|as|more|other)\b/.test(t))};
-for(const c of 'rsntlo') KW['has'+c] = new RegExp(`\\b(an?|the|letter|letters|contains?|has|have|with|includes?|uses?) ${c}s?\\b|^ ?${c}s? ?$|\\b${c}s? (in|inside|somewhere|anywhere)\\b`);
-function grade(text){
-  const t=' '+text.toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9,; ]/g,' ').replace(/\s+/g,' ').trim()+' ', m=mark();
-  if(!KW[m.id].test(t)) return false;
-  return MARKS.filter(o=>o!==m&&KW[o.id].test(t)).length<=1;
-}
-function guess(skip){
-  if(S.named!=null) return;
+async function guess(skip){
+  if(S.named!=null||busy) return;
   const text=skip?'':$('gz').value.trim();
   if(!skip&&text.length<2) return toast('Type your guess');
-  S.guess=text.slice(0,120)||null; S.named=!skip&&grade(text); save();
-  if(S.mode==='daily'&&S.named){const st=getStats();st.named++;store.set(SKEY,st)}
+  busy=true; const v=await api('guess',{run:S.run,text}); busy=false;
+  if(!v) return;
+  R=v; take(v);
+  if(S.mode==='daily'&&S.named){const st=getStats();if(st.lastNamed!==TODAY){st.named++;st.lastNamed=TODAY;store.set(SKEY,st)}}
   renderEnd();
   if(S.named){sfx.win();setTimeout(()=>petals(70,0,0,true),250)} else if(!skip) sfx.nope();
 }
@@ -1149,7 +787,9 @@ function guess(skip){
 /* ---------- Modals ---------- */
 function shareText(){
   const row=[0,1,2,3,4,5,6].map(i=>i<S.round?'🟩':(i===S.round&&S.status==='lost')?'🟥':'⬜').join('');
-  return `Kasozi No. ${NO} · ${S.status==='won'?7:S.round}/7\n${row}\n${S.named?'Bonus: pattern guessed':'Pattern not guessed'}\nkasozi.com`;
+  const c=R&&R.stats, rank=c&&c.players>1?` · higher than ${pct(c.beat)}`:'';
+  const rare=c&&c.prints.length?Math.min(...c.prints.map(p=>p.share)):null;
+  return `Kasozi No. ${NO} · ${S.status==='won'?7:S.round}/7${rank}\n${row}\n${S.named?'Bonus: pattern guessed':'Pattern not guessed'}${rare!=null&&c.players>1?`\nRarest answer: ${pct(rare)} of climbers`:''}\nkasozi.com`;
 }
 function share(){
   const text=shareText();
@@ -1161,7 +801,8 @@ function statsBlock(){
   return `<div class="stats">
     <div><b>${st.played}</b><span>Played</span></div><div><b>${st.played?Math.round(st.summits/st.played*100):0}</b><span>Win %</span></div>
     <div><b>${st.streak}</b><span>Current streak</span></div><div><b>${st.maxStreak}</b><span>Max streak</span></div><div><b>${st.named}</b><span>Bonuses</span></div></div>
-    <h3>Questions passed</h3><div class="dist">${st.dist.map((n,k)=>`<div><span>${k}</span><i class="${k===mine?'me':''}" style="width:${Math.max(7,n/mx*100)}%">${n}</i></div>`).join('')}</div>`;
+    <h3>Questions passed</h3><div class="dist">${st.dist.map((n,k)=>`<div><span>${k}</span><i class="${k===mine?'me':''}" style="width:${Math.max(7,n/mx*100)}%">${n}</i></div>`).join('')}</div>
+    ${R&&R.stats&&R.stats.players?`<h3>Everyone today</h3><div class="dist">${R.stats.dist.map((n,k,a)=>`<div><span>${k}</span><i class="${k===R.stats.mine?'me':''}" style="width:${Math.max(7,n/Math.max(1,...a)*100)}%">${n}</i></div>`).join('')}</div>`:''}`;
 }
 function helpHTML(){
   return `<h2 id="mTitle">How to play</h2>
@@ -1184,12 +825,13 @@ setInterval(tickCountdown,1000);
 document.addEventListener('click',e=>{
   if(e.target===$('scrim')) return closeModal();
   const t=e.target.closest('button'); if(!t) return;
-  if(t.classList.contains('sg')){if(phase==='ask'){sfx.tap();judge(t.dataset.w)}return}
+  if(t.id==='retry'){sfx.tap();return ask()}
+  if(t.classList.contains('sg')){if(phase==='ask'){sfx.tap();submit(t.dataset.w)}return}
   switch(t.id){
     case 'sPlay': case 'sView': tone(1,.01,'sine',.0001); return beginDaily();
     case 'sHelp': case 'helpBtn': return openModal(helpHTML());
     case 'sPractice': case 'again': closeModal(); return beginPractice();
-    case 'next': sfx.tap(); return phase==='safe'?ask(false):showEnd(false);
+    case 'next': sfx.tap(); return phase==='safe'?ask():showEnd(false);
     case 'close': return closeModal();
     case 'statsBtn': case 'endStats': return openStats();
     case 'muteBtn': setMute(!muted); if(!muted) sfx.tap(); return;
@@ -1207,11 +849,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape') closeModal()});
 setMute(muted);
 function start(data){
   const h=data&&data.S;
-  if(h&&h.mode==='practice'&&h.status==='play'){newRun('practice',h.seed,h);showView('game');return ask(true)}
-  if(h&&h.mode==='daily'&&h.inGame) return beginDaily();
+  if(h&&h.run&&h.status==='play'&&h.inGame){take(h);showView('game');return ask()}
   renderSplash();
 }
-window.claude?.hot?.snapshot?.(()=>({S:S?{mode:S.mode,seed:S.seed,round:S.round,picks:S.picks,status:S.status,lostBy:S.lostBy,t:S.t,named:S.named,guess:S.guess,times:S.times,inGame:view!=='splash'}:null}));
+window.claude?.hot?.snapshot?.(()=>({S:S?{...S,inGame:view==='game'}:null}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>

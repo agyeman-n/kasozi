@@ -126,12 +126,17 @@ body[data-view=end] .logo{color:var(--ink)}
 .sub{margin-top:14px;color:var(--dim);font-size:1.08rem;line-height:1.4;max-width:30em;text-wrap:balance}
 .sub b{color:var(--parch)}
 #typed,#guessf{width:100%;max-width:480px;display:grid;justify-items:center;gap:18px;margin-top:28px}
+#guessf{margin-top:24px}
 #typed .pill,#guessf .pill{min-width:190px}
 .hint{min-height:46px;margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font-size:.96rem;color:var(--dim)}
 .hint .warn{color:#f4b092}
 .sg{min-height:42px;padding:0 18px;border-radius:999px;border:1.5px solid var(--butter);color:var(--butter);font-weight:700;animation:rise .3s both;animation-delay:calc(var(--i)*60ms);transition:background .15s,color .15s}
 .sg:hover{background:var(--butter);color:var(--ink)}
 #giveUp{margin-top:8px;color:var(--dim)}
+.clues{margin-top:22px}
+.clues h3{color:var(--dim);margin-bottom:12px}
+.clues span{padding:9px 19px;border-radius:999px;border:1.5px solid var(--pers);color:#f6bca2;font-weight:700;font-size:1.04rem;animation:rise .45s both;animation-delay:calc(.3s + var(--r)*150ms)}
+.clues span.mine{background:rgba(229,103,58,.26)}
 #trail{margin-top:28px;width:100%}
 #trail h3{font-family:var(--mono);font-size:.72rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:11px}
 #trail span.bad{background:rgba(229,103,58,.22)!important;color:#f4b092!important}
@@ -141,6 +146,9 @@ body[data-view=end] .logo{color:var(--ink)}
 
 /* feedback */
 #kzGame{width:clamp(118px,32vw,160px);overflow:visible;margin-bottom:10px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+#game[data-state=guess] #kzGame{width:clamp(84px,22vw,108px);margin-bottom:6px}
+.dia{display:none}
+@media(min-width:900px){.dia{display:block}}
 #game:not([data-state=ask]):not([data-state=guess]) #kzGame{width:clamp(170px,48vw,230px)}
 .kz{overflow:visible}
 .kz .body{fill:#8f82b3}.kz .shade{fill:#665a8a}.kz .snow{fill:#f7eedd}
@@ -322,7 +330,7 @@ body[data-view=end] #tools{top:18px;bottom:auto;left:auto;right:76px;transform:n
     <svg class="p" style="bottom:0;left:-12px;width:min(34vw,250px)" viewBox="0 0 260 240"><path fill="#3d4129" d="M0 240C-10 190 0 140 42 100C62 160 42 212 0 240Z"/><path fill="#50553a" d="M20 240C10 150 60 70 132 40C122 122 92 200 20 240Z"/><path fill="#666c40" d="M60 240C80 170 150 122 232 120C202 190 142 236 60 240Z"/></svg>
     <i class="p qm">?</i>
     <svg class="p" style="right:5%;bottom:17%;width:34px" viewBox="0 0 40 40"><path class="tw" fill="#f1db8f" d="M20 0C22 12 28 18 40 20C28 22 22 28 20 40C18 28 12 22 0 20C12 18 18 12 20 0Z"/></svg>
-    <svg class="p" style="left:7%;top:60%;width:22px" viewBox="0 0 40 40"><path class="tw b" fill="none" stroke="#8576ad" stroke-width="3" d="M20 2L38 20L20 38L2 20Z"/></svg>
+    <svg class="p dia" style="left:7%;top:60%;width:22px" viewBox="0 0 40 40"><path class="tw b" fill="none" stroke="#8576ad" stroke-width="3" d="M20 2L38 20L20 38L2 20Z"/></svg>
 
     <svg class="g" style="top:-24px;right:-34px;width:min(50vw,390px)" viewBox="0 0 380 330"><path fill="#8b9159" d="M120 40C200 -30 330 -10 380 40V250C330 330 250 280 262 200C200 222 60 150 120 40Z"/></svg>
     <svg class="g" style="bottom:-30px;left:-30px;width:min(42vw,310px)" viewBox="0 0 300 300"><path fill="#8b9159" d="M0 60C90 20 190 80 200 180C210 250 260 272 300 300H0Z"/></svg>
@@ -355,6 +363,7 @@ body[data-view=end] #tools{top:18px;bottom:auto;left:auto;right:76px;transform:n
       <span class="cap kick">Bonus</span>
       <h2 class="d">What was the pattern?</h2>
       <p class="sub" id="gzS"></p>
+      <div class="clues"><h3 class="cap" id="cluesH"></h3><div class="chips" id="clueList"></div></div>
       <form id="guessf" autocomplete="off" novalidate>
         <input class="field" id="gz" type="text" maxlength="120" placeholder="Type your guess…" aria-label="Your guess at the pattern" autocapitalize="off" spellcheck="false" enterkeyhint="go">
         <button class="pill go" id="guessBtn" type="submit">Guess <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button>
@@ -967,10 +976,15 @@ function setProg(n,lit,outAt){ // the "n / 7" count and its seven dots
   $('dots').innerHTML=[0,1,2,3,4,5,6].map(i=>`<i class="${i===outAt?'out':i<lit?'on':''}"></i>`).join('');
   $('dots').setAttribute('aria-label',`Question ${n} of 7`);
 }
-const evidence = () => { // every answer the player has seen that has the pattern
-  const pos=S.picks.map((p,i)=>G(i).kWord);
-  if(S.lostBy==='pick') pos[pos.length-1]=S.picks.at(-1);
-  return pos;
+const clues = () => { // four forbidden words shown before the guess: the player's own if there is one, then one per question in turn
+  const at=S.picks.length-1, mine=S.lostBy==='pick', out=mine?[{w:S.picks[at],i:at,mine:true}]:[];
+  for(let i=0;i<7&&out.length<4;i++) if(!(mine&&i===at)&&!out.some(o=>o.w===G(i).kWord)) out.push({w:G(i).kWord,i});
+  return out;
+};
+const evidence = () => { // forbidden words for the results: the clues, then one for every other question the player reached
+  const out=clues();
+  S.picks.forEach((p,i)=>{const w=G(i).kWord;if(!(S.lostBy==='pick'&&i===S.picks.length-1)&&!out.some(o=>o.w===w))out.push({w,i})});
+  return out;
 };
 function renderTrail(words,heading,bad){ // the player's own answers; bad is the one that had the pattern
   $('trailH').textContent=heading||'';
@@ -1081,10 +1095,12 @@ function showEnd(fromSplash){
   if(S.named!=null) return renderEnd();
   const won=S.status==='won';
   showView('game'); setState('guess');
-  const out=S.lostBy==='pick'?S.picks.at(-1):null;
+  const cl=clues();
   setProg(won?7:S.round+1,S.round,won?-1:S.round); mood(won?'beaten':'smug'); plant(kz,won?7:0);
-  renderTrail(S.picks,out?'Your answers. The orange one was forbidden':'Your answers. None of them had the pattern',out);
-  $('gzS').textContent='You get one guess. A correct guess earns the bonus.';
+  $('cluesH').textContent=cl[0].mine?'Kasozi forbids these. The first was yours':'Kasozi forbids these';
+  $('clueList').innerHTML=cl.map((o,k)=>`<span class="${o.mine?'mine':''}" style="--r:${k}">${esc(title(o.w))}</span>`).join('');
+  renderTrail(S.picks.filter((p,i)=>!(cl[0].mine&&i===cl[0].i)),'Your safe answers');
+  $('gzS').textContent='Here are four forbidden words. You get one guess at what they share.';
   $('gz').value='';
   if(fromSplash!==true) $('gz').focus({preventScroll:true});
 }
@@ -1096,7 +1112,7 @@ function renderEnd(){
     <p class="lead">${lead}Here’s the hidden pattern:</p>
     <div class="patt d">${esc(cap(mark().d))}</div>
     <p class="yours"><b class="${S.named?'y':''}">${S.named?'Bonus earned':'No bonus'}</b><span>${S.guess?`You guessed “${esc(S.guess)}”`:'You did not guess'}</span></p>
-    <div class="proof"><span class="cap">Some answers that had it</span><div class="chips">${pos.map((w,i)=>`<span style="--r:${i}">${marked(title(w),hitSet(w,i))}</span>`).join('')}</div></div>
+    <div class="proof"><span class="cap">Some answers that had it</span><div class="chips">${pos.map((o,k)=>`<span style="--r:${k}">${marked(title(o.w),hitSet(o.w,o.i))}</span>`).join('')}</div></div>
     <div class="trio"><div><b>${won?7:S.round} / 7</b><span>Questions</span></div><div><b>${avg}</b><span>Avg. time</span></div>${daily?`<div><b>${st.named}</b><span>Bonuses</span></div>`:''}</div>
     <div class="cta"><button class="pill dark" id="again" type="button">${daily?'Practice':'Play again'} ${ARROW}</button>${daily?'<button class="text" id="endStats" type="button">Statistics</button>':'<button class="text" id="endHome" type="button">Home</button>'}</div>
     ${daily?'<p class="cd">Next game in<b class="cdv"></b></p>':''}`;
@@ -1183,7 +1199,8 @@ function helpHTML(){
     <ol class="how"><li>You play against Kasozi, the mountain. Every day it has one hidden pattern. It is either a rule about how an answer is spelled, or a fact about the answer.</li>
     <li>You get 7 questions. Type any correct answer. An answer that has the pattern is forbidden. Type one and you lose.</li>
     <li>You are only told whether your answer was safe. Use your safe answers to work out what to avoid.</li>
-    <li>Pass all 7 questions to beat Kasozi. Then guess the pattern for a bonus.</li></ol>
+    <li>Pass all 7 questions to beat Kasozi.</li>
+    <li>When the game ends, win or lose, Kasozi shows four forbidden words. Guess the pattern from them for a bonus.</li></ol>
     <div class="exbox"><span class="cap">Example</span><p>The pattern is <b>has a double letter</b>.</p>
     <p class="exq">Name a US state</p>
     <div class="exr"><b class="ok">Texas</b><span>Safe</span><b class="no">Hawa<mark>ii</mark></b><span>Forbidden</span></div></div>

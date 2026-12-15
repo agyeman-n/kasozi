@@ -787,7 +787,7 @@ function take(v){
 function showView(v){
   view=v; document.body.dataset.view=v; if(v!=='game') document.body.dataset.tone='light';
   for(const id of ['splash','game','end']) $(id).hidden=id!==v;
-  $('shareBtn').hidden=!(v==='end'&&S&&S.mode==='daily');
+  $('shareBtn').hidden=!(v==='end'&&S);
   if(v!=='game') $('clock').hidden=true;
   window.scrollTo(0,0); amb.scene();
 }
@@ -995,7 +995,7 @@ function renderEnd(){
     <div class="trio"><div><b>${score()}</b><span>Points</span></div><div><b>${won?7:S.round} / 7</b><span>Questions</span></div><div><b>${avg}</b><span>Avg. time</span></div></div>
     ${daily?`<div class="cta"><button class="btn go" id="endShare" type="button">Share your mountain ${ARROW}</button></div>`:''}
     ${daily?crowdHTML(R.stats):''}
-    <div class="cta"><button class="btn alt" id="again" type="button">${daily?'Practice':'Play again'} ${ARROW}</button>${daily?'<button class="text" id="endStats" type="button">Statistics</button>':'<button class="text" id="endHome" type="button">Home</button>'}</div>
+    <div class="cta"><button class="btn alt" id="again" type="button">${daily?'Practice':'Play again'} ${ARROW}</button>${daily?'<button class="text" id="endStats" type="button">Statistics</button>':`<button class="btn go" id="endShare" type="button">Share ${ARROW}</button><button class="text" id="endHome" type="button">Home</button>`}</div>
     ${daily?'<p class="cd">Next game in<b class="cdv"></b></p>':''}`;
   $('endArt').setAttribute('class','look'+(won?' won':' lost')+(S.named?' found':''));
   const ke=$('kzEnd'); ke.setAttribute('class','kz'+(won?' beaten':'')); plant(ke,7,null,won?7:S.round); ke.querySelector('.flag').classList.toggle('off',!won);
@@ -1014,12 +1014,13 @@ async function guess(skip){
 }
 
 /* ---------- Modals ---------- */
+const climbNo = () => S.mode==='daily' ? `No. ${NO}` : 'Practice'; // a practice climb says so wherever it is shared
 const fellLine = () => S.status==='won' ? 'Reached the top' : `${S.lostBy==='time'?'Ran out of time':'Fell'} at ledge ${S.round+1}`;
 function shareText(){ // the climb as a line of ledges: passed, the flag where it ended, and the ones never reached
   const won=S.status==='won', row=[0,1,2,3,4,5,6].map(i=>i<S.round?'🟩':i===S.round&&!won?'🚩':'⬜').join('')+(won?'🚩':'⛰️');
   const c=R&&R.stats, rank=c&&c.players>1&&c.beat>0?` · higher than ${pct(c.beat)}`:'';
   const rare=c&&c.prints.length?Math.min(...c.prints.map(p=>p.share)):null;
-  return `Kasozi No. ${NO} · ${pts(score())}${rank}\n${row}\n${fellLine()} · ${S.named?'pattern guessed':'pattern not guessed'}${rare!=null&&c.players>1?`\nRarest answer: ${pct(rare)} of climbers`:''}\nkasozi.com`;
+  return `Kasozi ${climbNo()} · ${pts(score())}${rank}\n${row}\n${fellLine()} · ${S.named?'pattern guessed':'pattern not guessed'}${rare!=null&&c.players>1?`\nRarest answer: ${pct(rare)} of climbers`:''}\nkasozi.com`;
 }
 function copyText(){
   try{navigator.clipboard.writeText(shareText()).then(()=>toast('Copied results to clipboard'),()=>toast('Copy failed'))}catch(err){toast('Copy failed')}
@@ -1067,7 +1068,7 @@ async function mountainCard(){
   x.lineWidth=6; x.strokeStyle=INK; x.strokeRect(27,27,W-54,H-54);
   x.textAlign='left'; x.font=`900 72px ${DISP}`; x.fillStyle=INK; x.fillText('kasozi',70,128);
   x.fillStyle=GREEN; x.fillText('.',70+x.measureText('kasozi').width,128);
-  x.textAlign='right'; x.fillStyle=INK; x.font=`600 30px ${MONO}`; x.fillText(`No. ${NO}`,1010,100);
+  x.textAlign='right'; x.fillStyle=INK; x.font=`600 30px ${MONO}`; x.fillText(climbNo(),1010,100);
   x.fillStyle=MUTE; x.font=`400 24px ${MONO}`; x.fillText(longDate,1010,138);
   x.textAlign='left'; x.fillStyle=INK;
   let size=92; const head=fellLine(); do{x.font=`800 ${size}px ${DISP}`;size-=4}while(x.measureText(head).width>940&&size>48);
@@ -1083,16 +1084,17 @@ async function mountainCard(){
   x.textAlign='right'; x.fillStyle=INK; x.font=`600 30px ${MONO}`; x.fillText('kasozi.com',1010,1282);
   return new Promise(r=>cv.toBlob(r,'image/png'));
 }
+const cardName = () => S.mode==='daily' ? `kasozi-${NO}` : 'kasozi-practice';
 let card=null; // the finished picture: its blob, a file for the share sheet and a link for the page
 async function openShare(){
-  const say=`${fellLine()} on Kasozi No. ${NO}. The mountain with its seven ledges and my flag.`;
+  const say=`${fellLine()} on Kasozi ${climbNo()}. The mountain with its seven ledges and my flag.`;
   openModal(`<h2 id="mTitle">Share your mountain</h2>
     <div class="cardbox"><img id="cardImg" alt="${esc(say)}"></div>
     <div class="sharebtns" id="shareBtns"></div>
     <p class="small">The picture shows how far you got. It does not show your answers or the pattern.</p>`,()=>{if(card){URL.revokeObjectURL(card.url);card=null}});
   const blob=await mountainCard().catch(()=>null);
   if(!blob||!$('cardImg')){if($('shareBtns'))$('shareBtns').innerHTML=`<button class="btn go" id="shText" type="button">Copy result as text</button>`;return}
-  let file=null; try{file=new File([blob],`kasozi-${NO}.png`,{type:'image/png'})}catch(e){}
+  let file=null; try{file=new File([blob],`${cardName()}.png`,{type:'image/png'})}catch(e){}
   card={blob,file,url:URL.createObjectURL(blob)}; $('cardImg').src=card.url;
   const sheet=file&&navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches;
   const copy=window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write;
@@ -1102,9 +1104,9 @@ async function openShare(){
 }
 function sendCard(how){
   if(!card) return;
-  if(how==='sheet') return navigator.share({files:[card.file],text:`Kasozi No. ${NO} · ${fellLine()}\nkasozi.com`}).catch(()=>{});
+  if(how==='sheet') return navigator.share({files:[card.file],text:`Kasozi ${climbNo()} · ${fellLine()}\nkasozi.com`}).catch(()=>{});
   if(how==='copy'){try{navigator.clipboard.write([new ClipboardItem({'image/png':card.blob})]).then(()=>toast('Picture copied'),()=>toast('Copy failed. Try Save picture.',2600))}catch(e){toast('Copy failed. Try Save picture.',2600)}return}
-  const a=document.createElement('a'); a.href=card.url; a.download=`kasozi-${NO}.png`; document.body.appendChild(a); a.click(); a.remove();
+  const a=document.createElement('a'); a.href=card.url; a.download=`${cardName()}.png`; document.body.appendChild(a); a.click(); a.remove();
 }
 function statsBlock(){
   const st=getStats(), mx=Math.max(1,...st.dist), mine=S&&S.mode==='daily'&&S.status!=='play'?(S.status==='won'?7:S.round):-1;

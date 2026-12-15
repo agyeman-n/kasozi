@@ -233,7 +233,8 @@ mark{background:var(--butter);color:inherit;padding:0 1px}
 .prints{justify-content:flex-start;margin-top:9px}
 .prints span{display:inline-flex;align-items:baseline;gap:7px;animation:rise .4s both;animation-delay:calc(.35s + var(--r)*55ms)}
 .prints span.rare{background:var(--butter);color:var(--ink);border-color:var(--ink)}
-.prints small{font-family:var(--mono);font-weight:500;font-size:.72rem}
+.prints small,.proof small{font-family:var(--mono);font-weight:500;font-size:.72rem}
+.proof small{margin-left:8px;color:var(--mute)}
 .note{margin-top:8px;font-size:.85rem;color:var(--mute)}
 .deadly{margin-top:16px;font-size:.98rem;line-height:1.4}
 .deadly b{padding:1px 7px;border:2px solid var(--ink);border-radius:2px;background:var(--ink);color:var(--paper)}
@@ -991,7 +992,7 @@ function renderEnd(){
     <p class="lead">${lead}Here’s the hidden pattern:</p>
     <div class="patt d">${esc(R.pattern)}</div>
     <p class="yours"><b class="${S.named?'y':''}">${S.named?(won?'3 more points':S.round?'Points kept':'Pattern guessed'):(!won&&S.round?'Points lost':'No bonus')}</b><span>${S.guess?`You guessed “${esc(S.guess)}”`:'You did not guess'}</span></p>
-    <div class="proof"><span class="cap">Some answers that had it</span><div class="chips">${R.proof.map((p,i)=>`<span style="--r:${i}">${marked(p.t,new Set(p.h))}</span>`).join('')}</div></div>
+    <div class="proof"><span class="cap">Some answers that had it</span><div class="chips">${R.proof.map((p,i)=>`<span style="--r:${i}">${marked(p.t,new Set(p.h))}${p.why?`<small>${esc(p.why)}</small>`:''}</span>`).join('')}</div></div>
     <div class="trio"><div><b>${score()}</b><span>Points</span></div><div><b>${won?7:S.round} / 7</b><span>Questions</span></div><div><b>${avg}</b><span>Avg. time</span></div></div>
     ${daily?`<div class="cta"><button class="btn go" id="endShare" type="button">Share your mountain ${ARROW}</button></div>`:''}
     ${daily?crowdHTML(R.stats):''}

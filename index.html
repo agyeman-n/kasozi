@@ -274,6 +274,9 @@ body[data-view=end] #tools{top:18px;bottom:auto;left:auto;right:76px;transform:n
 .exr .no{background:var(--ink);color:var(--paper)}
 .exr mark{background:none;color:var(--butter)}
 .small{margin-top:16px;font-size:.94rem;color:var(--mute);line-height:1.4}
+.cardbox{margin:18px auto 0;width:min(100%,calc(50dvh*.8));aspect-ratio:4/5;border:2px solid var(--ink);background:var(--sheet);box-shadow:0 4px 0 var(--ink)}
+.cardbox img{display:block;width:100%;height:100%}
+.sharebtns{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 16px;margin-top:22px;min-height:54px}
 .stats{display:grid;grid-template-columns:repeat(5,1fr);margin-top:20px;text-align:center;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
 .stats div{padding:10px 2px}
 .stats div+div{border-left:1.5px solid var(--rule)}
@@ -542,23 +545,32 @@ burst($('burst'),215,235,178,84,9,.2);
 document.querySelectorAll('[data-burst]').forEach(el=>{const a=el.dataset.burst.split(',').map(Number);burst(el,...a)});
 
 /* ---------- Kasozi, the mountain ---------- */
-const KZ = `<g class="whole"><path class="body" d="M4 190L40 150L52 156L78 96L88 102L104 40L120 8L138 44L150 38L166 100L178 94L200 152L212 146L236 190Z"/>
-<path class="shade" d="M120 8L138 44L150 38L166 100L178 94L200 152L212 146L236 190H172L152 122L142 126L128 62Z"/>
-<path class="crack" d="M62 190L74 164L68 150M196 190L188 170"/>
-<path class="snow" d="M104 40L120 8L138 44L147 64L135 55L127 72L118 55L108 67L100 56Z"/>
-<path class="eye" d="M83 105L116 111A16.7 16.7 0 0 1 83 105Z"/><path class="eye" d="M157 105L124 111A16.7 16.7 0 0 0 157 105Z"/>
+const KP = { // Kasozi's shapes, drawn on the page and on the share picture
+  body:'M4 190L40 150L52 156L78 96L88 102L104 40L120 8L138 44L150 38L166 100L178 94L200 152L212 146L236 190Z',
+  shade:'M120 8L138 44L150 38L166 100L178 94L200 152L212 146L236 190H172L152 122L142 126L128 62Z',
+  crack:'M62 190L74 164L68 150M196 190L188 170',
+  snow:'M104 40L120 8L138 44L147 64L135 55L127 72L118 55L108 67L100 56Z',
+  eyeL:'M83 105L116 111A16.7 16.7 0 0 1 83 105Z', eyeR:'M157 105L124 111A16.7 16.7 0 0 0 157 105Z',
+  brow:'M82 96L113 103M158 96L127 103', fang:'M127 153.5L131.5 162L136 151.5Z', maw:'M101 149Q121 160 143 146',
+  pole:'M0 2V-24', pennant:'M1.5 -25L21 -18L1.5 -11Z',
+};
+const SPOT = [[12,186],[40,150],[66,124],[78,96],[93.7,80],[98.8,60],[104,40],[120,8]]; // the foot, six ledges, the top
+const KZ = `<g class="whole"><path class="body" d="${KP.body}"/>
+<path class="shade" d="${KP.shade}"/>
+<path class="crack" d="${KP.crack}"/>
+<path class="snow" d="${KP.snow}"/>
+<path class="eye" d="${KP.eyeL}"/><path class="eye" d="${KP.eyeR}"/>
 <ellipse class="pupil" cx="102" cy="116" rx="5.6" ry="5.6"/><ellipse class="pupil" cx="138" cy="116" rx="5.6" ry="5.6"/>
-<path class="lid" d="M83 105L116 111A16.7 16.7 0 0 1 83 105Z"/><path class="lid" d="M157 105L124 111A16.7 16.7 0 0 0 157 105Z"/>
-<path class="brow" d="M82 96L113 103M158 96L127 103"/>
-<path class="fang" d="M127 153.5L131.5 162L136 151.5Z"/>
-<path class="maw" d="M101 149Q121 160 143 146"/>
-<path class="route" d="M12 186L40 150L66 124L78 96L93.7 80L98.8 60L104 40L120 8"/>
-${[[40,150],[66,124],[78,96],[93.7,80],[98.8,60],[104,40],[120,8]].map((p,i)=>`<circle class="ledge" cx="${p[0]}" cy="${p[1]}" r="${i===6?5:4.2}"/>`).join('')}
+<path class="lid" d="${KP.eyeL}"/><path class="lid" d="${KP.eyeR}"/>
+<path class="brow" d="${KP.brow}"/>
+<path class="fang" d="${KP.fang}"/>
+<path class="maw" d="${KP.maw}"/>
+<path class="route" d="M${SPOT.map(p=>p.join(' ')).join('L')}"/>
+${SPOT.slice(1).map((p,i)=>`<circle class="ledge" cx="${p[0]}" cy="${p[1]}" r="${i===6?5:4.2}"/>`).join('')}
 <g class="dash" fill="none" stroke-width="5" stroke-linecap="round"><path d="M160 34L172 14"/><path d="M174 52L194 40"/><path d="M182 72L202 70"/></g></g>
-<g class="flag"><path d="M0 2V-24" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M1.5 -25L21 -18L1.5 -11Z" fill="#E3C968" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></g>`;
+<g class="flag"><path d="${KP.pole}" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="${KP.pennant}" fill="#E3C968" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></g>`;
 document.querySelectorAll('svg.kz').forEach(s=>s.innerHTML=KZ);
 const kz = $('kzGame');
-const SPOT = [[12,186],[40,150],[66,124],[78,96],[93.7,80],[98.8,60],[104,40],[120,8]]; // the foot, six ledges, the top
 const at = (p,deg) => `translate(${p[0]}px,${p[1]}px) rotate(${deg||0}deg)`;
 function mood(m){kz.setAttribute('class','kz look '+(m||''))}
 /* The player's flag on a mountain: k is 0 at the foot and 7 on the top. how is
@@ -821,6 +833,7 @@ function renderEnd(){
     <p class="yours"><b class="${S.named?'y':''}">${S.named?'Bonus earned':'No bonus'}</b><span>${S.guess?`You guessed “${esc(S.guess)}”`:'You did not guess'}</span></p>
     <div class="proof"><span class="cap">Some answers that had it</span><div class="chips">${R.proof.map((p,i)=>`<span style="--r:${i}">${marked(p.t,new Set(p.h))}</span>`).join('')}</div></div>
     <div class="trio"><div><b>${won?7:S.round} / 7</b><span>Questions</span></div><div><b>${avg}</b><span>Avg. time</span></div>${daily?`<div><b>${st.named}</b><span>Bonuses</span></div>`:''}</div>
+    ${daily?`<div class="cta"><button class="btn go" id="endShare" type="button">Share your mountain ${ARROW}</button></div>`:''}
     ${daily?crowdHTML(R.stats):''}
     <div class="cta"><button class="btn alt" id="again" type="button">${daily?'Practice':'Play again'} ${ARROW}</button>${daily?'<button class="text" id="endStats" type="button">Statistics</button>':'<button class="text" id="endHome" type="button">Home</button>'}</div>
     ${daily?'<p class="cd">Next game in<b class="cdv"></b></p>':''}`;
@@ -841,16 +854,97 @@ async function guess(skip){
 }
 
 /* ---------- Modals ---------- */
-function shareText(){
-  const row=[0,1,2,3,4,5,6].map(i=>i<S.round?'🟩':(i===S.round&&S.status==='lost')?'🟥':'⬜').join('');
-  const c=R&&R.stats, rank=c&&c.players>1?` · higher than ${pct(c.beat)}`:'';
+const fellLine = () => S.status==='won' ? 'Reached the top' : `${S.lostBy==='time'?'Ran out of time':'Fell'} at ledge ${S.round+1}`;
+function shareText(){ // the climb as a line of ledges: passed, the flag where it ended, and the ones never reached
+  const won=S.status==='won', row=[0,1,2,3,4,5,6].map(i=>i<S.round?'🟩':i===S.round&&!won?'🚩':'⬜').join('')+(won?'🚩':'⛰️');
+  const c=R&&R.stats, rank=c&&c.players>1&&c.beat>0?` · higher than ${pct(c.beat)}`:'';
   const rare=c&&c.prints.length?Math.min(...c.prints.map(p=>p.share)):null;
-  return `Kasozi No. ${NO} · ${S.status==='won'?7:S.round}/7${rank}\n${row}\n${S.named?'Bonus: pattern guessed':'Pattern not guessed'}${rare!=null&&c.players>1?`\nRarest answer: ${pct(rare)} of climbers`:''}\nkasozi.com`;
+  return `Kasozi No. ${NO} · ${fellLine()}${rank}\n${row}\n${S.named?'Bonus: pattern guessed':'Pattern not guessed'}${rare!=null&&c.players>1?`\nRarest answer: ${pct(rare)} of climbers`:''}\nkasozi.com`;
 }
-function share(){
-  const text=shareText();
-  if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({text}).catch(()=>{});return}
-  try{navigator.clipboard.writeText(text).then(()=>toast('Copied results to clipboard'),()=>toast('Copy failed'))}catch(err){toast('Copy failed')}
+function copyText(){
+  try{navigator.clipboard.writeText(shareText()).then(()=>toast('Copied results to clipboard'),()=>toast('Copy failed'))}catch(err){toast('Copy failed')}
+}
+
+/* ---------- The shareable mountain ----------
+   A picture of this climb: the seven ledges, how far the player got, the flag,
+   and a mark on the ledge where they fell. It carries no answers and no pattern. */
+async function mountainCard(){
+  try{await Promise.all(['900 72px Fraunces','800 92px Fraunces','500 38px Karla','800 24px Karla','600 30px "IBM Plex Mono"'].map(f=>document.fonts.load(f)))}catch(e){}
+  const W=1080,H=1350,cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  const x=cv.getContext('2d'), P=d=>new Path2D(d);
+  const INK='#252B23',PAPER='#F1EBDD',GREEN='#315747',GREEN2='#27463A',BUTTER='#E3C968',BLUE='#8EA9B2',SAGE='#B6B99A',MUTE='#5a6056';
+  const DISP="Fraunces,'Cooper Black',Georgia,serif",BODY="Karla,system-ui,sans-serif",MONO="'IBM Plex Mono',ui-monospace,Menlo,monospace";
+  const won=S.status==='won', up=won?7:S.round, GY=940;
+  x.fillStyle=PAPER; x.fillRect(0,0,W,H);
+  x.save(); x.beginPath(); x.rect(27,27,W-54,GY-27); x.clip(); // the scene, inside the frame and above the ground
+  x.fillStyle=BLUE; x.beginPath(); x.arc(806,372,150,0,7); x.fill();
+  x.fillStyle=SAGE; x.fill(P('M0 940C150 742 330 726 480 940ZM690 940C800 790 970 784 1080 940Z'));
+  x.restore();
+  x.save(); x.translate(120,GY-190*3.5); x.scale(3.5,3.5); x.lineJoin='round'; x.lineCap='round'; x.strokeStyle=INK;
+  const fill=(d,c)=>{x.fillStyle=c;x.fill(P(d))}, line=(d,w)=>{x.lineWidth=w;x.stroke(P(d))};
+  fill(KP.body,GREEN); fill(KP.shade,GREEN2); line(KP.body,3); line(KP.crack,2.5);
+  fill(KP.snow,BLUE); line(KP.snow,2.5);
+  for(const d of [KP.eyeL,KP.eyeR]){fill(d,won?GREEN2:BUTTER);line(d,2.5)} // beaten, Kasozi shuts its eyes
+  if(!won){x.fillStyle=INK;for(const cx of [102,138]){x.beginPath();x.arc(cx,116,5.6,0,7);x.fill()}}
+  line(KP.brow,5); fill(KP.fang,PAPER); line(KP.fang,2.5); line(KP.maw,4.5);
+  x.save(); x.strokeStyle=PAPER; x.setLineDash([.5,6]); line('M'+SPOT.map(p=>p.join(' ')).join('L'),2.2); x.restore();
+  SPOT.slice(1).forEach(([px,py],i)=>{
+    const fell=!won&&i===up, r=i===6?5:4.2;
+    x.beginPath(); x.arc(px,py,r,0,7); x.fillStyle=i<up?BUTTER:fell?INK:PAPER; x.fill(); x.lineWidth=1.8; x.stroke();
+    if(fell){x.save();x.strokeStyle=PAPER;line(`M${px-1.8} ${py-1.8}l3.6 3.6M${px+1.8} ${py-1.8}l-3.6 3.6`,1.3);x.restore()}
+  });
+  x.translate(SPOT[up][0],SPOT[up][1]); if(!won) x.scale(-1,1); // after a fall the flag points away, so the ledge above stays in view
+  line(KP.pole,3.5); fill(KP.pennant,BUTTER); line(KP.pennant,2);
+  x.restore();
+  x.fillStyle=INK; x.font=`600 24px ${MONO}`; x.textAlign='right'; // the ledge numbers, beside the ridge
+  const fx=120+SPOT[up][0]*3.5, fy=GY-190*3.5+SPOT[up][1]*3.5;
+  SPOT.slice(1).forEach(([px,py],i)=>{
+    let tx=120+px*3.5-(i===6?30:28); const ty=GY-190*3.5+py*3.5+(i===6?-22:9);
+    if(!won&&tx>fx-80&&ty>fy-96&&ty-20<fy-34) tx=fx-84; // step clear of the flag
+    x.fillText(i===6?'TOP':String(i+1),tx,ty);
+  });
+  x.fillStyle=INK; x.fillRect(27,GY-3,W-54,6); // the ground
+  x.lineWidth=6; x.strokeStyle=INK; x.strokeRect(27,27,W-54,H-54);
+  x.textAlign='left'; x.font=`900 72px ${DISP}`; x.fillStyle=INK; x.fillText('kasozi',70,128);
+  x.fillStyle=GREEN; x.fillText('.',70+x.measureText('kasozi').width,128);
+  x.textAlign='right'; x.fillStyle=INK; x.font=`600 30px ${MONO}`; x.fillText(`No. ${NO}`,1010,100);
+  x.fillStyle=MUTE; x.font=`400 24px ${MONO}`; x.fillText(longDate,1010,138);
+  x.textAlign='left'; x.fillStyle=INK;
+  let size=92; const head=fellLine(); do{x.font=`800 ${size}px ${DISP}`;size-=4}while(x.measureText(head).width>940&&size>48);
+  x.fillText(head,68,1062);
+  x.font=`500 38px ${BODY}`; x.fillText(won?'Passed all 7 questions':`Passed ${up} of 7 question${up===7?'':'s'}`,70,1128);
+  const c=R&&R.stats; let y=1128;
+  if(c&&c.players>1&&c.beat>0){y+=52;x.fillStyle=MUTE;x.fillText(`Higher than ${pct(c.beat)} of today’s climbers`,70,y)}
+  if(S.named){
+    const t='BONUS · PATTERN GUESSED'; x.font=`800 24px ${BODY}`; try{x.letterSpacing='2px'}catch(e){}
+    const w=x.measureText(t).width+36; y+=34;
+    x.fillStyle=BUTTER; x.fillRect(70,y,w,50); x.lineWidth=4; x.strokeRect(70,y,w,50); x.fillStyle=INK; x.fillText(t,88,y+34); try{x.letterSpacing='0px'}catch(e){}
+  }
+  x.textAlign='right'; x.fillStyle=INK; x.font=`600 30px ${MONO}`; x.fillText('kasozi.com',1010,1282);
+  return new Promise(r=>cv.toBlob(r,'image/png'));
+}
+let card=null; // the finished picture: its blob, a file for the share sheet and a link for the page
+async function openShare(){
+  const say=`${fellLine()} on Kasozi No. ${NO}. The mountain with its seven ledges and my flag.`;
+  openModal(`<h2 id="mTitle">Share your mountain</h2>
+    <div class="cardbox"><img id="cardImg" alt="${esc(say)}"></div>
+    <div class="sharebtns" id="shareBtns"></div>
+    <p class="small">The picture shows how far you got. It does not show your answers or the pattern.</p>`,()=>{if(card){URL.revokeObjectURL(card.url);card=null}});
+  const blob=await mountainCard().catch(()=>null);
+  if(!blob||!$('cardImg')){if($('shareBtns'))$('shareBtns').innerHTML=`<button class="btn go" id="shText" type="button">Copy result as text</button>`;return}
+  let file=null; try{file=new File([blob],`kasozi-${NO}.png`,{type:'image/png'})}catch(e){}
+  card={blob,file,url:URL.createObjectURL(blob)}; $('cardImg').src=card.url;
+  const sheet=file&&navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches;
+  const copy=window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write;
+  $('shareBtns').innerHTML=(sheet?`<button class="btn go" id="shImg" type="button">Share picture ${ARROW}</button>`
+    :`${copy?'<button class="btn go" id="shCopy" type="button">Copy picture</button>':''}<button class="btn${copy?'':' go'}" id="shSave" type="button">Save picture</button>`)
+    +`<button class="text" id="shText" type="button">Copy as text</button>`;
+}
+function sendCard(how){
+  if(!card) return;
+  if(how==='sheet') return navigator.share({files:[card.file],text:`Kasozi No. ${NO} · ${fellLine()}\nkasozi.com`}).catch(()=>{});
+  if(how==='copy'){try{navigator.clipboard.write([new ClipboardItem({'image/png':card.blob})]).then(()=>toast('Picture copied'),()=>toast('Copy failed. Try Save picture.',2600))}catch(e){toast('Copy failed. Try Save picture.',2600)}return}
+  const a=document.createElement('a'); a.href=card.url; a.download=`kasozi-${NO}.png`; document.body.appendChild(a); a.click(); a.remove();
 }
 function statsBlock(){
   const st=getStats(), mx=Math.max(1,...st.dist), mine=S&&S.mode==='daily'&&S.status!=='play'?(S.status==='won'?7:S.round):-1;
@@ -893,7 +987,11 @@ document.addEventListener('click',e=>{
     case 'muteBtn': setMute(!muted); if(!muted) sfx.tap(); return;
     case 'giveUp': return guess(true);
     case 'toSplash': case 'endHome': if(phase==='ask'||phase==='reveal'){toast('Finish this question first');return} return renderSplash();
-    case 'shareBtn': return share();
+    case 'shareBtn': case 'endShare': return openShare();
+    case 'shImg': return sendCard('sheet');
+    case 'shCopy': return sendCard('copy');
+    case 'shSave': return sendCard('save');
+    case 'shText': return copyText();
   }
 });
 $('typed').addEventListener('submit',e=>{e.preventDefault();submit()});

@@ -411,7 +411,7 @@ body[data-view=end] #tools{top:18px;bottom:auto;left:auto;right:76px;transform:n
    The questions, the answer lists and the day's pattern live on the Kasozi
    server. The page sends what the player typed and gets back only whether it
    was safe; the pattern arrives after the climb is over. */
-const API = (()=>{const o=new URLSearchParams(location.search).get('api');return o&&/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)?o:'https://kasozi-api.REPLACE-ME.workers.dev'})();
+const API = (()=>{const o=new URLSearchParams(location.search).get('api');return o&&/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)?o:'https://kasozi-api.nanaagyeman2004.workers.dev'})();
 const PID = (()=>{let id=null;try{id=localStorage.getItem('kasozi:pid');if(!id){id=crypto.randomUUID();localStorage.setItem('kasozi:pid',id)}}catch(e){}return id||crypto.randomUUID()})();
 async function api(path,body){ // the server's answer, or null when it cannot be reached
   for(let tries=0;tries<2;tries++){

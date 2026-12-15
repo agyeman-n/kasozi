@@ -42,15 +42,6 @@ body[data-tone=dark] :focus-visible{outline-color:var(--butter)}
 .logo{justify-self:start;font-size:1.75rem;line-height:1;padding:2px 0}
 .logo i{font-style:normal;color:var(--green)}
 body[data-tone=dark] .logo i{color:var(--butter)}
-#prog{grid-column:2;text-align:center;padding-top:5px}
-#count{font-family:var(--mono);font-weight:500;font-size:.95rem;letter-spacing:.04em}
-#dots{display:flex;gap:9px;justify-content:center;margin-top:9px}
-#dots i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--fg);transition:background .3s,border-color .3s}
-#dots i.on{background:var(--green);border-color:var(--green)}
-body[data-tone=dark] #dots i.on{background:var(--sage);border-color:var(--sage)}
-#dots i.pop{animation:dot .5s cubic-bezier(.3,1.8,.5,1)}
-#dots i.out{background:var(--butter);border-color:var(--fg)}
-#modeTag{margin-top:8px;font-size:.66rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--mute)}
 #right{grid-column:3;justify-self:end;display:flex;align-items:center;gap:8px;min-height:44px}
 #clock{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-weight:500;font-size:1.02rem;padding:3px 8px;margin-right:-8px}
 #clock svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
@@ -118,6 +109,7 @@ body[data-tone=dark] .btn.alt{background:var(--paper);color:var(--ink)}
 @media(min-height:720px) and (min-width:700px){#game main{margin:auto}}
 .panel{width:100%;display:flex;flex-direction:column;align-items:center}
 .panel>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+#count{color:var(--green);margin-bottom:12px;font-family:var(--mono);font-weight:600;letter-spacing:.08em}
 .panel>:nth-child(2){animation-delay:.06s}.panel>:nth-child(3){animation-delay:.12s}.panel>:nth-child(4){animation-delay:.18s}.panel>:nth-child(5){animation-delay:.24s}
 #q,#gzP h2{font-size:clamp(1.95rem,7.6vw,3.4rem);line-height:1.04;text-wrap:balance}
 .sub{margin-top:14px;color:var(--mute);font-size:1.1rem;line-height:1.4;max-width:30em;text-wrap:balance}
@@ -137,10 +129,30 @@ body[data-tone=dark] .btn.alt{background:var(--paper);color:var(--ink)}
 #trail{margin-top:28px;width:100%}
 #trail h3{font-size:.74rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--mute);margin-bottom:11px}
 
-/* Kasozi */
-#kzGame{width:clamp(118px,32vw,160px);overflow:visible;margin-bottom:10px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+/* The climb. While a question is open, a strip of the mountain shows the seven
+   ledges and the player's flag. After an answer the whole mountain comes back
+   and the flag jumps up a ledge, or tumbles to the foot. */
+#strip{display:none;position:relative;z-index:2;flex:none;align-self:center;width:min(100vw,520px);margin:-46px 0 0;overflow:visible;animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+#game[data-state=ask] #strip,#game[data-state=idle] #strip{display:block}
+#game[data-state=ask] .sun,#game[data-state=idle] .sun{opacity:0}
+#game[data-state=ask] #kzGame,#game[data-state=idle] #kzGame{display:none}
+#game[data-state=ask] main,#game[data-state=idle] main{margin-top:22px}
+@media(min-width:900px){
+  #strip{width:440px;margin-top:-84px}
+  #game[data-state=ask] main,#game[data-state=idle] main{margin-top:auto}
+}
+#strip .ridge{fill:var(--green);stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round}
+#strip .cap2{fill:var(--blue);stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+#strip .base{stroke:var(--ink);stroke-width:2.4}
+#strip .eye{fill:var(--butter);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+#strip .pupil{fill:var(--ink)}
+#strip .brow{fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round}
+#strip .flag{color:var(--ink)}
+.ledge{fill:var(--paper);stroke:var(--ink);stroke-width:2;transition:fill .25s;transform-box:fill-box;transform-origin:center}
+.ledge.on{fill:var(--butter)}
+.ledge.pop{animation:dot .5s cubic-bezier(.3,1.8,.5,1)}
+#kzGame{width:clamp(220px,70vw,320px);overflow:visible;margin-bottom:14px}
 #game[data-state=guess] #kzGame{width:clamp(84px,22vw,108px);margin-bottom:6px}
-#game:not([data-state=ask]):not([data-state=guess]) #kzGame{width:clamp(170px,48vw,230px)}
 .kz{overflow:visible}
 .kz .body{fill:var(--green);stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
 .kz .shade{fill:var(--green-2)}
@@ -158,10 +170,11 @@ body[data-tone=dark] .btn.alt{background:var(--paper);color:var(--ink)}
 .kz.safe .dash path{stroke-dasharray:30;animation:dash .45s .1s both}
 .kz.think .pupil{animation:glance 1s ease-in-out infinite}
 .kz .whole{transform-box:fill-box;transform-origin:50% 100%}
-.kz.safe .whole{animation:hop .55s cubic-bezier(.3,1.6,.5,1)}
 .kz.smug .whole{animation:loom .6s cubic-bezier(.3,1.4,.5,1) both}
-.kz .flag{color:var(--fg);transition:transform .7s cubic-bezier(.3,1.3,.5,1),opacity .3s}
-.kz .flag.fall{transition:transform .9s cubic-bezier(.5,0,.8,.4)}
+.kz.quake .whole{animation:quake .5s linear,loom .6s .5s cubic-bezier(.3,1.4,.5,1)}
+.kz .route{fill:none;stroke:var(--paper);stroke-width:2.2;stroke-dasharray:.5 6;stroke-linecap:round}
+.kz .ledge{stroke-width:1.8}
+.kz .flag{color:var(--fg);transition:opacity .3s}
 .kz .flag.off{opacity:0}
 #fbH{font-size:clamp(3.1rem,14.5vw,5.6rem);margin-top:6px;letter-spacing:.005em;overflow-wrap:anywhere}
 #game[data-set=g] #fbH{color:var(--green)}
@@ -280,7 +293,7 @@ body[data-view=end] #tools{top:18px;bottom:auto;left:auto;right:76px;transform:n
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
 @keyframes fade{from{opacity:0}}
 @keyframes pop{from{opacity:0;transform:scale(.6) rotate(-3deg)}}
-@keyframes hop{0%{transform:translateY(14px) scale(.9)}60%{transform:translateY(-8px)}}
+@keyframes quake{10%{transform:translateX(-5px)}25%{transform:translateX(5px) rotate(.8deg)}40%{transform:translateX(-6px) rotate(-.8deg)}55%{transform:translateX(5px)}70%{transform:translateX(-4px) rotate(.5deg)}85%{transform:translateX(3px)}}
 @keyframes loom{from{transform:scale(.92)}60%{transform:scale(1.06)}}
 @keyframes dot{50%{transform:scale(1.7)}}
 @keyframes pulse{to{transform:scale(1.08)}}
@@ -299,7 +312,6 @@ body[data-view=end] #tools{top:18px;bottom:auto;left:auto;right:76px;transform:n
 <body data-view="splash">
 <header id="top">
   <button class="logo d" id="toSplash" type="button" aria-label="Kasozi home">kasozi<i>.</i></button>
-  <div id="prog" hidden><div id="count"></div><div id="dots" role="img"></div><div id="modeTag" hidden>Practice</div></div>
   <div id="right">
     <div id="clock" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M10 3h4M12 3v3"/><path id="hand" d="M12 13.5V9"/></svg><span id="secs" aria-label="Time left"></span></div>
     <button class="sq" id="shareBtn" type="button" aria-label="Share your result" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12l9-6M8 12l9 6" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="17.5" cy="5.5" r="3" fill="currentColor"/><circle cx="6.5" cy="12" r="3" fill="currentColor"/><circle cx="17.5" cy="18.5" r="3" fill="currentColor"/></svg></button>
@@ -333,7 +345,7 @@ body[data-view=end] #tools{top:18px;bottom:auto;left:auto;right:76px;transform:n
 
 <section id="game" class="view" data-state="idle" data-set="p" hidden>
   <div class="deco" aria-hidden="true">
-    <svg class="p" style="top:84px;right:6%;width:clamp(64px,17vw,130px)" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#8EA9B2"/></svg>
+    <svg class="p sun" style="top:84px;right:6%;width:clamp(64px,17vw,130px)" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#8EA9B2"/></svg>
     <svg class="p" style="bottom:-2px;left:0;width:100%;height:clamp(110px,22vh,200px)" viewBox="0 0 1200 200" preserveAspectRatio="none"><path fill="#B6B99A" d="M0 200V96C120 36 260 26 400 86C520 136 640 146 760 106C900 60 1060 66 1200 126V200Z"/><path fill="#8EA9B2" d="M0 200V150C150 104 300 112 420 156C470 174 520 190 560 200Z"/><path fill="#315747" d="M680 200C800 136 960 116 1200 156V200Z"/></svg>
     <i class="p qm">?</i>
     <svg class="p dia" style="left:8%;top:34%;width:30px" viewBox="0 0 40 40"><path class="tw" fill="#252B23" d="M20 0C22 12 28 18 40 20C28 22 22 28 20 40C18 28 12 22 0 20C12 18 18 12 20 0Z"/></svg>
@@ -345,9 +357,19 @@ body[data-view=end] #tools{top:18px;bottom:auto;left:auto;right:76px;transform:n
     <svg class="o" style="top:-90px;right:-90px;width:min(62vw,400px)" viewBox="0 0 400 400"><path fill="#8EA9B2" data-burst="200,200,190,96,9,.3"/></svg>
     <svg class="o" style="bottom:-2px;left:0;width:100%;height:clamp(110px,22vh,200px)" viewBox="0 0 1200 200" preserveAspectRatio="none"><path fill="#315747" d="M0 200V96C120 36 260 26 400 86C520 136 640 146 760 106C900 60 1060 66 1200 126V200Z"/><path fill="#B6B99A" d="M700 200C820 140 980 124 1200 160V200Z"/></svg>
   </div>
+  <svg id="strip" class="look" viewBox="0 0 380 118" role="img">
+    <circle cx="62" cy="34" r="22" fill="#8EA9B2"/>
+    <path class="ridge" d="M0 117L18 104L36 90L52 88L74 76L92 76L114 62L132 62L154 50L172 50L194 36L212 36L236 24L252 24L276 12L300 6L320 34L332 30L358 86L368 82L380 117Z"/>
+    <path class="cap2" d="M276 12L300 6L320 34L310 32L303 23L295 31L287 21Z"/>
+    <g transform="translate(205 60) scale(.62)"><path class="eye" d="M0 5L33 11A16.7 16.7 0 0 1 0 5Z"/><path class="eye" d="M74 5L41 11A16.7 16.7 0 0 0 74 5Z"/><ellipse class="pupil" cx="19" cy="16" rx="5.6" ry="5.6"/><ellipse class="pupil" cx="55" cy="16" rx="5.6" ry="5.6"/><path class="brow" d="M-1 -4L30 3M75 -4L44 3"/></g>
+    <path class="base" d="M0 117H380"/>
+    <g id="stripLedges"></g>
+    <g class="flag" id="stripFlag"><path d="M0 2V-24" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M1.5 -25L20 -18L1.5 -11Z" fill="#E3C968" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></g>
+  </svg>
   <main>
     <svg id="kzGame" class="kz look" viewBox="0 0 240 190" aria-hidden="true"></svg>
     <div class="panel" id="askP" hidden>
+      <p class="cap" id="count"></p>
       <h2 class="d" id="q" aria-live="polite"></h2>
       <p class="sub">Type any correct answer.</p>
       <form id="typed" autocomplete="off" novalidate>
@@ -450,6 +472,8 @@ const sfx = {
   drum:()=>{tone(70,.5,'sine',.3,45);tone(70,.4,'sine',.2,45,.4)},
   safe:n=>{for(let i=0;i<Math.min(n,8);i++)tone(SCALE[i],.16,'triangle',.07,0,i*.045);buzz(18)},
   lose:()=>{tone(180,.9,'triangle',.1,60);buzz([50,60,140])},
+  hop:()=>{tone(330,.24,'triangle',.08,700);tone(150,.14,'sine',.22,80,.56)}, // the flag jumps, then lands
+  tumble:n=>{tone(58,.6,'sawtooth',.07,40);for(let i=0;i<n;i++)tone(420-i*46,.07,'square',.035,0,.5+i*.15);tone(84,.4,'sine',.28,42,.5+n*.15)}, // Kasozi shakes, the flag bumps down n ledges
   win:()=>{[523,659,784,1047,1319].forEach((f,i)=>tone(f,.5,'triangle',.09,0,i*.11));buzz([20,50,20,50,60])},
   tap:()=>{tone(660,.06,'triangle',.05);buzz(8)},
   nope:()=>{tone(200,.12,'square',.03);buzz(25)},
@@ -528,17 +552,42 @@ const KZ = `<g class="whole"><path class="body" d="M4 190L40 150L52 156L78 96L88
 <path class="brow" d="M82 96L113 103M158 96L127 103"/>
 <path class="fang" d="M127 153.5L131.5 162L136 151.5Z"/>
 <path class="maw" d="M101 149Q121 160 143 146"/>
+<path class="route" d="M12 186L40 150L66 124L78 96L93.7 80L98.8 60L104 40L120 8"/>
+${[[40,150],[66,124],[78,96],[93.7,80],[98.8,60],[104,40],[120,8]].map((p,i)=>`<circle class="ledge" cx="${p[0]}" cy="${p[1]}" r="${i===6?5:4.2}"/>`).join('')}
 <g class="dash" fill="none" stroke-width="5" stroke-linecap="round"><path d="M160 34L172 14"/><path d="M174 52L194 40"/><path d="M182 72L202 70"/></g></g>
 <g class="flag"><path d="M0 2V-24" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M1.5 -25L21 -18L1.5 -11Z" fill="#E3C968" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></g>`;
 document.querySelectorAll('svg.kz').forEach(s=>s.innerHTML=KZ);
 const kz = $('kzGame');
-const SPOT = [[10,184],[40,150],[52,156],[78,96],[88,102],[97,68],[104,40],[120,8]]; // the foot, six ledges, the top
+const SPOT = [[12,186],[40,150],[66,124],[78,96],[93.7,80],[98.8,60],[104,40],[120,8]]; // the foot, six ledges, the top
+const at = (p,deg) => `translate(${p[0]}px,${p[1]}px) rotate(${deg||0}deg)`;
 function mood(m){kz.setAttribute('class','kz look '+(m||''))}
-function plant(svg,k,fall){ // the player's flag: 0 at the foot, 7 on the top
-  const f=svg.querySelector('.flag'),[x,y]=SPOT[k];
-  f.classList.toggle('fall',!!fall); f.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+/* The player's flag on a mountain: k is 0 at the foot and 7 on the top. how is
+   'jump' (hop up from where it stood), 'fall' (tumble to the foot), 'down'
+   (already lying at the foot) or nothing (just stand there). lit is how many
+   ledges show as reached. */
+function plant(svg,k,how,lit){
+  const f=svg.querySelector('.flag'), from=+f.dataset.k||0, down=how==='fall'||how==='down';
+  const leds=[...svg.querySelectorAll('.ledge')], n=lit==null?k:lit;
+  f.getAnimations().forEach(a=>a.cancel());
+  let land=0;
+  if(!calm&&how==='jump'&&from<k){
+    const a=SPOT[from], b=SPOT[k]; land=560;
+    f.animate([{transform:at(a),easing:'cubic-bezier(.2,.7,.4,1)'},{transform:at([(a[0]+b[0])/2-9,Math.min(a[1],b[1])-24],-16),easing:'cubic-bezier(.6,0,.9,.5)'},{transform:at(b)}],{duration:land});
+  }
+  if(!calm&&how==='fall'){
+    const fr=[{transform:at(SPOT[from]),easing:'ease-out'},{transform:at([SPOT[from][0]-7,SPOT[from][1]-13],-24),easing:'ease-in'}];
+    for(let j=from-1;j>0;j--) fr.push({transform:at(SPOT[j],-24-412*(from-j)/from),easing:'ease-in'});
+    fr.push({transform:at(SPOT[0],from?-436:-76)});
+    f.animate(fr,{duration:360+from*150});
+  }
+  f.style.transform=at(SPOT[k],down?-76:0); f.dataset.k=k;
+  leds.forEach((c,i)=>{c.classList.remove('pop');if(!(land&&i===k-1))c.classList.toggle('on',i<n)});
+  if(land) setTimeout(()=>{const c=leds[k-1];if(c&&+f.dataset.k===k){c.classList.add('on','pop');burstAt(c,12)}},land-40);
 }
 document.querySelectorAll('svg.kz').forEach(s=>plant(s,0));
+/* The strip of the mountain above a question. */
+const STRIP = [[18,104],[52,88],[92,76],[132,62],[172,50],[212,36],[252,24],[300,6]];
+$('stripLedges').innerHTML=STRIP.slice(1).map((p,i)=>`<circle class="ledge" cx="${p[0]}" cy="${p[1]}" r="${i===6?6:5}"/>`).join('');
 document.addEventListener('pointermove',e=>{ // the eyes follow the pointer
   for(const s of document.querySelectorAll('svg.look')){
     const r=s.getBoundingClientRect(); if(!r.width) continue;
@@ -577,7 +626,7 @@ function take(v){
 function showView(v){
   view=v; document.body.dataset.view=v; if(v!=='game') document.body.dataset.tone='light';
   for(const id of ['splash','game','end']) $(id).hidden=id!==v;
-  $('prog').hidden=v!=='game'; $('shareBtn').hidden=!(v==='end'&&S&&S.mode==='daily');
+  $('shareBtn').hidden=!(v==='end'&&S&&S.mode==='daily');
   if(v!=='game') $('clock').hidden=true;
   window.scrollTo(0,0);
 }
@@ -588,10 +637,11 @@ function setState(s){
   $('askP').hidden=s!=='ask'; $('fbP').hidden=!['think','safe','lost'].includes(s); $('gzP').hidden=s!=='guess';
   if(s!=='ask') $('clock').hidden=true;
 }
-function setProg(n,lit,outAt){ // the "n / 7" count and its seven dots
-  $('count').textContent=`${n} / 7`; $('modeTag').hidden=S.mode!=='practice';
-  $('dots').innerHTML=[0,1,2,3,4,5,6].map(i=>`<i class="${i===outAt?'out':i<lit?'on':''}"></i>`).join('');
-  $('dots').setAttribute('aria-label',`Question ${n} of 7`);
+function setProg(n,lit){ // which question this is, and the flag on the strip of the mountain
+  $('count').textContent=`${S.mode==='practice'?'Practice · ':''}Question ${n} of 7`;
+  $('stripFlag').style.transform=at([STRIP[lit][0],STRIP[lit][1]-5]);
+  [...$('stripLedges').children].forEach((c,i)=>c.classList.toggle('on',i<lit));
+  $('strip').setAttribute('aria-label',`Question ${n} of 7. You have passed ${lit}.`);
 }
 function renderTrail(picks,heading,bad){ // the player's own answers; bad is the one that had the pattern
   const ws=picks.filter(Boolean);
@@ -606,9 +656,11 @@ function renderSplash(){
   const rec=store.get(RKEY), done=rec&&rec.status!=='play', going=rec&&!done&&(rec.round>0||rec.asked), st=getStats();
   $('splashBtns').innerHTML = done
     ? `<button class="btn go" id="sView" type="button">${rec.named!=null?'See results':'Guess the pattern'} ${ARROW}</button><button class="btn" id="sPractice" type="button">Practice</button>`
-    : `<button class="btn go" id="sPlay" type="button">${going?'Continue':'Play'} ${ARROW}</button><button class="text" id="sHelp" type="button">How to play</button>`;
+    : `<button class="btn go" id="sPlay" type="button">${going?'Continue climb':'Start climb'} ${ARROW}</button><button class="text" id="sHelp" type="button">How to play</button>`;
   const live = st.streak>0&&(st.lastWin===TODAY||st.lastWin===yest);
   $('splashDate').innerHTML=`<b>${esc(longDate)}</b> · No. ${NO}${live?` · ${st.streak}-day winning streak`:''}`;
+  const hk=document.querySelector('#splash .kz'), up=rec?rec.round:0; // the flag waits where today's climb stands
+  if(rec&&rec.status==='lost') plant(hk,0,'down',up); else plant(hk,rec&&rec.status==='won'?7:up);
   showView('splash');
 }
 
@@ -619,7 +671,7 @@ async function beginDaily(){
   if(!take(v)) return;
   if(S.status!=='play'){finishStats();return showEnd(true)}
   showView('game');
-  if(!store.get('kasozi:v5:seen')){store.set('kasozi:v5:seen',1);setState('idle');setProg(S.round+1,S.round+1);mood('');plant(kz,S.round);renderTrail([]);openModal(helpHTML(),()=>ask())}
+  if(!store.get('kasozi:v5:seen')){store.set('kasozi:v5:seen',1);setState('idle');setProg(S.round+1,S.round);mood('');plant(kz,S.round);renderTrail([]);openModal(helpHTML(),()=>ask())}
   else ask();
 }
 async function beginPractice(){
@@ -629,7 +681,7 @@ async function beginPractice(){
   showView('game'); ask();
 }
 async function ask(){ // shows the open question; the server starts its clock
-  phase='wait'; setState('ask'); setProg(S.round+1,S.round+1); mood(''); plant(kz,S.round); renderTrail(S.picks,'Your safe answers');
+  phase='wait'; setState('ask'); setProg(S.round+1,S.round); mood(''); plant(kz,S.round); renderTrail(S.picks,'Your safe answers');
   $('q').textContent='…'; $('hint').innerHTML='';
   $('ans').value=''; $('ans').disabled=true; $('submit').disabled=true;
   const v=await api('ask',{run:S.run});
@@ -668,22 +720,22 @@ function judge(res){
   const lost=!res.safe, r=lost?S.round:S.round-1, word=res.word;
   if(S.status!=='play') finishStats();
   $('ans').disabled=true; $('ans').blur();
-  feedback('think','think',word.t,'Checking…','word'); renderTrail([]); sfx.drum();
+  feedback('think','think',word.t,'Checking…','word'); plant(kz,r); renderTrail([]); sfx.drum();
   setTimeout(()=>{
     const name=`<b>${esc(word.t)}</b>`;
     if(lost){
-      phase='over'; setProg(r+1,r,r);
-      feedback('lost','smug','Game over',`${name} is a forbidden word.`);
-      plant(kz,0,true); sfx.lose(); nextBtn('Guess the pattern',700);
+      phase='over'; setProg(r+1,r);
+      feedback('lost','smug quake','Game over',`${name} is a forbidden word.`);
+      fall(r); nextBtn('Guess the pattern',900+r*150);
     } else {
-      setProg(S.round,S.round); const d=$('dots').children[S.round-1]; d&&d.classList.add('pop');
-      sfx.safe(Math.min(8,Math.max(3,letters(word.w).length)));
+      setProg(S.round,S.round); sfx.hop();
+      setTimeout(()=>sfx.safe(Math.min(8,Math.max(3,letters(word.w).length))),calm?0:520);
       if(S.status==='won'){
-        phase='over'; feedback('safe','beaten','You win!','You passed all 7 questions and beat Kasozi.'); plant(kz,7);
-        setTimeout(()=>{sfx.win();petals(90,0,0,true)},350); nextBtn('Guess the pattern',1100);
+        phase='over'; feedback('safe','beaten','You win!','You passed all 7 questions and beat Kasozi.'); plant(kz,7,'jump');
+        setTimeout(()=>{sfx.win();petals(90,0,0,true)},700); nextBtn('Guess the pattern',1400);
       } else {
-        phase='safe'; feedback('safe','safe','Safe!',`${name} does not have the pattern.`); plant(kz,S.round);
-        setTimeout(()=>burstAt(kz,14),80); nextBtn('Next question',600);
+        phase='safe'; feedback('safe','safe','Safe!',`${name} does not have the pattern.`); plant(kz,S.round,'jump');
+        nextBtn('Next question',750);
       }
     }
   },1000);
@@ -697,14 +749,18 @@ async function timeout(){ // the clock ran out here; the server has the final sa
   if(!take(v)){S.picks.push(null);S.status='lost';S.lostBy='time'} // offline: the server will agree once it hears from us
   timesUp();
 }
+function fall(r){ // Kasozi shakes the player off: the flag tumbles from ledge r to the foot
+  sfx.tumble(r); sfx.lose();
+  setTimeout(()=>plant(kz,0,'fall',r),calm?0:380);
+}
 function timesUp(){
   stopTimer(); phase='over';
   const r=S.round;
   finishStats();
   $('ans').disabled=true; $('ans').blur();
-  showView('game'); setProg(r+1,r,r);
-  feedback('lost','smug','Time’s up',`You ran out of time on question ${r+1}.`);
-  renderTrail([]); plant(kz,0,true); sfx.lose(); nextBtn('Guess the pattern',700);
+  showView('game'); setProg(r+1,r);
+  feedback('lost','smug quake','Time’s up',`You ran out of time on question ${r+1}.`);
+  renderTrail([]); plant(kz,r); fall(r); nextBtn('Guess the pattern',900+r*150);
 }
 function finishStats(){
   if(S.mode!=='daily') return;
@@ -724,7 +780,7 @@ async function showEnd(fromSplash){
   const won=S.status==='won';
   showView('game'); setState('guess');
   const cl=S.clues||[], own=cl[0]&&cl[0].mine;
-  setProg(won?7:S.round+1,S.round,won?-1:S.round); mood(won?'beaten':'smug'); plant(kz,won?7:0);
+  setProg(won?7:S.round+1,S.round); mood(won?'beaten':'smug'); if(won) plant(kz,7); else plant(kz,0,'down',S.round);
   $('cluesH').textContent=own?'Kasozi forbids these. The first was yours':'Kasozi forbids these';
   $('clueList').innerHTML=cl.map((o,k)=>`<span class="${o.mine?'mine':''}" style="--r:${k}">${esc(o.t)}</span>`).join('');
   renderTrail(S.picks.filter((p,i)=>!(own&&i===cl[0].i)),'Your safe answers');
@@ -769,7 +825,7 @@ function renderEnd(){
     <div class="cta"><button class="btn alt" id="again" type="button">${daily?'Practice':'Play again'} ${ARROW}</button>${daily?'<button class="text" id="endStats" type="button">Statistics</button>':'<button class="text" id="endHome" type="button">Home</button>'}</div>
     ${daily?'<p class="cd">Next game in<b class="cdv"></b></p>':''}`;
   $('endArt').setAttribute('class','look'+(won?' won':' lost')+(S.named?' found':''));
-  const ke=$('kzEnd'); ke.setAttribute('class','kz'+(won?' beaten':'')); plant(ke,7); ke.querySelector('.flag').classList.toggle('off',!won);
+  const ke=$('kzEnd'); ke.setAttribute('class','kz'+(won?' beaten':'')); plant(ke,7,null,won?7:S.round); ke.querySelector('.flag').classList.toggle('off',!won);
   showView('end'); tickCountdown();
 }
 async function guess(skip){

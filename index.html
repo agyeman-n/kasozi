@@ -95,22 +95,21 @@ body[data-tone=dark] .btn.alt{background:var(--paper);color:var(--ink)}
 /* ---------- Home ---------- */
 #splash{padding:92px 24px 0}
 #splash .wrap{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;width:100%;max-width:1160px;margin:0 auto}
-.kick{color:var(--green);margin-bottom:14px}
-#splash h1{font-size:clamp(2.6rem,11.6vw,5.7rem);max-width:8.4em}
-#splash h1 em{display:block;white-space:nowrap;margin-top:.1em;color:var(--green);font-variation-settings:"SOFT" 100,"WONK" 1}
+#splash h1{font-size:clamp(1.7rem,6.6vw,2.5rem);font-weight:650;letter-spacing:-.012em;line-height:1.12;max-width:13.5em;text-wrap:balance}
 .cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:28px}
 .meta{margin-top:20px;color:var(--mute);font-family:var(--mono);font-size:.8rem}
 .meta b{color:var(--fg);font-weight:500}
-.art{position:relative;flex:1;min-height:310px;margin:6px -24px 0}
+.copy{margin:auto 0}
+.art{position:relative;flex:1 1 auto;min-height:250px;max-height:93.4vw;margin:6px -24px 0}
 .art svg{position:absolute;inset:0;width:100%;height:100%}
 .copy>*{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
-.copy>:nth-child(3){animation-delay:.12s}.copy>:nth-child(4){animation-delay:.2s}
+.copy>:nth-child(2){animation-delay:.12s}.copy>:nth-child(3){animation-delay:.2s}
 .art{animation:rise .9s .1s cubic-bezier(.2,.8,.2,1) both}
 @media(min-width:900px){
   #splash{padding:0 48px}
   #splash .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:center;gap:24px}
   .copy{padding:90px 0 60px 3vw}
-  .art{align-self:stretch;margin:0 -48px 0 0;min-height:0}
+  .art{align-self:stretch;margin:0 -48px 0 0;min-height:0;max-height:none}
 }
 
 /* ---------- Questions ---------- */
@@ -149,8 +148,8 @@ body[data-tone=dark] .btn.alt{background:var(--paper);color:var(--ink)}
 .kz .crack{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .kz .eye{fill:var(--butter);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
 .kz .pupil{fill:var(--ink)}
-.kz .brow{fill:none;stroke:var(--ink);stroke-width:7;stroke-linecap:round;transition:transform .3s}
-.kz .maw{fill:var(--ink)}.kz .fang{fill:var(--paper)}
+.kz .brow{fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round;transition:transform .3s}
+.kz .maw{fill:none;stroke:var(--ink);stroke-width:4.5;stroke-linecap:round}.kz .fang{fill:var(--paper);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
 .kz .lid{fill:var(--green-2);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;opacity:0;transition:opacity .25s}
 .kz.beaten .lid{opacity:1}
 .kz.safe .brow{transform:translateY(3px)}
@@ -283,8 +282,7 @@ body[data-view=end] #tools{top:18px;bottom:auto;left:auto;right:76px;transform:n
   <div class="deco" aria-hidden="true"></div>
   <div class="wrap">
     <div class="copy">
-      <p class="cap kick">You against the mountain</p>
-      <h1 class="d">Seven questions. One hidden pattern. <em>Don’t match it.</em></h1>
+      <h1 class="d">Answer 7 questions without typing a forbidden word.</h1>
       <div class="cta" id="splashBtns"></div>
       <p class="meta" id="splashDate"></p>
     </div>
@@ -876,12 +874,12 @@ const KZ = `<g class="whole"><path class="body" d="M4 190L40 150L52 156L78 96L88
 <path class="shade" d="M120 8L138 44L150 38L166 100L178 94L200 152L212 146L236 190H172L152 122L142 126L128 62Z"/>
 <path class="crack" d="M62 190L74 164L68 150M196 190L188 170"/>
 <path class="snow" d="M104 40L120 8L138 44L147 64L135 55L127 72L118 55L108 67L100 56Z"/>
-<path class="eye" d="M80 98L117 112Q113 133 98 133Q83 130 80 98Z"/><path class="eye" d="M160 98L123 112Q127 133 142 133Q157 130 160 98Z"/>
-<ellipse class="pupil" cx="101" cy="119" rx="3.4" ry="9.5"/><ellipse class="pupil" cx="139" cy="119" rx="3.4" ry="9.5"/>
-<path class="lid" d="M80 98L117 112Q113 133 98 133Q83 130 80 98Z"/><path class="lid" d="M160 98L123 112Q127 133 142 133Q157 130 160 98Z"/>
-<path class="brow" d="M74 90L119 107M166 90L121 107"/>
-<path class="maw" d="M88 146Q120 155 152 146L145 167Q120 176 95 167Z"/>
-<path class="fang" d="M96 148.5L103 161L110 150.5ZM115 151.5L120 163L125 151.5ZM130 150.5L137 161L144 148.5ZM104 168.5L110 158L116 170.5ZM124 170.5L130 158L136 168.5Z"/>
+<path class="eye" d="M83 105L116 111A16.7 16.7 0 0 1 83 105Z"/><path class="eye" d="M157 105L124 111A16.7 16.7 0 0 0 157 105Z"/>
+<ellipse class="pupil" cx="102" cy="116" rx="5.6" ry="5.6"/><ellipse class="pupil" cx="138" cy="116" rx="5.6" ry="5.6"/>
+<path class="lid" d="M83 105L116 111A16.7 16.7 0 0 1 83 105Z"/><path class="lid" d="M157 105L124 111A16.7 16.7 0 0 0 157 105Z"/>
+<path class="brow" d="M82 96L113 103M158 96L127 103"/>
+<path class="fang" d="M127 153.5L131.5 162L136 151.5Z"/>
+<path class="maw" d="M101 149Q121 160 143 146"/>
 <g class="dash" fill="none" stroke-width="5" stroke-linecap="round"><path d="M160 34L172 14"/><path d="M174 52L194 40"/><path d="M182 72L202 70"/></g></g>
 <g class="flag"><path d="M0 2V-24" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M1.5 -25L21 -18L1.5 -11Z" fill="#E3C968" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></g>`;
 document.querySelectorAll('svg.kz').forEach(s=>s.innerHTML=KZ);
@@ -1167,15 +1165,12 @@ function statsBlock(){
 }
 function helpHTML(){
   return `<h2 id="mTitle">How to play</h2>
-    <ol class="how"><li>You play against Kasozi, the mountain. Every day it has one hidden pattern. It is either a rule about how an answer is spelled, or a fact about the answer.</li>
-    <li>You get 7 questions. Type any correct answer. An answer that has the pattern is forbidden. Type one and you lose.</li>
-    <li>You are only told whether your answer was safe. Use your safe answers to work out what to avoid.</li>
-    <li>Pass all 7 questions to beat Kasozi.</li>
-    <li>When the game ends, win or lose, Kasozi shows four forbidden words. Guess the pattern from them for a bonus.</li></ol>
+    <ol class="how"><li>Kasozi has one hidden pattern each day.</li>
+    <li>Answer 7 timed questions. An answer that has the pattern is forbidden, and it ends your game.</li>
+    <li>At the end, guess the pattern for a bonus.</li></ol>
     <div class="exbox"><span class="cap">Example</span><p>The pattern is <b>has a double letter</b>.</p>
     <p class="exq">Name a US state</p>
-    <div class="exr"><b class="ok">Texas</b><span>Safe</span><b class="no">Hawa<mark>ii</mark></b><span>Forbidden</span></div></div>
-    <p class="small">Each question is timed. A new game starts at midnight.</p>`;
+    <div class="exr"><b class="ok">Texas</b><span>Safe</span><b class="no">Hawa<mark>ii</mark></b><span>Forbidden</span></div></div>`;
 }
 function openStats(){openModal(`<h2 id="mTitle">Statistics</h2>${statsBlock()}<div class="cd">Next game in<b class="cdv"></b></div>`)}
 function tickCountdown(){
